@@ -16,7 +16,7 @@ export default function Footer() {
           <div className="row">
 
             <div className="col-md-4 pt-5">
-              <h2 className="h2 text-success border-bottom pb-3 border-light logo">Zay Shop</h2>
+              <h2 className="h2 text-success border-bottom pb-3 border-light logo">Tao eCom</h2>
               <ul className="list-unstyled text-light footer-link-list">
                 <li>
                   <i className="fas fa-map-marker-alt fa-fw"></i>

@@ -6,6 +6,7 @@ import "../../assets/css/slick-theme.css"
 import "../../assets/css/slick-theme.min.css"
 import "../../assets/css/slick.min.css"
 import "../../assets/css/templatemo.min.css"
+// js
 import "../../assets/js/bootstrap.bundle.min.js"
 import "../../assets/js/jquery-1.11.0.min.js"
 import "../../assets/js/custom.js"
