@@ -26,7 +26,7 @@ export default function Categories() {
           <div className="col-12 col-md-4 p-5 mt-3">
             <a href="#">
               <img
-                src="../assets/img/category_img_01.jpg"
+                src="https://th.bing.com/th/id/OIP.iejrTM5skKvz3Stbcpbv_AHaHa?o=7&cb=12rm=3&rs=1&pid=ImgDetMain&o=7&rm=3"
                 className="rounded-circle img-fluid border"
                 alt="Watches"
               />
@@ -41,7 +41,7 @@ export default function Categories() {
           <div className="col-12 col-md-4 p-5 mt-3">
             <a href="#">
               <img
-                src="./assets/img/category_img_02.jpg"
+                src="https://th.bing.com/th/id/OIP.iejrTM5skKvz3Stbcpbv_AHaHa?o=7&cb=12rm=3&rs=1&pid=ImgDetMain&o=7&rm=3"
                 className="rounded-circle img-fluid border"
                 alt="Shoes"
               />
@@ -56,7 +56,7 @@ export default function Categories() {
           <div className="col-12 col-md-4 p-5 mt-3">
             <a href="#">
               <img
-                src="./assets/img/category_img_03.jpg"
+                src="https://th.bing.com/th/id/OIP.iejrTM5skKvz3Stbcpbv_AHaHa?o=7&cb=12rm=3&rs=1&pid=ImgDetMain&o=7&rm=3"
                 className="rounded-circle img-fluid border"
                 alt="Accessories"
               />

@@ -33,15 +33,41 @@
 // }
 
 // export default App
+// import Navbar from "./component/cmpHomepage/navbar";
+// import Home from "./pages/home";
+// // import Product from "./pages/Product";
+// function App() {
+//   return (
+//     <div>
+//       <Navbar />
+//       <Home />
+
+//     </div>
+//   );
+// }
+
+import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import Navbar from "./component/cmpHomepage/navbar";
 import Home from "./pages/home";
+import Header from "./component/Header";
+import Footer from "./component/footer";
+import Product from "./pages/Product";
+// import About from "./pages/about";
+// import Contact from "./pages/contact";
 
 function App() {
   return (
-    <div>
+    <Router>
       <Navbar />
-      <Home />
-    </div>
+      <Header />
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/product" element={<Product />} />
+        {/* <Route path="/about" element={<About />} />
+        <Route path="/contact" element={<Contact />} /> */}
+      </Routes>
+      <Footer />
+    </Router>
   );
 }
 

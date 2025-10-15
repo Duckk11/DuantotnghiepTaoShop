@@ -40,14 +40,14 @@ export default function Banner() {
                 <div className="mx-auto col-md-8 col-lg-6 order-lg-last">
                   <img
                     className="img-fluid"
-                    src="../assets/img/banner_img_01.jpg"
+                    src="../../assets/img/banner_img_01.jpg"
                     alt="banner 1"
                   />
                 </div>
                 <div className="col-lg-6 mb-0 d-flex align-items-center">
                   <div className="text-align-left align-self-center">
                     <h1 className="h1 text-success">
-                      <b>Zay</b> eCommerce
+                      <b>Tao</b> eCommerce
                     </h1>
                     <h3 className="h2">Tiny and Perfect eCommerce Template</h3>
                     <p>
@@ -104,7 +104,7 @@ export default function Banner() {
                 <div className="mx-auto col-md-8 col-lg-6 order-lg-last">
                   <img
                     className="img-fluid"
-                      src="../assets/img/banner_img_02.jpg"
+                      src="../../assets/img/banner_img_02.jpg"
                     alt="banner 2"
                   />
                 </div>
@@ -132,7 +132,7 @@ export default function Banner() {
                 <div className="mx-auto col-md-8 col-lg-6 order-lg-last">
                   <img
                     className="img-fluid"
-                    src="../assets/img/banner_img_03.jpg"
+                    src="../../assets/img/banner_img_03.jpg"
                     alt="banner 3"
                   />
                 </div>
