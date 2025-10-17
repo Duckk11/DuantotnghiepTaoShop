@@ -52,8 +52,9 @@ import Home from "./pages/home";
 import Header from "./component/Header";
 import Footer from "./component/footer";
 import Product from "./pages/Product";
-// import About from "./pages/about";
-// import Contact from "./pages/contact";
+import Contact from "./pages/contact"
+import About from "./pages/about";
+
 
 function App() {
   return (
@@ -63,8 +64,8 @@ function App() {
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/product" element={<Product />} />
-        {/* <Route path="/about" element={<About />} />
-        <Route path="/contact" element={<Contact />} /> */}
+        <Route path="/about" element={<About />} />
+        <Route path="/contact" element={<Contact />} />
       </Routes>
       <Footer />
     </Router>

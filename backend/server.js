@@ -1,27 +1,32 @@
-const express = require("express");
-const cors = require("cors");
-const mongoose = require("mongoose");
-require("dotenv").config(); 
-
+import express from "express";
+import cors from "cors";
+import mongoose from "mongoose";
+import dotenv from "dotenv";
+import userRoutes from "./src/routes/users_api.js"; // user routes
+import productRoutes from "./src/routes/products_api.js"; // product routes
+dotenv.config();
 const app = express();
-const PORT = 5000;
+const PORT = process.env.PORT || 5000;
 
 // Middleware
 app.use(cors());
 app.use(express.json());
 
-//connect data từ env
-const uri = process.env.MONGO_URI;
-
-// Kết nối MongoDB
-mongoose.connect(uri)
+// 🔗 Kết nối MongoDB Atlas
+mongoose.connect(process.env.MONGO_URI)
   .then(() => console.log("✅ Connected to MongoDB Atlas"))
   .catch((err) => console.error("❌ MongoDB connection error:", err));
 
-// Route test
+// user router
+app.use("/api/users", userRoutes);
+
+// Kiểm tra route test
 app.get("/", (req, res) => {
-  res.send("Backend connected to MongoDB!");
+  res.send("✅ Backend connected to MongoDB!");
 });
+
+// product router
+app.use("/api/products", productRoutes);
 
 app.listen(PORT, () => {
   console.log(`🚀 Server running at http://localhost:${PORT}`);
