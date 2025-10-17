@@ -28,12 +28,13 @@ const productSchema = new mongoose.Schema({
     required: false,
     trim: true
   }, 
-  
+
   stock: {
     type: Number,
     default: 0,
     min: 0
   },
+  
   imageUrl: {
     type: String,
     required: false,
