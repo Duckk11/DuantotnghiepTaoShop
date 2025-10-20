@@ -20,7 +20,6 @@ const categorySchema = new mongoose.Schema(
       lowercase: true,
     },
 
-    // 🔗 Danh sách sản phẩm thuộc category này
     products: [
       {
         type: mongoose.Schema.Types.ObjectId,

@@ -2,6 +2,18 @@ import mongoose from "mongoose";
 import Product from "../models/product.js";
 import Category from "../models/category.js";
 
+function formatVND(price) {
+  return price.toLocaleString("vi-VN") + "đ";
+}
+
+// Format price  sản phẩm
+function formatProducts(products) {
+  return products.map(product => ({
+    ...product.toObject(),
+    price: formatVND(product.price)
+  }));
+}
+
 // Lấy tất cả sản phẩm
 export const getAllProducts = async (req, res) => {
   try {
@@ -9,7 +21,7 @@ export const getAllProducts = async (req, res) => {
     res.status(200).json({
       success: true,
       message: "Lấy danh sách sản phẩm thành công",
-      data: products,
+      data: formatProducts(products),
     });
   } catch (error) {
     res.status(500).json({
@@ -19,8 +31,8 @@ export const getAllProducts = async (req, res) => {
     });
   }
 };
-
-// Tạo sản phẩm mới
+//Done
+// Tạo sản phẩm mới/admin
 export const createProduct = async (req, res) => {
   try {
     const { name, sku, price, category, stock, imageUrl, description } = req.body;
@@ -74,7 +86,10 @@ export const createProduct = async (req, res) => {
     res.status(201).json({
       success: true,
       message: "Tạo sản phẩm thành công",
-      data: savedProduct,
+      data: {
+        ...savedProduct.toObject(),
+        price: formatVND(savedProduct.price)
+      },
     });
   } catch (error) {
     res.status(400).json({
@@ -85,8 +100,7 @@ export const createProduct = async (req, res) => {
   }
 };
 //Done
-
-// Xóa sản phẩm theo _id
+// Xóa sản phẩm theo _id admin
 export const deleteProductById = async (req, res) => {
   try {
     const { _id } = req.params;
@@ -99,7 +113,10 @@ export const deleteProductById = async (req, res) => {
     res.status(200).json({
       success: true,
       message: "✅ Xóa sản phẩm thành công",
-      data: deletedProduct,
+      data: {
+        ...deletedProduct.toObject(),
+        price: formatVND(deletedProduct.price)
+      },
     });
   } catch (error) {
     res.status(500).json({
@@ -109,8 +126,8 @@ export const deleteProductById = async (req, res) => {
     });
   }
 };
-
-//Load products theo category _id
+//Done
+//Load products theo category _id admin / users
 export const getProductsByCategoryId = async (req, res) => {
   try {
     const { categoryId } = req.params;
@@ -118,7 +135,7 @@ export const getProductsByCategoryId = async (req, res) => {
     res.status(200).json({
       success: true,
       message: "Lấy danh sách sản phẩm theo category thành công",
-      data: products,
+      data: formatProducts(products),
     });
   } catch (error) {
     res.status(500).json({
@@ -128,7 +145,6 @@ export const getProductsByCategoryId = async (req, res) => {
     });
   }
 };
-
 export const getProductsByCategory = async (req, res) => {
   try {
     const { categoryId } = req.params;
@@ -139,7 +155,7 @@ export const getProductsByCategory = async (req, res) => {
     res.status(200).json({
       success: true,
       message: "Lấy sản phẩm theo category thành công",
-      data: products,
+      data: formatProducts(products),
     });
   } catch (error) {
     res.status(500).json({
@@ -150,4 +166,79 @@ export const getProductsByCategory = async (req, res) => {
   }
 };
 //test  http://localhost:5000/api/products/category/idcategory
+//Done
+
+//lấy thông tin sản phẩm theo id detaile sản phẩm users/admin
+export const getProductById = async (req, res) => {
+  try {
+    const { _id } = req.params;
+    const product = await Product.findById(_id).populate("category");
+    if (!product) {
+      return res.status(404).json({
+        success: false,
+        message: "Sản phẩm không tồn tại",
+      });
+    }
+    res.status(200).json({
+      success: true,
+      message: "Lấy thông tin sản phẩm thành công",
+      data: {
+        ...product.toObject(),
+        price: formatVND(product.price)
+      },
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: "❌ Lỗi lấy thông tin sản phẩm",
+      error: error.message,
+    });
+  }
+};
+//Done
+//edit thông tin sản phẩm đã lấy theo _id admin
+export const editProductById = async (req, res) => {
+  try {
+    const { _id } = req.params;
+    const updateData = req.body;
+
+    // Nếu có trường price thì kiểm tra hợp lệ
+    if (updateData.price !== undefined && updateData.price < 0) {
+      return res.status(400).json({
+        success: false,
+        message: "Giá tiền không hợp lệ",
+      });
+    }
+
+    // Nếu có imageUrl thì kiểm tra đúng 5 hình
+    if (updateData.imageUrl && (!Array.isArray(updateData.imageUrl) || updateData.imageUrl.length !== 5)) {
+      return res.status(400).json({
+        success: false,
+        message: "imageUrl phải là mảng gồm đúng 5 đường dẫn hình ảnh",
+      });
+    }
+
+    const updatedProduct = await Product.findByIdAndUpdate(_id, updateData, { new: true }).populate("category");
+    if (!updatedProduct) {
+      return res.status(404).json({
+        success: false,
+        message: "Sản phẩm không tồn tại",
+      });
+    }
+    res.status(200).json({
+      success: true,
+      message: "Cập nhật sản phẩm thành công",
+      data: {
+        ...updatedProduct.toObject(),
+        price: formatVND(updatedProduct.price)
+      },
+    });
+  } catch (error) {
+    res.status(400).json({
+      success: false,
+      message: "❌ Lỗi cập nhật sản phẩm",
+      error: error.message,
+    });
+  }
+};
 //Done

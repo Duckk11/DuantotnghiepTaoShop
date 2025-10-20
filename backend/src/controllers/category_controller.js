@@ -1,6 +1,6 @@
 import Category from "../models/category.js";
 
-// load (category)
+// load (category) dùng trong admin / users
 export const getAllCategories = async (req, res) => {
   try {
     const categories = await Category.find();
@@ -18,8 +18,7 @@ export const getAllCategories = async (req, res) => {
   }
 };
 //Done
-
-// New(category) 
+// New(category) dùng admin
 export const createCategory = async (req, res) => {
   try {
     const { category_name, description } = req.body;
@@ -69,7 +68,6 @@ export const createCategory = async (req, res) => {
   }
 };
 //Done
-
 // Del(category) _ID
 export const deleteCategoryById = async (req, res) => {
   try {
@@ -95,3 +93,76 @@ export const deleteCategoryById = async (req, res) => {
   }
 };
 //Done
+//edit category by id dùng admin
+export const editCategoryById = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { category_name, description } = req.body;
+
+    if (!category_name) {
+      return res.status(400).json({
+        success: false,
+        message: "❌ category_name là bắt buộc",
+      });
+    }
+
+    // check category_name đã tồn tại chưa
+    const existed = await Category.findOne({ category_name: category_name.trim() });
+    if (existed) {
+      return res.status(400).json({
+        success: false,
+        message: "❌ Category đã tồn tại",
+      });
+    }
+
+    //update category
+    const updatedCategory = await Category.findByIdAndUpdate(id, {
+      category_name,
+      description,
+      slug: category_name.trim().toLowerCase().replace(/\s+/g, "-"),
+    }, { new: true });
+
+    if (!updatedCategory) {
+      return res.status(404).json({
+        success: false,
+        message: "❌ Category không tồn tại",
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      message: "✅ Cập nhật category thành công",
+      data: updatedCategory,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: "❌ Lỗi khi cập nhật category",
+      error: error.message,
+    });
+  }
+};
+//load edtail category by id dùng admin
+export const getCategoryById = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const category = await Category.findById(id);
+    if (!category) {
+      return res.status(404).json({
+        success: false,
+        message: "❌ Category không tồn tại",
+      });
+    }
+    res.status(200).json({
+      success: true,
+      message: "✅ Lấy thông tin category thành công",
+      data: category,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: "❌ Lỗi khi lấy thông tin category",
+      error: error.message,
+    });
+  }
+};

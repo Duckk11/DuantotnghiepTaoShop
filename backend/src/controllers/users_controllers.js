@@ -17,17 +17,13 @@ export const getAllUsers = async (req, res) => {
       error: error.message,
     });
   }
-  
 };
 // Done
-
 // register
 export const createUser = async (req, res) => {
   try {
     const body = req.body; 
-    console.log("📥 body:", body);
 
-    // Kiểm tra dữ liệu bắt buộc
     if (!body?.name || !body?.email || !body?.password) {
       return res.status(400).json({
         success: false,
@@ -37,16 +33,14 @@ export const createUser = async (req, res) => {
 
     const { name, email, password, age, role, phoneNumber, address } = body;
 
-    // Kiểm tra email tồn tại
     const existed = await User.findOne({ email });
     if (existed) {
       return res.status(409).json({
         success: false,
-        message: "⚠️ Email đã tồn tại",
+        message: " Email đã tồn tại",
       });
     }
 
-    // Mã hóa password
     const hashedPassword = await bcrypt.hash(password, 10);
 
     const newUser = new User({
@@ -80,7 +74,6 @@ export const createUser = async (req, res) => {
   }
 };
 // Done
-
 // Xóa user theo _id dùng admin
 export const deleteUserById = async (req, res) => {
   try {
@@ -105,7 +98,6 @@ export const deleteUserById = async (req, res) => {
   }
 };
 //Done
-
 //Detail user theo _id
 export const getUserById = async (req, res) => {
   try {
@@ -131,9 +123,7 @@ export const getUserById = async (req, res) => {
   }
 };
 //Done
-
 // user _login
-
 export const loginUser = async (req, res) => {
   try {
     const { name, email, password } = req.body;
@@ -188,7 +178,6 @@ export const loginUser = async (req, res) => {
   }
 };
 //Done
-
 // user_logout
 export const logoutUser = async (req, res) => {
   try {
