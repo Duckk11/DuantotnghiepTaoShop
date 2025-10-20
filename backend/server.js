@@ -4,6 +4,7 @@ import mongoose from "mongoose";
 import dotenv from "dotenv";
 import userRoutes from "./src/routes/users_api.js"; // user routes
 import productRoutes from "./src/routes/products_api.js"; // product routes
+import categoryRoutes from "./src/routes/category_api.js"; // category routes
 dotenv.config();
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -27,6 +28,8 @@ app.get("/", (req, res) => {
 
 // product router
 app.use("/api/products", productRoutes);
+// category router
+app.use("/api/categories", categoryRoutes);
 
 app.listen(PORT, () => {
   console.log(`🚀 Server running at http://localhost:${PORT}`);

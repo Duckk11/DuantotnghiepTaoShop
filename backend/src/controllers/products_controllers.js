@@ -1,9 +1,11 @@
+import mongoose from "mongoose";
 import Product from "../models/product.js";
+import Category from "../models/category.js";
 
 // Lấy tất cả sản phẩm
 export const getAllProducts = async (req, res) => {
   try {
-    const products = await Product.find();
+    const products = await Product.find().populate("category");
     res.status(200).json({
       success: true,
       message: "Lấy danh sách sản phẩm thành công",
@@ -21,13 +23,17 @@ export const getAllProducts = async (req, res) => {
 // Tạo sản phẩm mới
 export const createProduct = async (req, res) => {
   try {
-    const { name, sku, price } = req.body;
-    if (!name || !sku || price == null) {
+    const { name, sku, price, category, stock, imageUrl, description } = req.body;
+
+    // Kiểm tra dữ liệu bắt buộc
+    if (!name || !sku || price == null || !category) {
       return res.status(400).json({
         success: false,
-        message: "name, sku, price là bắt buộc",
+        message: "name, sku, price, category là bắt buộc",
       });
     }
+
+    // Kiểm tra SKU trùng
     const existed = await Product.findOne({ sku });
     if (existed) {
       return res.status(409).json({
@@ -35,8 +41,29 @@ export const createProduct = async (req, res) => {
         message: "SKU đã tồn tại",
       });
     }
-    const newProduct = new Product(req.body);
+
+    // Kiểm tra category tồn tại
+    const categoryObj = await Category.findById(category);
+    if (!categoryObj) {
+      return res.status(400).json({
+        success: false,
+        message: "Category không tồn tại",
+      });
+    }
+
+    // Tạo sản phẩm mới
+    const newProduct = new Product({
+      name,
+      sku,
+      price,
+      category,
+      stock: stock || 0,
+      imageUrl,
+      description,
+    });
+
     const savedProduct = await newProduct.save();
+
     res.status(201).json({
       success: true,
       message: "Tạo sản phẩm thành công",
@@ -50,6 +77,7 @@ export const createProduct = async (req, res) => {
     });
   }
 };
+//Done
 
 // Xóa sản phẩm theo _id
 export const deleteProductById = async (req, res) => {
@@ -74,3 +102,45 @@ export const deleteProductById = async (req, res) => {
     });
   }
 };
+
+//Load products theo category _id
+export const getProductsByCategoryId = async (req, res) => {
+  try {
+    const { categoryId } = req.params;
+    const products = await Product.find({ category: categoryId }).populate("category");
+    res.status(200).json({
+      success: true,
+      message: "Lấy danh sách sản phẩm theo category thành công",
+      data: products,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: "❌ Lỗi lấy danh sách sản phẩm theo category",
+      error: error.message,
+    });
+  }
+};
+
+export const getProductsByCategory = async (req, res) => {
+  try {
+    const { categoryId } = req.params;
+    // convert categoryId string  sang ObjectId
+    const categoryObjectId = new mongoose.Types.ObjectId(categoryId);
+
+    const products = await Product.find({ category: categoryObjectId }).populate("category");
+    res.status(200).json({
+      success: true,
+      message: "Lấy sản phẩm theo category thành công",
+      data: products,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: "❌ Lỗi lấy danh sách sản phẩm theo category",
+      error: error.message,
+    });
+  }
+};
+//test  http://localhost:5000/api/products/category/idcategory
+//Done
