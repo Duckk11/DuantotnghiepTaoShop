@@ -25,11 +25,19 @@ export const createProduct = async (req, res) => {
   try {
     const { name, sku, price, category, stock, imageUrl, description } = req.body;
 
-    // Kiểm tra dữ liệu bắt buộc
+    // req`.body bắt buộc
     if (!name || !sku || price == null || !category) {
       return res.status(400).json({
         success: false,
         message: "name, sku, price, category là bắt buộc",
+      });
+    }
+
+    // check img bắt buộc đủ 5 hình
+    if (!Array.isArray(imageUrl) || imageUrl.length !== 5) {
+      return res.status(400).json({
+        success: false,
+        message: "imageUrl phải là mảng gồm đúng 5 đường dẫn hình ảnh",
       });
     }
 
@@ -42,7 +50,6 @@ export const createProduct = async (req, res) => {
       });
     }
 
-    // Kiểm tra category tồn tại
     const categoryObj = await Category.findById(category);
     if (!categoryObj) {
       return res.status(400).json({
