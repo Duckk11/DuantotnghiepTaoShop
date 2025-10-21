@@ -15,7 +15,7 @@ export default function Header() {
       <div className="container d-flex justify-content-between align-items-center">
 
         <a className="navbar-brand text-success logo h1 align-self-center" href="index.html">
-          Tao eCom
+          TaoShop
         </a>
 
         <button className="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#templatemo_main_nav" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
@@ -26,7 +26,7 @@ export default function Header() {
           <div className="flex-fill">
             <ul className="nav navbar-nav d-flex justify-content-between mx-lg-auto">
               <li className="nav-item">
-                <Link className="nav-link" to="/">Home</Link>
+                <Link className="nav-link" to="/">Trang Chủ</Link>
               </li>
               <li className="nav-item">
                 <Link className="nav-link" to="/about">About</Link>

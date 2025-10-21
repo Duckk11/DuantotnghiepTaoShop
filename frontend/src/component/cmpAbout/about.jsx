@@ -10,84 +10,125 @@ import "../../assets/css/templatemo.min.css";
 export default function About() {
   return (
     <>
-      {/* Start Banner */}
-      <section className="bg-success py-5">
-        <div className="container">
-          <div className="row align-items-center py-5">
-            <div className="col-md-8 text-white">
-              <h1>About Us</h1>
-              <p>
-                Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do
-                eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut
-                enim ad minim veniam, quis nostrud exercitation ullamco laboris
-                nisi ut aliquip ex ea commodo consequat.
-              </p>
+      <div className="container py-5">
+        <div className="row">
+          <div className="col-12 text-center">
+            <div className="shop-header mb-5">
+              <h1 className="display-4 fw-bold">TAOSHOP</h1>
+              <p className="lead text-muted">Chất Lượng Tạo Nên Thương Hiệu</p>
             </div>
-            <div className="col-md-4">
+          </div>
+        </div>
+
+        <div className="row g-4">
+          <div className="col-md-6">
+            <div className="about-image">
               <img
-                src="/assets/img/about-hero.svg"
-                alt="About Hero"
-                className="img-fluid"
+                src="https://didongmoi.com.vn/upload/images/content/hinh-anh-ro-ri-iphone-13-pro%20(1).jpg"
+                alt="TAOSHOP Store"
+                className="img-fluid rounded shadow-lg"
               />
             </div>
           </div>
-        </div>
-      </section>
-      {/* End Banner */}
-
-      {/* Start Section */}
-      <section className="container py-5">
-        <div className="row text-center pt-5 pb-3">
-          <div className="col-lg-6 m-auto">
-            <h1 className="h1">Our Services</h1>
-            <p>
-              Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do
-              eiusmod Lorem ipsum dolor sit amet.
-            </p>
-          </div>
-        </div>
-
-        <div className="row">
-          <div className="col-md-6 col-lg-3 pb-5">
-            <div className="h-100 py-5 services-icon-wap shadow">
-              <div className="h1 text-success text-center">
-                <i className="fa fa-truck fa-lg"></i>
-              </div>
-              <h2 className="h5 mt-4 text-center">Delivery Services</h2>
-            </div>
-          </div>
-
-          <div className="col-md-6 col-lg-3 pb-5">
-            <div className="h-100 py-5 services-icon-wap shadow">
-              <div className="h1 text-success text-center">
-                <i className="fas fa-exchange-alt"></i>
-              </div>
-              <h2 className="h5 mt-4 text-center">Shipping & Return</h2>
-            </div>
-          </div>
-
-          <div className="col-md-6 col-lg-3 pb-5">
-            <div className="h-100 py-5 services-icon-wap shadow">
-              <div className="h1 text-success text-center">
-                <i className="fa fa-percent"></i>
-              </div>
-              <h2 className="h5 mt-4 text-center">Promotion</h2>
-            </div>
-          </div>
-
-          <div className="col-md-6 col-lg-3 pb-5">
-            <div className="h-100 py-5 services-icon-wap shadow">
-              <div className="h1 text-success text-center">
-                <i className="fa fa-user"></i>
-              </div>
-              <h2 className="h5 mt-4 text-center">24 Hours Service</h2>
+          <div className="col-md-6">
+            <div className="about-content">
+              <h2 className="mb-4">Về Chúng Tôi</h2>
+              <p className="lead">
+                TAOSHOP - Đơn vị uy tín chuyên cung cấp các sản phẩm công nghệ
+                chính hãng.
+              </p>
+              <ul className="list-unstyled">
+                <li className="mb-3">
+                  <i className="fas fa-check-circle text-success me-2"></i>
+                  Sản phẩm chính hãng 100%
+                </li>
+                <li className="mb-3">
+                  <i className="fas fa-check-circle text-success me-2"></i>
+                  Bảo hành chính thức tại Việt Nam
+                </li>
+                <li className="mb-3">
+                  <i className="fas fa-check-circle text-success me-2"></i>
+                  Giao hàng toàn quốc
+                </li>
+              </ul>
             </div>
           </div>
         </div>
-      </section>
-      {/* End Section */}
 
-    
+        <div className="row mt-5 g-4">
+          <div className="col-12 text-center mb-4">
+            <h2>Dịch Vụ Của Chúng Tôi</h2>
+          </div>
+          <div className="col-md-4">
+            <div className="service-card text-center p-4 h-100">
+              <i className="fas fa-shipping-fast fa-3x text-primary mb-3"></i>
+              <h3 className="h5">Giao Hàng Nhanh</h3>
+              <p>
+                Miễn phí giao hàng cho đơn hàng từ 2 triệu đồng
+              </p>
+            </div>
+          </div>
+          <div className="col-md-4">
+            <div className="service-card text-center p-4 h-100">
+              <i className="fas fa-headset fa-3x text-primary mb-3"></i>
+              <h3 className="h5">Hỗ Trợ 24/7</h3>
+              <p>
+                Đội ngũ tư vấn viên nhiệt tình, chuyên nghiệp
+              </p>
+            </div>
+          </div>
+          <div className="col-md-4">
+            <div className="service-card text-center p-4 h-100">
+              <i className="fas fa-shield-alt fa-3x text-primary mb-3"></i>
+              <h3 className="h5">Bảo Hành Chính Hãng</h3>
+              <p>
+                Cam kết bảo hành chính hãng tất cả sản phẩm
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <style>
+        {`
+          .shop-header {
+            padding: 2rem 0;
+            border-bottom: 2px solid #eee;
+          }
+
+          .service-card {
+            background: #fff;
+            border-radius: 10px;
+            box-shadow: 0 0 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+          }
+
+          .service-card:hover {
+            transform: translateY(-5px);
+          }
+
+          .about-content {
+            padding: 2rem;
+            background: #f8f9fa;
+            border-radius: 10px;
+          }
+
+          .about-image img {
+            border-radius: 10px;
+            width: 100%;
+            height: auto;
+          }
+
+          .text-primary {
+            color: #007bff !important;
+          }
+
+          .list-unstyled li {
+            font-size: 1.1rem;
+            padding: 0.5rem 0;
+          }
+        `}
+      </style>
     </>
   );
 }
