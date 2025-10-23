@@ -4,48 +4,54 @@ const userSchema = new mongoose.Schema({
   name: {
     type: String,
     required: true,
-    trim: true
+    trim: true,
   },
   email: {
     type: String,
     required: true,
     unique: true,
     lowercase: true,
-    trim: true
+    trim: true,
   },
   password: {
     type: String,
-    required: true
+    required: true,
   },
   phoneNumber: {
     type: String,
     required: false,
-    trim: true
+    trim: true,
   },
   address: {
     type: String,
     required: false,
-    trim: true
+    trim: true,
   },
   role: {
     type: String,
-    enum: ["user", "admin"], 
-    default: "user"
+    enum: ["admin", "user", "staff"],
+    default: "user",
   },
   age: {
     type: String,
-    required: false
+    required: false,
   },
   isActive: {
     type: Boolean,
-    default: true
+    default: true,
   },
   createdAt: {
     type: Date,
-    default: Date.now
-  }
+    default: Date.now,
+  },
 });
 
+// Hash password trước khi lưu
+userSchema.pre("save", async function (next) {
+  if (!this.isModified("password")) return next();
+  this.password = await bcrypt.hash(this.password, 10);
+  next();
+});
 // Map tới table "users"
 const User = mongoose.model("User", userSchema);
 

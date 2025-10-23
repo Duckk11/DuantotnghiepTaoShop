@@ -13,7 +13,6 @@ function formatProducts(products) {
     price: formatVND(product.price)
   }));
 }
-
 // Lấy tất cả sản phẩm
 export const getAllProducts = async (req, res) => {
   try {
@@ -167,7 +166,6 @@ export const getProductsByCategory = async (req, res) => {
 };
 //test  http://localhost:5000/api/products/category/idcategory
 //Done
-
 //lấy thông tin sản phẩm theo id detaile sản phẩm users/admin
 export const getProductById = async (req, res) => {
   try {

@@ -23,7 +23,7 @@ const categorySchema = new mongoose.Schema(
     products: [
       {
         type: mongoose.Schema.Types.ObjectId,
-        ref: "Product", // Liên kết tới bảng Product
+        ref: "Product", // map bảng Product
       },
     ],
 
