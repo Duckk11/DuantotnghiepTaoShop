@@ -16,12 +16,7 @@ const productSchema = new mongoose.Schema(
       required: true,
     },
 
-    // map tới Brand
-    brand: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "Brand",
-      required: true,
-    },
+   
 
     createdAt: {
       type: Date,

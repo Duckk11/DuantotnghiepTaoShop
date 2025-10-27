@@ -30,6 +30,7 @@ export const createUser = async (req, res) => {
         message: "❌ name, email, password là bắt buộc",
       });
     }
+    
 
     const { name, email, password, age, role, phoneNumber, address } = body;
 
@@ -297,6 +298,7 @@ export const loginUser = async (req, res) => {
       message: "Đăng nhập thành công.",
       token,
       role: user.role,
+      isAdmin: user.role === "admin", // Thêm trường này
       data: userResponse,
     });
 
