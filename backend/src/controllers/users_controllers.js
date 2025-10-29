@@ -126,13 +126,16 @@ export const getUserById = async (req, res) => {
 //Done
 
 // user _login
+
 // export const loginUser = async (req, res) => {
 //   try {
-//     const { name, email, password } = req.body;
+//     const { name, email, password, role } = req.body;
+
+//     // Kiểm tra thông tin đầu vào
 //     if ((!email && !name) || !password) {
 //       return res.status(400).json({
 //         success: false,
-//         message: "Vui lòng nhập email hoặc name và password",
+//         message: "Vui lòng nhập email hoặc tên đăng nhập và mật khẩu.",
 //       });
 //     }
 
@@ -141,108 +144,72 @@ export const getUserById = async (req, res) => {
 //     if (!user) {
 //       return res.status(401).json({
 //         success: false,
-//         message: "User không tồn tại",
+//         message: "Người dùng không tồn tại.",
 //       });
 //     }
 
-//     // Kiểm tra password
+//     // So sánh mật khẩu
 //     const isMatch = await bcrypt.compare(password, user.password);
 //     if (!isMatch) {
 //       return res.status(401).json({
 //         success: false,
-//         message: "Sai mật khẩu",
+//         message: "Sai mật khẩu.",
+//       });
+//     }
+
+//     // ✅ Kiểm tra role nếu có truyền trong body
+//     if (role && user.role !== role) {
+//       return res.status(403).json({
+//         success: false,
+//         message: `Tài khoản không có quyền đăng nhập với vai trò "${role}".`,
 //       });
 //     }
 
 //     // Tạo JWT token
 //     const token = jwt.sign(
-//       { _id: user._id, email: user.email, name: user.name },
-//       process.env.JWT_SECRET || "@Ch3ntz1n",
-//       { expiresIn: "1d" }
-//     );
-
-//     // Ẩn password trước khi trả về client
-//     const userResponse = user.toObject();
-//     delete userResponse.password;
-
-//     res.status(200).json({
-//       success: true,
-//       message: "Đăng nhập thành công",
-//       data: userResponse,
-//       token: token,
-//     });
-//   } catch (error) {
-//     res.status(500).json({
-//       success: false,
-//       message: "❌ Error login",
-//       error: error.message,
-//     });
-//   }
-// };
-
-// export const loginUser = async (req, res) => {
-//   try {
-//     const { name, email, password } = req.body;
-
-//     if ((!email && !name) || !password) {
-//       return res.status(400).json({
-//         success: false,
-//         message: "Vui lòng nhập email hoặc name và password",
-//       });
-//     }
-
-//     const user = await User.findOne(email ? { email } : { name });
-//     if (!user) {
-//       return res.status(401).json({
-//         success: false,
-//         message: "User không tồn tại",
-//       });
-//     }
-
-//     const isMatch = await bcrypt.compare(password, user.password);
-//     if (!isMatch) {
-//       return res.status(401).json({
-//         success: false,
-//         message: "Sai mật khẩu",
-//       });
-//     }
-
-//     const token = jwt.sign(
 //       {
 //         _id: user._id,
 //         email: user.email,
 //         name: user.name,
-//         role: user.role, 
+//         role: user.role,
 //       },
 //       process.env.JWT_SECRET || "Ch3ntz1n",
 //       { expiresIn: "1d" }
 //     );
 
+//     // Xử lý dữ liệu trả về
 //     const userResponse = user.toObject();
-//     delete userResponse.password;
 
+//     // ❌ Ẩn các trường nhạy cảm
+//     delete userResponse.password;
+//     delete userResponse.email;
+//     delete userResponse.phoneNumber;
+//     delete userResponse.address;
+//     delete userResponse._id;
+
+//     // Gửi phản hồi thành công
 //     res.status(200).json({
 //       success: true,
-//       message: "Đăng nhập thành công",
-//       role: user.role, 
-//       token: token,
+//       message: "Đăng nhập thành công.",
+//       token,
+//       role: user.role,
+//       isAdmin: user.role === "admin",
 //       data: userResponse,
 //     });
+
 //   } catch (error) {
+//     console.error("❌ Error login:", error);
 //     res.status(500).json({
 //       success: false,
-//       message: "❌ Error login",
+//       message: "Đã xảy ra lỗi trong quá trình đăng nhập.",
 //       error: error.message,
 //     });
 //   }
 // };
 
-
 export const loginUser = async (req, res) => {
   try {
     const { name, email, password, role } = req.body;
-
-    // Kiểm tra thông tin đầu vào
     if ((!email && !name) || !password) {
       return res.status(400).json({
         success: false,
@@ -250,25 +217,17 @@ export const loginUser = async (req, res) => {
       });
     }
 
-    // Tìm user theo email hoặc name
-    const user = await User.findOne(email ? { email } : { name });
+    const query = email ? { email: email.trim() } : { name: name.trim() };
+    const user = await User.findOne(query);
     if (!user) {
-      return res.status(401).json({
-        success: false,
-        message: "Người dùng không tồn tại.",
-      });
+      return res.status(401).json({ success: false, message: "Người dùng không tồn tại." });
     }
 
-    // So sánh mật khẩu
     const isMatch = await bcrypt.compare(password, user.password);
     if (!isMatch) {
-      return res.status(401).json({
-        success: false,
-        message: "Sai mật khẩu.",
-      });
+      return res.status(401).json({ success: false, message: "Sai mật khẩu." });
     }
 
-    // ✅ Kiểm tra role nếu có truyền trong body
     if (role && user.role !== role) {
       return res.status(403).json({
         success: false,
@@ -276,32 +235,22 @@ export const loginUser = async (req, res) => {
       });
     }
 
-    // Tạo JWT token
     const token = jwt.sign(
-      {
-        _id: user._id,
-        email: user.email,
-        name: user.name,
-        role: user.role,
-      },
-      process.env.JWT_SECRET || "Ch3ntz1n",
+      { _id: user._id, email: user.email, name: user.name, role: user.role },
+      process.env.JWT_SECRET,
       { expiresIn: "1d" }
     );
 
-    // Xóa mật khẩu khỏi kết quả trả về
-    const userResponse = user.toObject();
-    delete userResponse.password;
+    const { password: pw, phoneNumber, address, ...safeUser } = user.toObject();
 
-    // Gửi phản hồi thành công
     res.status(200).json({
       success: true,
       message: "Đăng nhập thành công.",
       token,
       role: user.role,
-      isAdmin: user.role === "admin", // Thêm trường này
-      data: userResponse,
+      isAdmin: user.role === "admin",
+      data: safeUser,
     });
-
   } catch (error) {
     console.error("❌ Error login:", error);
     res.status(500).json({
@@ -311,6 +260,7 @@ export const loginUser = async (req, res) => {
     });
   }
 };
+
 //Done
 // user_logout
 export const logoutUser = async (req, res) => {
