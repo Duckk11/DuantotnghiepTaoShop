@@ -72,7 +72,7 @@ export default function Footer() {
             <div className="d-flex flex-column flex-md-row justify-content-between align-items-center bottom-footer">
               <div className="mb-4 mb-md-0">
                 <img
-                  src="/assets/images/payment-method.png"
+                  src="http://127.0.0.1:5501/assets/images/payment-method.png"
                   alt="Payment Methods"
                   style={{ maxHeight: "30px" }}
                 />
@@ -80,14 +80,14 @@ export default function Footer() {
               <div>
                 <a href="#" className="me-2">
                   <img
-                    src="/assets/images/google-store.webp"
+                    src="http://127.0.0.1:5501/assets/images/google-store.webp"
                     alt="Google Store"
                     style={{ maxHeight: "40px" }}
                   />
                 </a>
                 <a href="#">
                   <img
-                    src="/assets/images/apple-store.webp"
+                    src="http://127.0.0.1:5501/assets/images/apple-store.webp"
                     alt="Apple Store"
                     style={{ maxHeight: "40px" }}
                   />

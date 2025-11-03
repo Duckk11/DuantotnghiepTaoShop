@@ -1,4 +1,3 @@
-/* Header.jsx */
 import "../assets/css/bootstrap.min.css";
 import "../assets/font/bootstrap-icons-1.11.3/font/bootstrap-icons.min.css";
 import "../assets/plugin/nice-select/nice-select.css";
@@ -8,9 +7,24 @@ import "../assets/plugin/nouislider/nouislider.min.css";
 import "../assets/css/slick.min.css";
 import "../assets/plugin/slick/slick.css";
 import "../assets/css/style.css";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { useState, useEffect } from "react";
 
 export default function Header() {
+  const navigate = useNavigate();
+  const [user, setUser] = useState(null);
+
+  useEffect(() => {
+    const localUser = JSON.parse(localStorage.getItem("user"));
+    setUser(localUser);
+  }, []);
+
+  const handleLogout = () => {
+    localStorage.removeItem("user");
+    setUser(null);
+    navigate("/"); // quay về homepage
+  };
+
   return (
     <header>
       <div className="border-bottom">
@@ -43,7 +57,10 @@ export default function Header() {
                 </Link>
                 <div className="d-flex justify-content-between w-100 d-lg-none">
                   <Link className="navbar-brand" to="/">
-                    <img src="/assets/images/logo.png" alt="eCommerce Template" />
+                    <img
+                      src="/assets/images/logo.png"
+                      alt="eCommerce Template"
+                    />
                   </Link>
                 </div>
               </div>
@@ -65,25 +82,90 @@ export default function Header() {
                   </div>
                 </form>
               </div>
-
               <div className="col-lg-2 col-xxl-2 text-end col-md-6 col-7">
-                <div className="list-inline">
-                  <div className="list-inline-item me-3 me-lg-4">
-                    <Link to="/wishlist" className="text-muted position-relative">
+                <div className="d-flex justify-content-end align-items-center">
+                  {/* Wishlist */}
+                  <div className="list-inline-item me-3 me-lg-4 position-relative">
+                    <Link
+                      to="/wishlist"
+                      className="text-muted position-relative"
+                    >
                       <i className="bi bi-heart"></i>
                       <span className="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-success">
                         5
                       </span>
                     </Link>
                   </div>
+                  {/* User */}
+                  <div className="list-inline-item me-3 me-lg-4 position-relative">
+                    <div className="dropdown dropdown-hover position-relative">
+                      <button
+                        className="btn btn-light"
+                        type="button"
+                        id="userHover"
+                        aria-expanded="false"
+                      >
+                        <i className="bi bi-person"></i>
+                      </button>
 
-                  <div className="list-inline-item me-3 me-lg-4">
-                    <Link to="/login" className="text-muted">
-                      <i className="bi bi-person"></i>
-                    </Link>
+                      <ul className="dropdown-menu" aria-labelledby="userHover">
+                        {user ? (
+                          <>
+                            <li className="dropdown-header">
+                              {user.name || user.email}
+                            </li>
+
+                            {/* Nếu là admin thì thêm dòng Trang quản lý */}
+                            {user.role === "admin" && (
+                              <li>
+                                <Link className="dropdown-item" to="/admin">
+                                  Trang quản lý
+                                </Link>
+                              </li>
+                            )}
+
+                            <li>
+                              <Link className="dropdown-item" to="/profile">
+                                Profile
+                              </Link>
+                            </li>
+                            <li>
+                              <Link
+                                className="dropdown-item"
+                                to="/change-password"
+                              >
+                                Change Password
+                              </Link>
+                            </li>
+                            <li>
+                              <button
+                                className="dropdown-item"
+                                onClick={handleLogout}
+                              >
+                                Logout
+                              </button>
+                            </li>
+                          </>
+                        ) : (
+                          <>
+                            <li>
+                              <Link className="dropdown-item" to="/login">
+                                Login
+                              </Link>
+                            </li>
+                            <li>
+                              <Link className="dropdown-item" to="/signup">
+                                Sign Up
+                              </Link>
+                            </li>
+                          </>
+                        )}
+                      </ul>
+                    </div>
                   </div>
 
-                  <div className="list-inline-item me-3 me-lg-0">
+                  {/* Cart */}
+                  <div className="list-inline-item me-3 me-lg-0 position-relative">
                     <Link to="/cart" className="text-muted position-relative">
                       <i className="bi bi-cart"></i>
                       <span className="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-success">
@@ -92,6 +174,7 @@ export default function Header() {
                     </Link>
                   </div>
 
+                  {/* Mobile menu toggle */}
                   <div className="list-inline-item d-inline-block d-lg-none">
                     <button
                       className="navbar-toggler collapsed"
@@ -166,42 +249,54 @@ export default function Header() {
                     <i className="bi bi-grid me-1"></i>
                     All Categories
                   </button>
-                  <ul className="dropdown-menu" aria-labelledby="dropdownMenuButton1">
-                    <li><Link className="dropdown-item" to="#">iPhone</Link></li>
-                    <li><Link className="dropdown-item" to="#">iPad</Link></li>
-                    <li><Link className="dropdown-item" to="#">MacBook</Link></li>
-                    <li><Link className="dropdown-item" to="#">Phụ kiện</Link></li>
+                  <ul
+                    className="dropdown-menu"
+                    aria-labelledby="dropdownMenuButton1"
+                  >
+                    <li>
+                      <Link className="dropdown-item" to="#">
+                        iPhone
+                      </Link>
+                    </li>
+                    <li>
+                      <Link className="dropdown-item" to="#">
+                        iPad
+                      </Link>
+                    </li>
+                    <li>
+                      <Link className="dropdown-item" to="#">
+                        MacBook
+                      </Link>
+                    </li>
+                    <li>
+                      <Link className="dropdown-item" to="#">
+                        Phụ kiện
+                      </Link>
+                    </li>
                   </ul>
                 </div>
 
                 {/* Navbar Links */}
                 <ul className="navbar-nav align-items-center">
                   <li className="nav-item">
-                    <Link className="nav-link" to="/">Home</Link>
+                    <Link className="nav-link" to="/">
+                      Home
+                    </Link>
                   </li>
                   <li className="nav-item">
-                    <Link className="nav-link" to="/products">Shop</Link>
+                    <Link className="nav-link" to="/Product">
+                      Shop
+                    </Link>
                   </li>
                   <li className="nav-item">
-                    <Link className="nav-link" to="/about">About</Link>
+                    <Link className="nav-link" to="/about">
+                      About
+                    </Link>
                   </li>
                   <li className="nav-item">
-                    <Link className="nav-link" to="/contact">Contact</Link>
-                  </li>
-                  <li className="nav-item dropdown">
-                    <a
-                      className="nav-link dropdown-toggle"
-                      href="#"
-                      role="button"
-                      data-bs-toggle="dropdown"
-                    >
-                      Account
-                    </a>
-                    <ul className="dropdown-menu">
-                      <li><Link className="dropdown-item" to="/login">Sign In</Link></li>
-                      <li><Link className="dropdown-item" to="/signup">Sign Up</Link></li>
-                      <li><Link className="dropdown-item" to="/forgot-password">Forgot Password</Link></li>
-                    </ul>
+                    <Link className="nav-link" to="/contact">
+                      Contact
+                    </Link>
                   </li>
                 </ul>
               </div>
