@@ -37,7 +37,10 @@ import Product from "./pages/Product";
 import Contact from "./pages/contact";
 import About from "./pages/about";
 import Admin from "./pages/Admin";
-
+import Login from "./pages/Login";
+import Signup from "./pages/Signup";
+import ForgotPass from "./pages/ForgotPass";
+import Cart from "./pages/Cart";
 function AppLayout() {
   const location = useLocation();
 
@@ -46,7 +49,7 @@ function AppLayout() {
 
   return (
     <>
-      {!hideLayout && <Navbar />}
+
       {!hideLayout && <Header />}
 
       <Routes>
@@ -54,6 +57,10 @@ function AppLayout() {
         <Route path="/product" element={<Product />} />
         <Route path="/about" element={<About />} />
         <Route path="/contact" element={<Contact />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/signup" element={<Signup />} />
+        <Route path="/forgot-password" element={<ForgotPass />} />
+        <Route path="/cart" element={<Cart />} />
 
         {/* Trang admin không có Navbar, Header, Footer */}
         <Route path="/admin" element={<Admin />} />

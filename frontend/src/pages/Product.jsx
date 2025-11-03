@@ -1,12 +1,9 @@
 
-
-import Content from "../component/cmpProduct/Content";
-import Brand from "../component/cmpProduct/Brand";
+import Main from "../component/cmpProduct/mainProduct";
 export default function product() {
   return (
     <div>
-      <Content />
-      <Brand/>
+      <Main />
     </div>
   );
 }
