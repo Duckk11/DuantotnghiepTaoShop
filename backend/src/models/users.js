@@ -1,27 +1,18 @@
 import mongoose from "mongoose";
 import bcrypt from "bcryptjs";
 
+// --- Voucher Schema ---
 const voucherSchema = new mongoose.Schema({
   code: { type: String, required: true },
   createdAt: { type: Date, default: Date.now },
-  expiryDate: { type: Date, required: true }, // thời hạn hết hạn
+  expiryDate: { type: Date, required: true },
 });
 
+// --- User Schema ---
 const userSchema = new mongoose.Schema({
-  firstName: {
-    type: String,
-    required: true,
-    trim: true,
-  },
-  lastName: {
-    type: String,
-    required: true,
-    trim: true,
-  },
-  name: { // vẫn giữ trường name nếu muốn, có thể là concat của firstName + lastName
-    type: String,
-    trim: true,
-  },
+  firstName: { type: String, required: true, trim: true },
+  lastName: { type: String, required: true, trim: true },
+  name: { type: String, trim: true },
   email: {
     type: String,
     required: true,
@@ -29,55 +20,43 @@ const userSchema = new mongoose.Schema({
     lowercase: true,
     trim: true,
   },
-  password: {
-    type: String,
-    required: true,
-  },
-  phoneNumber: {
-    type: String,
-    trim: true,
-  },
-  address: {
-    type: String,
-    trim: true,
-  },
+  password: { type: String, required: true },
+  phoneNumber: { type: String, trim: true },
+  address: { type: String, trim: true },
   role: {
     type: String,
     enum: ["admin", "user", "staff"],
     default: "user",
   },
   vouchers: {
-    type: [voucherSchema], // mảng voucher object
+    type: [voucherSchema],
     default: [],
   },
-  age: {
-    type: String,
-  },
-  isActive: {
-    type: Boolean,
-    default: true,
-  },
-  createdAt: {
-    type: Date,
-    default: Date.now,
-  },
-  resetToken: { type: String },
-  resetTokenExpire: { type: Date },
+  age: { type: String },
+  isActive: { type: Boolean, default: true },
+  createdAt: { type: Date, default: Date.now },
+  resetOTP: { type: String },
+  resetOTPExpire: { type: Date },
 });
 
-// Hash password trước khi lưu
+// ✅ Hash password trước khi lưu (chỉ hash khi tạo mới hoặc đổi thủ công)
 userSchema.pre("save", async function (next) {
   if (!this.isModified("password")) return next();
+  const salt = await bcrypt.genSalt(10);
+  this.password = await bcrypt.hash(this.password, salt);
 
-  this.password = await bcrypt.hash(this.password, 10);
-
-  // Tự động set trường name nếu chưa có
+  // Nếu chưa có "name" thì tự ghép
   if (!this.name && this.firstName && this.lastName) {
     this.name = `${this.firstName} ${this.lastName}`;
   }
 
   next();
 });
+
+// ✅ So sánh mật khẩu khi login
+userSchema.methods.comparePassword = async function (enteredPassword) {
+  return bcrypt.compare(enteredPassword, this.password);
+};
 
 const User = mongoose.model("User", userSchema);
 export default User;
