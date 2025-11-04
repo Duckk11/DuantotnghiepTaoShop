@@ -1,6 +1,8 @@
 import User from "../models/users.js";
 import bcrypt from "bcryptjs";
+import nodemailer from "nodemailer";
 import jwt from "jsonwebtoken";
+import crypto from "crypto";
 // Lấy danh sách user dùng admin
 export const getAllUsers = async (req, res) => {
   try {
@@ -20,38 +22,113 @@ export const getAllUsers = async (req, res) => {
 };
 // Done
 // register
+// export const createUser = async (req, res) => {
+//   try {
+//     const body = req.body; 
+
+//     if (!body?.name || !body?.email || !body?.password) {
+//       return res.status(400).json({
+//         success: false,
+//         message: "❌ name, email, password là bắt buộc",
+//       });
+//     }
+
+//     const { name, email, password, age, role, phoneNumber, address } = body;
+
+//     const existed = await User.findOne({ email });
+//     if (existed) {
+//       return res.status(409).json({
+//         success: false,
+//         message: "Email đã tồn tại",
+//       });
+//     }
+
+//     // Tạo voucher đầu tiên với timeout 7 ngày
+//     const generateVoucher = () => {
+//       const randomString = crypto.randomBytes(3).toString("hex").toUpperCase(); // 6 ký tự hex
+//       return {
+//         code: `TAO${randomString}`,
+//         createdAt: new Date(),
+//         expiryDate: new Date(Date.now() + 7*24*60*60*1000), // hết hạn sau 7 ngày
+//       };
+//     };
+
+//     const newUser = new User({
+//       name,
+//       email,
+//       password, // middleware sẽ hash
+//       age,
+//       role: role || "user",
+//       phoneNumber,
+//       address,
+//       vouchers: [generateVoucher()], // voucher đầu tiên có timeout
+//     });
+
+//     const savedUser = await newUser.save();
+
+//     // Ẩn password trước khi trả về client
+//     const userResponse = savedUser.toObject();
+//     delete userResponse.password;
+
+//     res.status(201).json({
+//       success: true,
+//       message: "✅ Tạo user thành công",
+//       data: userResponse,
+//     });
+//   } catch (error) {
+//     console.error("❌ Lỗi khi tạo user:", error);
+//     res.status(400).json({
+//       success: false,
+//       message: "❌ Error creating user",
+//       error: error.message,
+//     });
+//   }
+// };
 export const createUser = async (req, res) => {
   try {
-    const body = req.body; 
+    const body = req.body;
 
-    if (!body?.name || !body?.email || !body?.password) {
+    // Kiểm tra các trường bắt buộc
+    if (!body?.firstName || !body?.lastName || !body?.email || !body?.password) {
       return res.status(400).json({
         success: false,
-        message: "❌ name, email, password là bắt buộc",
+        message: "❌ firstName, lastName, email, password là bắt buộc",
       });
     }
-    
 
-    const { name, email, password, age, role, phoneNumber, address } = body;
+    const { firstName, lastName, email, password, age, role, phoneNumber, address } = body;
 
+    // Kiểm tra email đã tồn tại
     const existed = await User.findOne({ email });
     if (existed) {
       return res.status(409).json({
         success: false,
-        message: " Email đã tồn tại",
+        message: "Email đã tồn tại",
       });
     }
 
-    const hashedPassword = await bcrypt.hash(password, 10);
+    // Tạo voucher đầu tiên với timeout 7 ngày
+    const generateVoucher = () => {
+      const randomString = crypto.randomBytes(3).toString("hex").toUpperCase(); // 6 ký tự hex
+      return {
+        code: `TAO${randomString}`,
+        createdAt: new Date(),
+        expiryDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000), // hết hạn sau 7 ngày
+      };
+    };
 
+    // Tạo user mới
     const newUser = new User({
-      name,
+      firstName,
+      lastName,
+      name: `${firstName} ${lastName}`, // tự set name
       email,
-      password: hashedPassword,
+      password, // middleware sẽ hash
       age,
-      role: role || "user", // mặc định là user nếu không gửi role
+      role: role || "user",
       phoneNumber,
-      address
+      address,
+      vouchers: [generateVoucher()], // voucher đầu tiên có timeout
     });
 
     const savedUser = await newUser.save();
@@ -127,89 +204,10 @@ export const getUserById = async (req, res) => {
 
 // user _login
 
-// export const loginUser = async (req, res) => {
-//   try {
-//     const { name, email, password, role } = req.body;
-
-//     // Kiểm tra thông tin đầu vào
-//     if ((!email && !name) || !password) {
-//       return res.status(400).json({
-//         success: false,
-//         message: "Vui lòng nhập email hoặc tên đăng nhập và mật khẩu.",
-//       });
-//     }
-
-//     // Tìm user theo email hoặc name
-//     const user = await User.findOne(email ? { email } : { name });
-//     if (!user) {
-//       return res.status(401).json({
-//         success: false,
-//         message: "Người dùng không tồn tại.",
-//       });
-//     }
-
-//     // So sánh mật khẩu
-//     const isMatch = await bcrypt.compare(password, user.password);
-//     if (!isMatch) {
-//       return res.status(401).json({
-//         success: false,
-//         message: "Sai mật khẩu.",
-//       });
-//     }
-
-//     // ✅ Kiểm tra role nếu có truyền trong body
-//     if (role && user.role !== role) {
-//       return res.status(403).json({
-//         success: false,
-//         message: `Tài khoản không có quyền đăng nhập với vai trò "${role}".`,
-//       });
-//     }
-
-//     // Tạo JWT token
-//     const token = jwt.sign(
-//       {
-//         _id: user._id,
-//         email: user.email,
-//         name: user.name,
-//         role: user.role,
-//       },
-//       process.env.JWT_SECRET || "Ch3ntz1n",
-//       { expiresIn: "1d" }
-//     );
-
-//     // Xử lý dữ liệu trả về
-//     const userResponse = user.toObject();
-
-//     // ❌ Ẩn các trường nhạy cảm
-//     delete userResponse.password;
-//     delete userResponse.email;
-//     delete userResponse.phoneNumber;
-//     delete userResponse.address;
-//     delete userResponse._id;
-
-//     // Gửi phản hồi thành công
-//     res.status(200).json({
-//       success: true,
-//       message: "Đăng nhập thành công.",
-//       token,
-//       role: user.role,
-//       isAdmin: user.role === "admin",
-//       data: userResponse,
-//     });
-
-//   } catch (error) {
-//     console.error("❌ Error login:", error);
-//     res.status(500).json({
-//       success: false,
-//       message: "Đã xảy ra lỗi trong quá trình đăng nhập.",
-//       error: error.message,
-//     });
-//   }
-// };
-
 export const loginUser = async (req, res) => {
   try {
     const { name, email, password, role } = req.body;
+
     if ((!email && !name) || !password) {
       return res.status(400).json({
         success: false,
@@ -241,14 +239,16 @@ export const loginUser = async (req, res) => {
       { expiresIn: "1d" }
     );
 
-    const { password: pw, phoneNumber, address, ...safeUser } = user.toObject();
+    const { password: pw, ...safeUser } = user.toObject();
 
     res.status(200).json({
       success: true,
       message: "Đăng nhập thành công.",
       token,
+      password,
       role: user.role,
       isAdmin: user.role === "admin",
+      vouchers: user.vouchers, // trả luôn voucher
       data: safeUser,
     });
   } catch (error) {
@@ -260,7 +260,6 @@ export const loginUser = async (req, res) => {
     });
   }
 };
-
 //Done
 // user_logout
 export const logoutUser = async (req, res) => {
@@ -305,101 +304,72 @@ export const logoutUser = async (req, res) => {
 };
 //Done
 
-// //login admin
-// export const loginAdmin = async (req, res) => {
-//   try {
-//     const { email, password } = req.body;
-//     if (!email || !password) {
-//       return res.status(400).json({
-//         success: false,
-//         message: "Vui lòng nhập email và password",
-//       });
-//     }
+// API gửi email quên mật khẩu
+export const forgotPassword = async (req, res) => {
+  try {
+    const { email } = req.body;
+    if (!email) {
+      return res.status(400).json({
+        success: false,
+        message: "Vui lòng nhập email.",
+      });
+    }
 
-//     // Tìm admin theo email
-//     const admin = await User.findOne({ email, role: "admin" });
-//     if (!admin) {
-//       return res.status(401).json({
-//         success: false,
-//         message: "Admin không tồn tại",
-//       });
-//     }
+    const user = await User.findOne({ email });
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: "Email không tồn tại.",
+      });
+    }
 
-//     // Kiểm tra password
-//     const isMatch = await bcrypt.compare(password, admin.password);
-//     if (!isMatch) {
-//       return res.status(401).json({
-//         success: false,
-//         message: "Sai mật khẩu",
-//       });
-//     }
+    // Tạo mã reset token (có thể dùng JWT hoặc random string)
+    const resetToken = crypto.randomBytes(32).toString("hex");
+    const resetTokenExpire = Date.now() + 15 * 60 * 1000; // 15 phút
 
-//     // Tạo JWT token
-//     const token = jwt.sign(
-//       { _id: admin._id, email: admin.email, name: admin.name },
-//       process.env.JWT_SECRET || "your_jwt_secret_key",
-//       { expiresIn: "1d" }
-//     );
+    // Lưu token vào user (cần thêm trường trong model nếu muốn xác thực token)
+    user.resetToken = resetToken;
+    user.resetTokenExpire = resetTokenExpire;
+    await user.save();
 
-//     // Ẩn password trước khi trả về client
-//     const adminResponse = admin.toObject();
-//     delete adminResponse.password;
+    // Tạo link reset password
+    const resetLink = `http://localhost:3000/reset-password?token=${resetToken}&email=${email}`;
 
-//     res.status(200).json({
-//       success: true,
-//       message: "Đăng nhập admin thành công",
-//       data: adminResponse,
-//       token: token,
-//     });
-//   } catch (error) {
-//     res.status(500).json({
-//       success: false,
-//       message: "❌ Error login admin",
-//       error: error.message,
-//     });
-//   }
-// };
-// //Done
+    // Cấu hình nodemailer
+    const transporter = nodemailer.createTransport({
+      service: "gmail",
+      auth: {
+        user: "quachdangkhoa5656@gmail.com", // đổi thành email của bạn
+        pass: "rgad cism gudc imao",    // dùng app password, không phải mật khẩu gmail thường
+      },
+    });
 
-// //logout admin
-// export const logoutAdmin = async (req, res) => {
-//   try {
-//     const token = req.headers.authorization?.split(" ")[1] || req.body.token;
-//     const { _id } = req.body;
+    // Nội dung email
+    const mailOptions = {
+      from: '"Support" <quachdangkhoa5656@gmail.com>',
+      to: email,
+      subject: "Yêu cầu đặt lại mật khẩu",
+      html: `
+        <p>Chào ${user.name || user.email},</p>
+        <p>Bạn vừa yêu cầu đặt lại mật khẩu. Nhấn vào link bên dưới để đặt lại:</p>
+        <a href="${resetLink}">${resetLink}</a>
+        <p>Link này sẽ hết hạn sau 15 phút.</p>
+      `,
+    };
 
-//     if (!token || !_id) {
-//       return res.status(400).json({
-//         success: false,
-//         message: "Thiếu token hoặc _id",
-//       });
-//     }
+    // Gửi email
+    await transporter.sendMail(mailOptions);
 
-//     // dùng token để kiểm tra _id
-//     try {
-//       const decoded = jwt.verify(token, process.env.JWT_SECRET);
-//       if (decoded._id !== _id) {
-//         return res.status(401).json({
-//           success: false,
-//           message: "Token không hợp lệ cho admin này",
-//         });
-//       }
-//     } catch (err) {
-//       return res.status(401).json({
-//         success: false,
-//         message: "Token không hợp lệ hoặc đã hết hạn",
-//       });
-//     }
-
-//     res.status(200).json({
-//       success: true,
-//       message: "Đăng xuất admin thành công",
-//     });
-//   } catch (error) {
-//     res.status(500).json({
-//       success: false,
-//       message: "❌ Error logout admin",
-//       error: error.message,
-//     });
-//   }
-// };
-// //Done
+    res.status(200).json({
+      success: true,
+      message: "Đã gửi email đặt lại mật khẩu. Vui lòng kiểm tra hộp thư.",
+    });
+  } catch (error) {
+    console.error("❌ Error forgot password:", error);
+    res.status(500).json({
+      success: false,
+      message: "Lỗi gửi email đặt lại mật khẩu.",
+      error: error.message,
+    });
+  }
+};
