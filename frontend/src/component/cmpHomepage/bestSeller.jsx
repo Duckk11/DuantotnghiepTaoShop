@@ -1,7 +1,6 @@
 
 import React from "react";
 import Slider from "react-slick";
-
 import "../../assets/css/bootstrap.min.css";
 import "../../assets/font/bootstrap-icons-1.11.3/font/bootstrap-icons.min.css";
 import "../../assets/plugin/nice-select/nice-select.css";
