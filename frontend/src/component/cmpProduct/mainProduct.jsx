@@ -1,8 +1,7 @@
 import "../../assets/css/bootstrap.min.css";
 import "../../assets/font/bootstrap-icons-1.11.3/font/bootstrap-icons.min.css";
 import "../../assets/plugin/nice-select/nice-select.css";
-import "../../assets/plugin/OwlCarousel2-2.3.4/dist/assets/owl.carousel.min.css";
-import "../../assets/plugin/OwlCarousel2-2.3.4/dist/assets/owl.theme.default.min.css";
+
 import "../../assets/plugin/nouislider/nouislider.min.css";
 import "../../assets/css/slick.min.css";
 import "../../assets/plugin/slick/slick.css";
@@ -11,7 +10,7 @@ import "../../assets/css/style.css";
 import "../../assets/js/jquery-3.6.0.min.js";
 import "../../assets/js/bootstrap.bundle.min.js";
 import "../../assets/plugin/nice-select/jquery.nice-select.min.js";
-import "../../assets/plugin/OwlCarousel2-2.3.4/dist/owl.carousel.min.js";
+
 import "../../assets/plugin/nouislider/nouislider.min.js";
 import "../../assets/js/slick.min.js";
 import "../../assets/js/timer.js";
