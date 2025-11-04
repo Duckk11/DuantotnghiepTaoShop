@@ -12,7 +12,6 @@ export default function Footer() {
   const year = new Date().getFullYear();
   // const logoUrl = "https://via.placeholder.com/150x40?text=TAOSHOP"; // thay bằng logo thật nếu có
 
-  
   return (
     <>
       {/* Footer Section */}
