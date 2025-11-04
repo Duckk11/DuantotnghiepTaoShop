@@ -1,9 +1,25 @@
 import mongoose from "mongoose";
+import bcrypt from "bcryptjs";
+
+const voucherSchema = new mongoose.Schema({
+  code: { type: String, required: true },
+  createdAt: { type: Date, default: Date.now },
+  expiryDate: { type: Date, required: true }, // thời hạn hết hạn
+});
 
 const userSchema = new mongoose.Schema({
-  name: {
+  firstName: {
     type: String,
     required: true,
+    trim: true,
+  },
+  lastName: {
+    type: String,
+    required: true,
+    trim: true,
+  },
+  name: { // vẫn giữ trường name nếu muốn, có thể là concat của firstName + lastName
+    type: String,
     trim: true,
   },
   email: {
@@ -19,12 +35,10 @@ const userSchema = new mongoose.Schema({
   },
   phoneNumber: {
     type: String,
-    required: false,
     trim: true,
   },
   address: {
     type: String,
-    required: false,
     trim: true,
   },
   role: {
@@ -32,9 +46,12 @@ const userSchema = new mongoose.Schema({
     enum: ["admin", "user", "staff"],
     default: "user",
   },
+  vouchers: {
+    type: [voucherSchema], // mảng voucher object
+    default: [],
+  },
   age: {
     type: String,
-    required: false,
   },
   isActive: {
     type: Boolean,
@@ -44,15 +61,23 @@ const userSchema = new mongoose.Schema({
     type: Date,
     default: Date.now,
   },
+  resetToken: { type: String },
+  resetTokenExpire: { type: Date },
 });
 
 // Hash password trước khi lưu
 userSchema.pre("save", async function (next) {
   if (!this.isModified("password")) return next();
+
   this.password = await bcrypt.hash(this.password, 10);
+
+  // Tự động set trường name nếu chưa có
+  if (!this.name && this.firstName && this.lastName) {
+    this.name = `${this.firstName} ${this.lastName}`;
+  }
+
   next();
 });
-// Map tới table "users"
-const User = mongoose.model("User", userSchema);
 
+const User = mongoose.model("User", userSchema);
 export default User;
