@@ -305,9 +305,11 @@ export const logoutUser = async (req, res) => {
 //Done
 
 // API gửi email quên mật khẩu
+
 export const forgotPassword = async (req, res) => {
   try {
     const { email } = req.body;
+
     if (!email) {
       return res.status(400).json({
         success: false,
@@ -323,53 +325,156 @@ export const forgotPassword = async (req, res) => {
       });
     }
 
-    // Tạo mã reset token (có thể dùng JWT hoặc random string)
-    const resetToken = crypto.randomBytes(32).toString("hex");
-    const resetTokenExpire = Date.now() + 15 * 60 * 1000; // 15 phút
+    const otp = Math.floor(100000 + Math.random() * 900000).toString();
 
-    // Lưu token vào user (cần thêm trường trong model nếu muốn xác thực token)
-    user.resetToken = resetToken;
-    user.resetTokenExpire = resetTokenExpire;
+    user.resetOTP = otp;
+    user.resetOTPExpire = Date.now() + 5 * 60 * 1000; // 5 phút
     await user.save();
 
-    // Tạo link reset password
-    const resetLink = `http://localhost:3000/reset-password?token=${resetToken}&email=${email}`;
-
-    // Cấu hình nodemailer
     const transporter = nodemailer.createTransport({
       service: "gmail",
       auth: {
-        user: "quachdangkhoa5656@gmail.com", // đổi thành email của bạn
-        pass: "rgad cism gudc imao",    // dùng app password, không phải mật khẩu gmail thường
+        user: "quachdangkhoa5656@gmail.com", // Gmail của bạn
+        pass: "rgad cism gudc imao", // App password (16 ký tự) — KHÔNG phải mật khẩu Gmail
       },
     });
 
-    // Nội dung email
+    // 5️⃣ Soạn nội dung email
     const mailOptions = {
       from: '"Support" <quachdangkhoa5656@gmail.com>',
       to: email,
-      subject: "Yêu cầu đặt lại mật khẩu",
+      subject: "Mã OTP đặt lại mật khẩu",
       html: `
-        <p>Chào ${user.name || user.email},</p>
-        <p>Bạn vừa yêu cầu đặt lại mật khẩu. Nhấn vào link bên dưới để đặt lại:</p>
-        <a href="${resetLink}">${resetLink}</a>
-        <p>Link này sẽ hết hạn sau 15 phút.</p>
+        <p>Xin chào ${user.name || user.email},</p>
+        <p>Bạn vừa yêu cầu đặt lại mật khẩu.</p>
+        <p>Mã OTP của bạn là:</p>
+        <h2 style="color: #2e6c80">${otp}</h2>
+        <p>OTP này có hiệu lực trong <b>5 phút</b>.</p>
+        <p>Nếu bạn không yêu cầu đặt lại mật khẩu, vui lòng bỏ qua email này.</p>
       `,
     };
 
-    // Gửi email
     await transporter.sendMail(mailOptions);
 
     res.status(200).json({
       success: true,
-      message: "Đã gửi email đặt lại mật khẩu. Vui lòng kiểm tra hộp thư.",
+      message: "✅ Đã gửi mã OTP đến email của bạn.",
     });
   } catch (error) {
     console.error("❌ Error forgot password:", error);
     res.status(500).json({
       success: false,
-      message: "Lỗi gửi email đặt lại mật khẩu.",
+      message: "❌ Lỗi gửi mã OTP.",
       error: error.message,
+    });
+  }
+};
+
+// kiểm tra mã OTP
+export const verifyOTP = async (req, res) => {
+  try {
+    const { email, otp } = req.body;
+
+    if (!email || !otp) {
+      return res.status(400).json({
+        success: false,
+        message: "Vui lòng nhập đầy đủ email và mã OTP.",
+      });
+    }
+
+    const user = await User.findOne({ email });
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: "Không tìm thấy người dùng với email này.",
+      });
+    }
+
+    if (user.resetOTP !== otp) {
+      return res.status(400).json({
+        success: false,
+        message: "Mã OTP không chính xác.",
+      });
+    }
+
+    if (user.resetOTPExpire < Date.now()) {
+      return res.status(400).json({
+        success: false,
+        message: "Mã OTP đã hết hạn. Vui lòng yêu cầu mã mới.",
+      });
+    }
+
+    // ✅ OTP hợp lệ
+    res.status(200).json({
+      success: true,
+      message: "✅ Mã OTP hợp lệ. Bạn có thể đặt lại mật khẩu.",
+    });
+
+  } catch (error) {
+    console.error("❌ Lỗi khi kiểm tra OTP:", error);
+    res.status(500).json({
+      success: false,
+      message: "Lỗi khi kiểm tra OTP.",
+      error: error.message,
+    });
+  }
+};
+
+// reset password
+export const resetPassword = async (req, res) => {
+  try {
+    const { email, otp, newPassword } = req.body;
+
+    if (!email || !otp || !newPassword) {
+      return res.status(400).json({
+        success: false,
+        message: "❌ Thiếu email, OTP hoặc mật khẩu mới.",
+      });
+    }
+
+    const user = await User.findOne({ email });
+    if (!user) {
+      return res.status(400).json({
+        success: false,
+        message: "❌ Không tìm thấy người dùng.",
+      });
+    }
+
+    // ✅ Kiểm tra OTP
+    if (user.resetOTP !== otp) {
+      return res.status(400).json({
+        success: false,
+        message: "❌ Mã OTP không đúng.",
+      });
+    }
+
+    // ✅ Kiểm tra hết hạn
+    if (user.resetOTPExpire < Date.now()) {
+      return res.status(400).json({
+        success: false,
+        message: "❌ Mã OTP đã hết hạn.",
+      });
+    }
+
+    // ✅ Hash mật khẩu mới (chỉ hash 1 lần, không gọi user.save() để tránh hash 2 lần)
+    const hashedPassword = await bcrypt.hash(newPassword, 10);
+
+    await User.findOneAndUpdate(
+      { email },
+      {
+        password: hashedPassword,
+        resetOTP: undefined,
+        resetOTPExpire: undefined,
+      },
+      { new: true }
+    );
+
+    res.json({ success: true, message: "✅ Đổi mật khẩu thành công!" });
+  } catch (err) {
+    console.error("Lỗi resetPassword:", err);
+    res.status(500).json({
+      success: false,
+      message: "❌ Lỗi server khi đổi mật khẩu.",
     });
   }
 };
