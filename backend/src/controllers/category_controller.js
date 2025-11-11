@@ -6,10 +6,12 @@ export const getAllCategories = async (req, res) => {
     const categories = await Category.find();
     res.status(200).json({
       success: true,
-      message: "Lấy danh sách category thành công",
+      message: "✅ Lấy danh sách category thành công",
       data: categories,
     });
   } catch (error) {
+    console.log("❌ Lỗi khi lấy danh sách category:", error); // 👉 log chi tiết lỗi ra console
+
     res.status(500).json({
       success: false,
       message: "❌ Error retrieving categories",
@@ -17,6 +19,7 @@ export const getAllCategories = async (req, res) => {
     });
   }
 };
+
 //Done
 // New(category) dùng admin
 export const createCategory = async (req, res) => {

@@ -8,7 +8,6 @@ import "../../assets/css/style.css";
 import "../../assets/js/jquery-3.6.0.min.js";
 import "../../assets/js/bootstrap.bundle.min.js"; 
 import "../../assets/plugin/nice-select/jquery.nice-select.min.js";
-import "../../assets/plugin/OwlCarousel2-2.3.4/dist/owl.carousel.min.js";
 import "../../assets/plugin/nouislider/nouislider.min.js";
 import "../../assets/js/slick.min.js";
 import "../../assets/js/timer.js";

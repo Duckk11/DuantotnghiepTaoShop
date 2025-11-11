@@ -1,0 +1,29 @@
+.review-section .progress {
+  background-color: #f1f1f1;
+}
+
+.review-section .progress-bar {
+  border-radius: 10px;
+}
+
+.reviews-list .badge {
+  font-size: 0.85rem;
+  border-radius: 12px;
+}
+
+.reviews-list i.bi-star-fill {
+  font-size: 1rem;
+}
+
+.review-section .btn-outline-secondary:hover {
+  background-color: #ff6600;
+  color: white;
+  border-color: #ff6600;
+}
+.product-detail {
+  background-color: #f8f9fa !important; /* Giống bg-light của Bootstrap */
+}
+
+.product-detail * {
+  background-color: transparent !important;
+}

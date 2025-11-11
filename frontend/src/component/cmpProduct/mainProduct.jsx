@@ -1,72 +1,354 @@
-import "../../assets/css/bootstrap.min.css";
-import "../../assets/font/bootstrap-icons-1.11.3/font/bootstrap-icons.min.css";
-import "../../assets/plugin/nice-select/nice-select.css";
 
-import "../../assets/plugin/nouislider/nouislider.min.css";
-import "../../assets/css/slick.min.css";
-import "../../assets/plugin/slick/slick.css";
-import "../../assets/css/style.css";
 
-import "../../assets/js/jquery-3.6.0.min.js";
-import "../../assets/js/bootstrap.bundle.min.js";
-import "../../assets/plugin/nice-select/jquery.nice-select.min.js";
-import "../../assets/plugin/nouislider/nouislider.min.js";
-import "../../assets/js/slick.min.js";
-import "../../assets/js/timer.js";
-import "../../assets/js/main.js";
+
+// import { useState, useEffect } from "react";
+// import axios from "axios";
+// import "../../assets/css/custom.css";
+// import "../../assets/css/customProduct.css";
+
+// export default function Product() {
+//   const [categories, setCategories] = useState([]);
+//   const [selectedCategory, setSelectedCategory] = useState("all");
+//   const [products, setProducts] = useState([]);
+//   const [originalProducts, setOriginalProducts] = useState([]); // ✅ giữ bản gốc để reset
+//   const [loading, setLoading] = useState(true);
+//   const [sortType, setSortType] = useState("featured");
+
+//   // 🧭 Lấy danh sách category
+//   useEffect(() => {
+//     const fetchCategories = async () => {
+//       try {
+//         const res = await axios.get("http://localhost:5000/api/categories");
+//         if (res.data.success) setCategories(res.data.data);
+//       } catch (err) {
+//         console.error("❌ Lỗi khi lấy category:", err);
+//       }
+//     };
+//     fetchCategories();
+//   }, []);
+
+//   // 🛒 Lấy danh sách sản phẩm (lọc theo category nếu có)
+//   useEffect(() => {
+//     const fetchProducts = async () => {
+//       try {
+//         setLoading(true);
+//         const url =
+//           selectedCategory === "all"
+//             ? "http://localhost:5000/api/products"
+//             : `http://localhost:5000/api/products/category/${selectedCategory}`;
+
+//         const res = await axios.get(url);
+//         if (res.data.success) {
+//           setProducts(res.data.data);
+//           setOriginalProducts(res.data.data); // ✅ lưu bản gốc
+//         }
+//       } catch (err) {
+//         console.error("❌ Lỗi khi lấy sản phẩm:", err);
+//       } finally {
+//         setLoading(false);
+//       }
+//     };
+//     fetchProducts();
+//   }, [selectedCategory]);
+
+//   // ⚙️ Hàm sắp xếp
+//   const handleSort = (type) => {
+//     setSortType(type);
+
+//     let sorted = [...products];
+
+//     if (type === "asc") {
+//       sorted.sort((a, b) => a.price - b.price); // Giá thấp đến cao
+//     } else if (type === "desc") {
+//       sorted.sort((a, b) => b.price - a.price); // Giá cao đến thấp
+//     } else if (type === "view") {
+//       sorted.sort((a, b) => (b.views || 0) - (a.views || 0)); // Xem nhiều
+//     } else {
+//       sorted = [...originalProducts]; // Nổi bật → quay lại mặc định
+//     }
+
+//     setProducts(sorted);
+//   };
+
+//   return (
+//     <main>
+//       <div className="shop-section">
+//         {/* Breadcrumb */}
+//         <div className="mt-4">
+//           <div className="container">
+//             <nav aria-label="breadcrumb">
+//               <ol className="breadcrumb mb-0">
+//                 <li className="breadcrumb-item">
+//                   <a href="/">Home</a>
+//                 </li>
+//                 <li className="breadcrumb-item">
+//                   <a href="#!">All Categories</a>
+//                 </li>
+//                 <li className="breadcrumb-item active" aria-current="page">
+//                   {selectedCategory === "all"
+//                     ? "Tất cả sản phẩm"
+//                     : categories.find((c) => c._id === selectedCategory)
+//                         ?.category_name || "Đang tải..."}
+//                 </li>
+//               </ol>
+//             </nav>
+//           </div>
+//         </div>
+
+//         {/* Bộ lọc category */}
+//         <div className="container mt-3">
+//           <div className="d-flex flex-wrap gap-2 mb-3">
+//             <button
+//               className={`btn btn-sm ${
+//                 selectedCategory === "all"
+//                   ? "btn-primary"
+//                   : "btn-outline-secondary"
+//               }`}
+//               onClick={() => setSelectedCategory("all")}
+//             >
+//               Tất cả
+//             </button>
+
+//             {categories.map((cat) => (
+//               <button
+//                 key={cat._id}
+//                 className={`btn btn-sm ${
+//                   selectedCategory === cat._id
+//                     ? "btn-primary"
+//                     : "btn-outline-secondary"
+//                 }`}
+//                 onClick={() => setSelectedCategory(cat._id)}
+//               >
+//                 {cat.category_name}
+//               </button>
+//             ))}
+//           </div>
+
+//           <div className="mb-3">
+//             <h5 className="fw-bold text-uppercase">
+//               {selectedCategory === "all"
+//                 ? "Tất cả sản phẩm"
+//                 : categories.find((cat) => cat._id === selectedCategory)
+//                     ?.category_name || ""}
+//             </h5>
+//           </div>
+//         </div>
+
+//         {/* Thanh sắp xếp */}
+//         <div className="container mt-3">
+//           <div
+//             className="product-filter d-lg-flex justify-content-between align-items-center mb-3 px-3 py-2 rounded-4 shadow-sm"
+//             style={{
+//               backgroundColor: "#fff",
+//               border: "1px solid #f0f0f0",
+//             }}
+//           >
+//             <div className="d-flex align-items-center flex-wrap gap-2">
+//               <h6 className="mb-0 me-2 fw-semibold">Sắp xếp theo:</h6>
+//               <button
+//                 className={`btn btn-sm filter-btn ${
+//                   sortType === "featured" ? "active" : ""
+//                 }`}
+//                 onClick={() => handleSort("featured")}
+//               >
+//                 Nổi bật
+//               </button>
+//               <button
+//                 className={`btn btn-sm filter-btn ${
+//                   sortType === "view" ? "active" : ""
+//                 }`}
+//                 onClick={() => handleSort("view")}
+//               >
+//                 Xem nhiều
+//               </button>
+//               <button
+//                 className={`btn btn-sm filter-btn ${
+//                   sortType === "asc" ? "active" : ""
+//                 }`}
+//                 onClick={() => handleSort("asc")}
+//               >
+//                 Giá thấp đến cao
+//               </button>
+//               <button
+//                 className={`btn btn-sm filter-btn ${
+//                   sortType === "desc" ? "active" : ""
+//                 }`}
+//                 onClick={() => handleSort("desc")}
+//               >
+//                 Giá cao đến thấp
+//               </button>
+//             </div>
+
+//             <div className="d-flex align-items-center mt-2 mt-lg-0 gap-2">
+//               <div className="filter-select">
+//                 <select className="form-select form-select-sm shadow-none filter-dropdown">
+//                   <option value="10">Hiển thị 10</option>
+//                   <option value="20">Hiển thị 20</option>
+//                   <option value="30">Hiển thị 30</option>
+//                   <option value="50">Hiển thị 50</option>
+//                 </select>
+//               </div>
+//             </div>
+//           </div>
+//         </div>
+
+//         {/* Grid sản phẩm */}
+//         <div className="container mt-3">
+//           {loading ? (
+//             <p>Đang tải sản phẩm...</p>
+//           ) : (
+//             <div className="row g-4 row-cols-xl-4 row-cols-lg-4 row-cols-md-3 row-cols-2 mt-1">
+//               {products.map((product) => (
+//                 <div key={product._id} className="col d-flex">
+//                   <div className="card product-card w-100 position-relative border">
+//                     {/* Badge giảm giá */}
+//                     {product.discount && (
+//                       <span className="discount-badge position-absolute top-0 start-0">
+//                         {product.discount}% OFF
+//                       </span>
+//                     )}
+
+//                     {/* Nhóm icon bên phải */}
+//                     <div className="icon-group position-absolute top-0 end-0 d-flex flex-column mt-2 me-2">
+//                       <button className="icon-btn">
+//                         <i className="bi bi-heart"></i>
+//                       </button>
+//                       <button className="icon-btn">
+//                         <i className="bi bi-eye"></i>
+//                       </button>
+//                       <button className="icon-btn">
+//                         <i className="bi bi-arrow-left-right"></i>
+//                       </button>
+//                     </div>
+
+//                     {/* Ảnh sản phẩm */}
+//                     <a href={`/product-detail/${product._id}`}>
+//                       <img
+//                         src={product.imageUrl?.[0]}
+//                         className="card-img-top p-3"
+//                         alt={product.name}
+//                         style={{ objectFit: "contain", height: "250px" }}
+//                       />
+//                     </a>
+
+//                     {/* Nội dung */}
+//                     <div className="card-body text-center">
+//                       <h6 className="fw-semibold mb-2 text-truncate">
+//                         {product.name}
+//                       </h6>
+//                       <div className="d-flex justify-content-center align-items-center gap-2">
+//                         <span className="fw-bold text-danger">
+//                           ${product.price}
+//                         </span>
+//                       </div>
+//                     </div>
+
+//                     {/* Nút Add to Cart */}
+//                     <div className="px-3 pb-3">
+//                       <button className="btn w-100 btn-add-cart fw-bold text-white">
+//                         <i className="bi bi-cart-plus me-1"></i> Add to Cart
+//                       </button>
+//                     </div>
+//                   </div>
+//                 </div>
+//               ))}
+//             </div>
+//           )}
+//         </div>
+//       </div>
+//     </main>
+//   );
+// }
+
+
+import { useState, useEffect } from "react";
+import axios from "axios";
+import { useLocation, useParams } from "react-router-dom";
 import "../../assets/css/custom.css";
-export default function MainProduct() {
-  // Dữ liệu sản phẩm
-  const products = [
-    {
-      id: 1,
-      name: "Mi Phone 15",
-      price: 1000,
-      originalPrice: 1200,
-      discount: 20,
-      img: "https://tse4.mm.bing.net/th/id/OIP.BJGEMVnZiCoVeQA1Cmrk_QHaHa?w=1500&h=1500&rs=1&pid=ImgDetMain&o=7&rm=3",
-    },
-    {
-      id: 2,
-      name: "Mi Laptop Pro",
-      price: 1500,
-      originalPrice: 1800,
-      discount: 17,
-      img: "https://tse1.mm.bing.net/th/id/OIP.oo6YgHSKguh7g-QbPhra0gHaHa?w=1024&h=1024&rs=1&pid=ImgDetMain&o=7&rm=3",
-    },
-    {
-      id: 3,
-      name: "Mi Smartwatch",
-      price: 200,
-      originalPrice: 250,
-      discount: 20,
-      img: "https://tse2.mm.bing.net/th/id/OIP.DDGortzzBblRvwMEoE3GUwHaHa?w=1080&h=1080&rs=1&pid=ImgDetMain&o=7&rm=3",
-    },
-    {
-      id: 4,
-      name: "Mi Wireless Earbuds",
-      price: 80,
-      originalPrice: 100,
-      discount: 20,
-      img: "https://th.bing.com/th/id/R.1daa05b52e72238e994c38255f60bf24?rik=nNoV66jqkbuOgw&riu=http%3a%2f%2fmegallery.id%2fcdn%2fshop%2ffiles%2f18.png%3fv%3d1702036538&ehk=jXAqn9Uy%2bwV8G%2b5BGoJ4oISl15Ou3A1XQIo%2byjbHUs0%3d&risl=&pid=ImgRaw&r=0",
-    },
-    {
-      id: 5,
-      name: "Mi Gaming Mouse",
-      price: 50,
-      originalPrice: 60,
-      discount: 17,
-      img: "https://yi-files.yellowimages.com/products/1602000/1602504/2569560-cover.jpg",
-    },
-    {
-      id: 6,
-      name: "Mi Keyboard",
-      price: 70,
-      originalPrice: 90,
-      discount: 22,
-      img: "https://preview.free3d.com/img/2020/12/2546207646122247394/7iafeegj.jpg",
-    },
-  ];
+import "../../assets/css/customProduct.css";
+
+export default function Product() {
+  const location = useLocation();
+  const { categoryId } = useParams();
+
+  const queryParams = new URLSearchParams(location.search);
+  const categoryFromQuery = queryParams.get("category");
+
+  const [categories, setCategories] = useState([]);
+  const [selectedCategory, setSelectedCategory] = useState(categoryFromQuery || categoryId || "all");
+  const [allProducts, setAllProducts] = useState([]);
+  const [filteredProducts, setFilteredProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [sortType, setSortType] = useState("featured");
+
+  // --- Lấy tất cả category ---
+  useEffect(() => {
+    const fetchCategories = async () => {
+      try {
+        const res = await axios.get("http://localhost:5000/api/categories");
+        if (res.data.success) setCategories(res.data.data);
+      } catch (err) {
+        console.error("❌ Lỗi khi lấy category:", err);
+      }
+    };
+    fetchCategories();
+  }, []);
+
+  // --- Lấy tất cả sản phẩm ---
+  useEffect(() => {
+    const fetchProducts = async () => {
+      try {
+        setLoading(true);
+        const res = await axios.get("http://localhost:5000/api/products");
+        if (res.data.success) {
+          setAllProducts(res.data.data);
+          setFilteredProducts(res.data.data);
+        }
+      } catch (err) {
+        console.error("❌ Lỗi khi lấy sản phẩm:", err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchProducts();
+  }, []);
+
+  // --- Cập nhật selectedCategory khi query param thay đổi ---
+  useEffect(() => {
+    const queryParams = new URLSearchParams(location.search);
+    const categoryFromQuery = queryParams.get("category");
+    if (categoryFromQuery) setSelectedCategory(categoryFromQuery);
+  }, [location.search]);
+
+  // --- Filter sản phẩm theo category ---
+  useEffect(() => {
+    if (!allProducts || allProducts.length === 0) return;
+
+    if (selectedCategory === "all") {
+      setFilteredProducts(allProducts);
+    } else {
+      setFilteredProducts(
+        allProducts.filter(p => (p.category?._id || p.category) === selectedCategory)
+      );
+    }
+  }, [selectedCategory, allProducts]);
+
+  // --- Chọn category ---
+  const handleSelectCategory = (catId) => {
+    setSelectedCategory(catId);
+  };
+
+  // --- Sort sản phẩm ---
+  const handleSort = (type) => {
+    setSortType(type);
+    let sorted = [...filteredProducts];
+
+    if (type === "asc") sorted.sort((a, b) => a.price - b.price);
+    else if (type === "desc") sorted.sort((a, b) => b.price - a.price);
+    else if (type === "view") sorted.sort((a, b) => (b.views || 0) - (a.views || 0));
+
+    setFilteredProducts(sorted);
+  };
 
   return (
     <main>
@@ -74,310 +356,90 @@ export default function MainProduct() {
         {/* Breadcrumb */}
         <div className="mt-4">
           <div className="container">
-            <div className="row">
-              <div className="col-12">
-                <nav aria-label="breadcrumb">
-                  <ol className="breadcrumb mb-0">
-                    <li className="breadcrumb-item">
-                      <a href="#!">Home</a>
-                    </li>
-                    <li className="breadcrumb-item">
-                      <a href="#!">Shop</a>
-                    </li>
-                    <li className="breadcrumb-item active" aria-current="page">
-                      Macbook
-                    </li>
-                  </ol>
-                </nav>
-              </div>
+            <nav aria-label="breadcrumb">
+              <ol className="breadcrumb mb-0">
+                <li className="breadcrumb-item"><a href="/">Home</a></li>
+                <li className="breadcrumb-item"><a href="#!">Categories</a></li>
+                <li className="breadcrumb-item active" aria-current="page">
+                  {selectedCategory === "all"
+                    ? "Tất cả sản phẩm"
+                    : categories.find(c => c._id === selectedCategory)?.category_name || "Đang tải..."}
+                </li>
+              </ol>
+            </nav>
+          </div>
+        </div>
+
+        {/* Bộ lọc category */}
+        <div className="container mt-3">
+          <div className="d-flex flex-wrap gap-2 mb-3">
+            <button
+              className={`btn btn-sm ${selectedCategory === "all" ? "btn-primary" : "btn-outline-secondary"}`}
+              onClick={() => handleSelectCategory("all")}
+            >
+              Tất cả
+            </button>
+            {categories.map(cat => (
+              <button
+                key={cat._id}
+                className={`btn btn-sm ${selectedCategory === cat._id ? "btn-primary" : "btn-outline-secondary"}`}
+                onClick={() => handleSelectCategory(cat._id)}
+              >
+                {cat.category_name}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Thanh sắp xếp */}
+        <div className="container mt-3">
+          <div className="product-filter d-lg-flex justify-content-between align-items-center mb-3 px-3 py-2 rounded-4 shadow-sm" style={{ backgroundColor: "#fff", border: "1px solid #f0f0f0" }}>
+            <div className="d-flex align-items-center flex-wrap gap-2">
+              <h6 className="mb-0 me-2 fw-semibold">Sắp xếp theo:</h6>
+              <button className={`btn btn-sm filter-btn ${sortType === "featured" ? "active" : ""}`} onClick={() => handleSort("featured")}>Nổi bật</button>
+              <button className={`btn btn-sm filter-btn ${sortType === "view" ? "active" : ""}`} onClick={() => handleSort("view")}>Xem nhiều</button>
+              <button className={`btn btn-sm filter-btn ${sortType === "asc" ? "active" : ""}`} onClick={() => handleSort("asc")}>Giá thấp đến cao</button>
+              <button className={`btn btn-sm filter-btn ${sortType === "desc" ? "active" : ""}`} onClick={() => handleSort("desc")}>Giá cao đến thấp</button>
             </div>
           </div>
         </div>
 
-        {/* Main */}
-        <div className="mb-lg-14 mb-5">
-          <div className="container">
-            <div className="row gx-10">
-              {/* Sidebar */}
-              <aside className="col-lg-3 col-md-4 mb-2">
-                <div
-                  className="offcanvas offcanvas-start offcanvas-collapse w-md-50"
-                  tabIndex="-1"
-                  id="offcanvasCategory"
-                  aria-labelledby="offcanvasCategoryLabel"
-                >
-                  <div className="offcanvas-header d-lg-none border-bottom">
-                    <h5 className="offcanvas-title" id="offcanvasCategoryLabel">
-                      Filter
-                    </h5>
-                    <button
-                      type="button"
-                      className="btn-close"
-                      data-bs-dismiss="offcanvas"
-                      aria-label="Close"
-                    ></button>
-                  </div>
-                  <div className="offcanvas-body ps-lg-2 pt-lg-0">
-                    {/* Categories */}
-                    <div className="my-4">
-                      <h5 className="mb-3">Categories</h5>
-                      <ul
-                        className="nav nav-category"
-                        id="categoryCollapseMenu"
-                      >
-                        <li className="nav-item border-bottom w-100">
-                          <a
-                            href="#"
-                            className="nav-link collapsed"
-                            data-bs-toggle="collapse"
-                            data-bs-target="#categoryFlushOne"
-                            aria-expanded="false"
-                            aria-controls="categoryFlushOne"
-                          >
-                            Laptop Accessories
-                            <i className="bi bi-chevron-right"></i>
-                          </a>
-                          <div
-                            id="categoryFlushOne"
-                            className="accordion-collapse collapse"
-                            data-bs-parent="#categoryCollapseMenu"
-                          >
-                            <ul className="nav flex-column ms-3">
-                              <li className="nav-item">
-                                <a href="#!" className="nav-link">
-                                  Mouse
-                                </a>
-                              </li>
-                              <li className="nav-item">
-                                <a href="#!" className="nav-link">
-                                  Keyboard
-                                </a>
-                              </li>
-                              <li className="nav-item">
-                                <a href="#!" className="nav-link">
-                                  USB
-                                </a>
-                              </li>
-                              <li className="nav-item">
-                                <a href="#!" className="nav-link">
-                                  Data Cards
-                                </a>
-                              </li>
-                            </ul>
-                          </div>
-                        </li>
-                      </ul>
+        {/* Grid sản phẩm */}
+        <div className="container mt-3">
+          {loading ? (
+            <p>Đang tải sản phẩm...</p>
+          ) : filteredProducts.length === 0 ? (
+            <p>Không có sản phẩm nào trong danh mục này.</p>
+          ) : (
+            <div className="row g-4 row-cols-xl-4 row-cols-lg-4 row-cols-md-3 row-cols-2 mt-1">
+              {filteredProducts.map(product => (
+                <div key={product._id} className="col d-flex">
+                  <div className="card product-card w-100 position-relative border">
+                    {product.discount && <span className="discount-badge position-absolute top-0 start-0">{product.discount}% OFF</span>}
+                    <div className="icon-group position-absolute top-0 end-0 d-flex flex-column mt-2 me-2">
+                      <button className="icon-btn"><i className="bi bi-heart"></i></button>
+                      <button className="icon-btn"><i className="bi bi-eye"></i></button>
+                      <button className="icon-btn"><i className="bi bi-arrow-left-right"></i></button>
                     </div>
-
-                    {/* Price filter */}
-                    <div className="my-4 border-bottom pb-3">
-                      <h5 className="mb-3">Price</h5>
-                      <div>
-                        <div id="priceRange" className="mb-3"></div>
-                        <small className="text-muted">Price:</small>
-                        <span id="priceRange-value" className="small"></span>
+                    <a href={`/product-detail/${product._id}`}>
+                      <img src={product.imageUrl?.[0]} className="card-img-top p-3" alt={product.name} style={{ objectFit: "contain", height: "250px" }} />
+                    </a>
+                    <div className="card-body text-center">
+                      <h6 className="fw-semibold mb-2 text-truncate">{product.name}</h6>
+                      <div className="d-flex justify-content-center align-items-center gap-2">
+                        <span className="fw-bold text-danger">${product.price}</span>
                       </div>
                     </div>
-
-                    {/* Color filter */}
-                    <div className="my-4 border-bottom pb-3">
-                      <h5 className="mb-3">Color</h5>
-                      <div className="form-check mb-2">
-                        <input
-                          className="form-check-input"
-                          type="checkbox"
-                          id="tWhite"
-                          defaultChecked
-                        />
-                        <label className="form-check-label" htmlFor="tWhite">
-                          White
-                        </label>
-                      </div>
-                      <div className="form-check mb-2">
-                        <input
-                          className="form-check-input"
-                          type="checkbox"
-                          id="tBlue"
-                        />
-                        <label className="form-check-label" htmlFor="tBlue">
-                          Blue
-                        </label>
-                      </div>
-                      <div className="form-check mb-2">
-                        <input
-                          className="form-check-input"
-                          type="checkbox"
-                          id="tBlack"
-                        />
-                        <label className="form-check-label" htmlFor="tBlack">
-                          Black
-                        </label>
-                      </div>
-                    </div>
-
-                    {/* Rating filter */}
-                    <div className="mt-4">
-                      <h5 className="mb-3">Rating</h5>
-                      {[5, 4, 3, 2, 1].map((star) => (
-                        <div key={star} className="form-check mb-2">
-                          <input
-                            className="form-check-input"
-                            type="checkbox"
-                            id={`rating${star}`}
-                            defaultChecked={star === 5}
-                          />
-                          <label
-                            className="form-check-label"
-                            htmlFor={`rating${star}`}
-                          >
-                            {Array.from({ length: 5 }, (_, i) => (
-                              <i
-                                key={i}
-                                className={`bi bi-star${
-                                  i < star ? "-fill" : ""
-                                } text-warning`}
-                              ></i>
-                            ))}
-                          </label>
-                        </div>
-                      ))}
+                    <div className="px-3 pb-3">
+                      <button className="btn w-100 btn-add-cart fw-bold text-white">
+                        <i className="bi bi-cart-plus me-1"></i> Add to Cart
+                      </button>
                     </div>
                   </div>
                 </div>
-              </aside>
-
-              {/* Products */}
-              <section className="col-lg-9 col-md-12">
-                <div className="d-lg-flex justify-content-between align-items-center mb-3">
-                  <h1 className="filter-title">
-                    Mac (Showing 20 of 2405 items)
-                  </h1>
-                  <div className="d-flex mt-2 mt-lg-0">
-                    <div className="me-2 flex-grow-1">
-                      <select className="nice-option" defaultValue="50">
-                        <option value="10">Show 10</option>
-                        <option value="20">Show 20</option>
-                        <option value="30">Show 30</option>
-                        <option value="50">Show 50</option>
-                      </select>
-                    </div>
-
-                    <div>
-                      <select className="nice-option" defaultValue="Featured">
-                        <option value="Featured">Sort by: Featured</option>
-                        <option value="Low to High">Price: Low to High</option>
-                        <option value="High to Low">Price: High to Low</option>
-                        <option value="Release Date">Release Date</option>
-                        <option value="Avg. Rating">Avg. Rating</option>
-                      </select>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Product grid */}
-                <div className="product">
-                  <div className="row g-4 row-cols-xl-3 row-cols-lg-3 row-cols-2 row-cols-md-2 mt-1">
-                    {products.map((product) => (
-                      <div key={product.id} className="col d-flex">
-                        <div className="card product-card w-100">
-                          <a href="shop-single.html">
-                            <img
-                              src={product.img}
-                              className="card-img-top"
-                              alt={product.name}
-                            />
-                          </a>
-                          <div className="card-body">
-                            <h5 className="card-title">
-                              <a href="shop-single.html">{product.name}</a>
-                            </h5>
-                            <div className="d-flex justify-content-between align-items-center">
-                              <span className="text-muted strike-through">
-                                <s>${product.originalPrice}</s>
-                              </span>
-                              <span className="sell-price">
-                                ${product.price}
-                              </span>
-                            </div>
-                            <div className="icons">
-                              <a
-                                href="#"
-                                data-bs-toggle="tooltip"
-                                title="Wishlist"
-                              >
-                                <i className="bi bi-heart"></i>
-                              </a>
-                              <a
-                                href="#"
-                                data-bs-toggle="tooltip"
-                                title="Quick view"
-                              >
-                                <i className="bi bi-eye"></i>
-                              </a>
-                              <a
-                                href="#"
-                                data-bs-toggle="tooltip"
-                                title="Compare"
-                              >
-                                <i className="bi bi-arrow-left-right"></i>
-                              </a>
-                            </div>
-                            <span className="discount-badge">
-                              {product.discount}% OFF
-                            </span>
-                          </div>
-                          <a
-                            href="cart.html"
-                            className="d-block rounded py-1 text-center border mx-3 mb-3 btn-cart"
-                          >
-                            Add to Cart
-                          </a>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Pagination */}
-                <div className="row mt-5">
-                  <div className="col">
-                    <nav>
-                      <ul className="pagination">
-                        <li className="page-item disabled">
-                          <a
-                            className="page-link mx-1"
-                            href="#"
-                            aria-label="Previous"
-                          >
-                            <i className="bi bi-arrow-left-short"></i>
-                          </a>
-                        </li>
-                        {[1, 2, 3, 12].map((p) => (
-                          <li
-                            key={p}
-                            className={`page-item ${p === 1 ? "active" : ""}`}
-                          >
-                            <a className="page-link mx-1" href="#">
-                              {p === 12 ? "..." : p}
-                            </a>
-                          </li>
-                        ))}
-                        <li className="page-item">
-                          <a
-                            className="page-link mx-1"
-                            href="#"
-                            aria-label="Next"
-                          >
-                            <i className="bi bi-arrow-right-short"></i>
-                          </a>
-                        </li>
-                      </ul>
-                    </nav>
-                  </div>
-                </div>
-              </section>
+              ))}
             </div>
-          </div>
+          )}
         </div>
       </div>
     </main>
