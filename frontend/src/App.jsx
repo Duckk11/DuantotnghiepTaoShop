@@ -164,6 +164,7 @@ function AppLayout() {
         <Route path="/admin/phukien" element={<PhuKienPage />} />
       </Routes>
 
+
       {!hideLayout && <Footer />}
     </>
   );
