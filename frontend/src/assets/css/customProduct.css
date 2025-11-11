@@ -1,0 +1,80 @@
+.product-card {
+  background-color: #fff;
+  transition: all 0.3s ease;
+  overflow: hidden;
+  position: relative;
+}
+
+.product-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+/* Badge giảm giá */
+.discount-badge {
+  background-color: #ff0000;
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 3px;
+}
+
+/* Icon group bên phải */
+.icon-group {
+  z-index: 2;
+}
+
+.icon-btn {
+  background: #000;
+  color: #fff;
+  border: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 5px;
+  margin-bottom: 6px;
+  transition: all 0.2s ease;
+}
+
+.icon-btn:hover {
+  background: #ff6700;
+}
+
+/* Nút Add to Cart */
+.btn-add-cart {
+  background-color: #ff8c00; /* Cam tươi */
+  color: #fff;
+  font-weight: 500;
+  transition: all 0.3s ease;
+  border-radius: 6px;
+  border: none;
+  padding: 8px 0;
+  font-size: 15px;
+}
+
+.btn-add-cart:hover {
+  background-color: #ff7000; /* Đậm hơn khi hover */
+  color: #fff;
+}
+
+/* Ảnh sản phẩm */
+.product-card img {
+  transition: transform 0.3s ease;
+}
+
+.product-card:hover img {
+  transform: scale(1.05);
+}
+.btn-add-cart.btn {
+  background-color: #ff8c00 !important;
+  border-color: #ff8c00 !important;
+  color: #fff !important;
+  font-style: bold !important;
+  
+}
+
+.btn-add-cart.btn:hover {
+  background-color: #ff7000 !important;
+  border-color: #ff7000 !important;
+}
+
