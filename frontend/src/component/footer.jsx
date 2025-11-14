@@ -94,6 +94,7 @@ export default function Footer() {
               </div>
             </div>
 
+
             <div className="text-center py-3 mt-3 border-top">
               <small className="text-muted">
                 © {year} TAOSHOP. All rights reserved.
