@@ -65,13 +65,13 @@ function AppLayout() {
         <Route path="/wishlist" element={<Wishlist />} />
         <Route path="/profile" element={<Profile />} />
 
-       {/* Admin routes */}
-        <Route path="/admin" element={<Admin />} />
+        {/* Admin */}
+     <Route path="/admin" element={<Admin />} />
         <Route path="/admin/iphone" element={<IphonePage />} />
         <Route path="/admin/macbook" element={<MacbookPage />} />
         <Route path="/admin/phukien" element={<PhuKienPage />} />
-      
       </Routes>
+
 
       {!hideLayout && <Footer />}
     </>
@@ -80,7 +80,7 @@ function AppLayout() {
 
 function App() {
   return (
-    <div className="bg-light">
+    <div className="bg-white">
       <Router>
         <AppLayout />
       </Router>

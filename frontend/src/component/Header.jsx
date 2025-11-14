@@ -1,16 +1,9 @@
-
-
-/* eslint-disable no-unused-vars */
 import "../assets/css/bootstrap.min.css";
 import "../assets/font/bootstrap-icons-1.11.3/font/bootstrap-icons.min.css";
-import "../assets/plugin/nice-select/nice-select.css";
-import "../assets/plugin/nouislider/nouislider.min.css";
-import "../assets/css/slick.min.css";
-import "../assets/plugin/slick/slick.css";
-import "../assets/css/style.css";
+import "../assets/css/static_home.css";
 
 import { Link, useNavigate } from "react-router-dom";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import axios from "axios";
 
 export default function Header() {
@@ -18,7 +11,12 @@ export default function Header() {
   const [user, setUser] = useState(null);
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
+
   const [showUserDropdown, setShowUserDropdown] = useState(false);
+  const [showCategoryDropdown, setShowCategoryDropdown] = useState(false);
+
+  const categoryRef = useRef();
+  const userRef = useRef();
 
   // ✅ Lấy user từ localStorage
   useEffect(() => {
@@ -50,205 +48,225 @@ export default function Header() {
     navigate("/");
   };
 
+  // ✅ Click ngoài dropdown để đóng
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (categoryRef.current && !categoryRef.current.contains(event.target)) {
+        setShowCategoryDropdown(false);
+      }
+      if (userRef.current && !userRef.current.contains(event.target)) {
+        setShowUserDropdown(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
   return (
-    <header>
-      <div className="border-bottom">
-        {/* TOP BAR */}
-        <div className="bg-light py-1">
-          <div className="container">
-            <div className="row">
-              <div className="col-md-6 col-12 text-center text-md-start">
-                <span>Super Deals Today - 10% Off All Category</span>
-              </div>
+    <header className="header">
+      {/* 🔹 Top Bar */}
+      <div className="top-bar">
+        <div className="container d-flex justify-content-between align-items-center">
+          <a
+            href="tel:1900xxxx"
+            className="top-bar d-flex align-items-center gap-2"
+            style={{ color: "#fff" }}
+          >
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+            
+            >
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+            </svg>
+            <span>Hotline: 1900.xxxx</span>
+          </a>
 
-              <div className="col-6 text-end d-none d-md-block">
-                <select className="nice-option">
-                  <option value="English">English</option>
-                  <option value="Vietnamese">Vietnamese</option>
-                </select>
-              </div>
-            </div>
+          <div className="top-bar-right d-flex align-items-center gap-2">
+            <Link to="/order-tracking" className="top-bar-link">
+              Tra cứu đơn hàng
+            </Link>
+            <span>|</span>
+            <Link to="/support" className="top-bar-link">
+              Hỗ trợ
+            </Link>
           </div>
         </div>
+      </div>
 
-        {/* LOGO + SEARCH + ICONS */}
-        <div className="py-4">
-          <div className="container">
-            <div className="row w-100 align-items-center gx-lg-2 gx-0">
-              {/* Logo */}
-              <div className="col-xxl-2 col-lg-3 col-md-6 col-5">
-                <Link className="navbar-brand d-none d-lg-block" to="/">
-                  <img src="/assets/images/logo.png" alt="eCommerce Template" />
-                </Link>
-              </div>
+      {/* 🔹 Main Header */}
+      <div className="main-header py-3">
+        <div className="container d-flex align-items-center justify-content-between">
+          {/* ✅ Logo */}
+          <Link to="/" className="logo text-decoration-none me-3">
+            <h1 className="m-0 fw-bold text-danger">Tao Store</h1>
+          </Link>
 
-              {/* Search bar */}
-              <div className="col-xxl-8 col-lg-7 d-none d-lg-block">
-                <form action="#">
-                  <div className="input-group">
-                    <input
-                      className="form-control"
-                      type="search"
-                      placeholder="Search for products"
-                    />
-                    <button className="btn bg-white border border-start-0 rounded-end">
-                      <i className="bi bi-search"></i>
-                    </button>
-                  </div>
-                </form>
-              </div>
-
-              {/* Icons */}
-              <div className="col-lg-2 col-xxl-2 text-end col-md-6 col-7">
-                <div className="d-flex justify-content-end align-items-center">
-                  {/* Wishlist */}
-                  <Link to="/wishlist" className="me-3 me-lg-4 position-relative">
-                    <i className="bi bi-heart fs-5"></i>
-                    <span className="badge bg-success position-absolute top-0 start-100 translate-middle">
-                      5
-                    </span>
-                  </Link>
-
-                  {/* User Dropdown hover */}
-                  <div
-                    className="dropdown me-3 me-lg-4"
-                    onMouseEnter={() => setShowUserDropdown(true)}
-                    onMouseLeave={() => setShowUserDropdown(false)}
-                    style={{ position: "relative" }}
-                  >
-                    <button
-                      className="btn btn-light d-flex align-items-center justify-content-center p-2"
-                      style={{
-                        width: "50px",
-                        height: "50px",
-                        borderRadius: "50%",
-                        fontSize: "1.5rem",
-                      }}
-                    >
-                      <i className="bi bi-person"></i>
-                    </button>
-
-                    <ul
-                      className={`dropdown-menu ${showUserDropdown ? "show" : ""}`}
-                      style={{
-                        left: "50%",
-                        transform: "translateX(-50%)",
-                        top: "60px", // cách icon một khoảng
-                      }}
-                    >
-                      {user ? (
-                        <>
-                          <li className="dropdown-header">{user.name || user.email}</li>
-
-                          {user.role === "admin" && (
-                            <li>
-                              <Link className="dropdown-item" to="/admin">
-                                Trang quản lý
-                              </Link>
-                            </li>
-                          )}
-
-                          <li>
-                            <Link className="dropdown-item" to="/profile">
-                              Profile
-                            </Link>
-                          </li>
-
-                          <li>
-                            <button className="dropdown-item" onClick={handleLogout}>
-                              Logout
-                            </button>
-                          </li>
-                        </>
-                      ) : (
-                        <>
-                          <li>
-                            <Link className="dropdown-item" to="/login">
-                              Login
-                            </Link>
-                          </li>
-                          <li>
-                            <Link className="dropdown-item" to="/signup">
-                              Sign Up
-                            </Link>
-                          </li>
-                        </>
-                      )}
-                    </ul>
-                  </div>
-
-                  {/* Cart */}
-                  <Link to="/cart" className="text-muted position-relative">
-                    <i className="bi bi-cart fs-5"></i>
-                    <span className="badge bg-success position-absolute top-0 start-100 translate-middle">
-                      1
-                    </span>
-                  </Link>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* NAVBAR */}
-        <nav className="navbar navbar-expand-lg navbar-light navbar-default py-0 pb-lg-2">
-          <div className="container">
-            {/* Category */}
-            <div className="dropdown me-4">
-              <button
-                className="btn btn-primary px-4 py-2 rounded-3 fw-semibold d-flex align-items-center"
-                id="dropdownMenuButton1"
-                data-bs-toggle="dropdown"
-              >
-                <i className="bi bi-grid me-2"></i>
-                Danh mục
+          {/* ✅ Search Bar */}
+          <div className="flex-grow-1 mx-3">
+            <form className="d-flex">
+              <input
+                type="text"
+                placeholder="Tìm kiếm sản phẩm..."
+                className="form-control"
+              />
+              <button className="btn btn-danger ms-2">
+                <i className="bi bi-search"></i>
               </button>
+            </form>
+          </div>
 
+          {/* ✅ Actions */}
+          <div className="header-actions d-flex align-items-center gap-3">
+            {/* Wishlist */}
+            <Link
+              to="/wishlist"
+              className="header-action position-relative text-dark"
+            >
+              <i className="bi bi-heart fs-5"></i>
+              <span className="cart-badge">5</span>
+            </Link>
+
+            {/* User dropdown */}
+            <div
+              className="header-action position-relative"
+              ref={userRef}
+              onMouseEnter={() => setShowUserDropdown(true)}
+              onMouseLeave={() => setShowUserDropdown(false)}
+            >
+              <i className="bi bi-person fs-5"></i>
               <ul
-                className="dropdown-menu shadow-sm border-0 mt-2 rounded-3"
-                aria-labelledby="dropdownMenuButton1"
+                className={`dropdown-menu ${showUserDropdown ? "show" : ""}`}
+                style={{
+                  left: "50%",
+                  transform: "translateX(-50%)",
+                  top: "40px",
+                }}
               >
-                <li>
-                  <Link className="dropdown-item fw-semibold text-primary" to="/product">
-                    🛍️ Tất cả sản phẩm
-                  </Link>
-                </li>
-
-                <li><hr className="dropdown-divider" /></li>
-
-                {loading ? (
-                  <li className="dropdown-item text-muted">Đang tải...</li>
-                ) : categories.length > 0 ? (
-                  categories.map((cat) => (
-                    <li key={cat._id}>
-                      <Link className="dropdown-item" to={`/category/${cat._id}`}>
-                        {cat.category_name}
+                {user ? (
+                  <>
+                    <li className="dropdown-header text-center fw-semibold">
+                      {user.name || user.email}
+                    </li>
+                    {user.role === "admin" && (
+                      <li>
+                        <Link className="dropdown-item" to="/admin">
+                          Trang quản lý
+                        </Link>
+                      </li>
+                    )}
+                    <li>
+                      <Link className="dropdown-item" to="/profile">
+                        Hồ sơ
                       </Link>
                     </li>
-                  ))
+                    <li>
+                      <button
+                        className="dropdown-item text-danger"
+                        onClick={handleLogout}
+                      >
+                        Đăng xuất
+                      </button>
+                    </li>
+                  </>
                 ) : (
-                  <li className="dropdown-item text-muted">Không có dữ liệu</li>
+                  <>
+                    <li>
+                      <Link className="dropdown-item" to="/login">
+                        Đăng nhập
+                      </Link>
+                    </li>
+                    <li>
+                      <Link className="dropdown-item" to="/signup">
+                        Đăng ký
+                      </Link>
+                    </li>
+                  </>
                 )}
               </ul>
             </div>
 
-            {/* Nav links */}
-            <div className="collapse navbar-collapse">
-              <ul className="navbar-nav align-items-center">
-                <li className="nav-item">
-                  <Link className="nav-link" to="/">Home</Link>
-                </li>
-                <li className="nav-item">
-                  <Link className="nav-link" to="/about">About</Link>
-                </li>
-                <li className="nav-item">
-                  <Link className="nav-link" to="/contact">Contact</Link>
-                </li>
-              </ul>
-            </div>
+            {/* Cart */}
+            <Link
+              to="/cart"
+              className="header-action position-relative text-dark"
+            >
+              <i className="bi bi-cart fs-5"></i>
+              <span className="cart-badge">1</span>
+            </Link>
           </div>
-        </nav>
+        </div>
       </div>
+
+      {/* 🔹 Navigation */}
+      <nav className="nav mt-3">
+        <div className="container d-flex align-items-center gap-3">
+          {/* Dropdown category */}
+          <div className="dropdown" ref={categoryRef}>
+            <button
+              className="btn btn-primary fw-semibold d-flex align-items-center"
+              onClick={() => setShowCategoryDropdown((prev) => !prev)}
+            >
+              <i className="bi bi-grid me-2"></i> Danh mục
+            </button>
+
+            <ul
+              className={`dropdown-menu shadow-sm border-0 mt-2 rounded-3 ${
+                showCategoryDropdown ? "show" : ""
+              }`}
+            >
+              <li>
+                <Link
+                  className="dropdown-item fw-semibold text-primary"
+                  to="/product"
+                >
+                  🛍️ Tất cả sản phẩm
+                </Link>
+              </li>
+              <li>
+                <hr className="dropdown-divider" />
+              </li>
+
+              {loading ? (
+                <li className="dropdown-item text-muted">Đang tải...</li>
+              ) : categories.length > 0 ? (
+                categories.map((cat) => (
+                  <li key={cat._id}>
+                    <Link className="dropdown-item" to={`/category/${cat._id}`}>
+                      {cat.category_name}
+                    </Link>
+                  </li>
+                ))
+              ) : (
+                <li className="dropdown-item text-muted">Không có dữ liệu</li>
+              )}
+            </ul>
+          </div>
+
+          {/* Nav links */}
+          <ul className="navbar-nav d-flex flex-row align-items-center gap-3">
+            <li className="nav-item">
+              <Link className="nav-link" to="/">
+                Trang chủ
+              </Link>
+            </li>
+            <li className="nav-item">
+              <Link className="nav-link" to="/about">
+                Giới thiệu
+              </Link>
+            </li>
+            <li className="nav-item">
+              <Link className="nav-link" to="/contact">
+                Liên hệ
+              </Link>
+            </li>
+          </ul>
+        </div>
+      </nav>
     </header>
   );
 }
