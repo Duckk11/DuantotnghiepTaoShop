@@ -1,0 +1,21 @@
+.button-buy-now {
+  background-color: #dc3545 !important;
+  color: white !important;
+  border: none !important;
+}
+
+.button-buy-now:hover {
+  background-color: #c82333 !important;
+}
+
+.button-details {
+  background-color: white !important;
+  color: #dc3545 !important;
+  border: 1px solid #dc3545 !important;
+}
+
+.button-details:hover {
+  background-color: #f8f9fa !important;
+  color: #c82333 !important;
+}
+

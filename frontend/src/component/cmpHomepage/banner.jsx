@@ -1,87 +1,93 @@
-import "../../assets/css/bootstrap.min.css";
-import "../../assets/font/bootstrap-icons-1.11.3/font/bootstrap-icons.min.css";
-import "../../assets/plugin/nice-select/nice-select.css";
-import "../../assets/plugin/nouislider/nouislider.min.css";
-import "../../assets/css/slick.min.css";
-import "../../assets/plugin/slick/slick.css";
-import "../../assets/css/style.css";
-import "../../assets/js/jquery-3.6.0.min.js";
-import "../../assets/js/bootstrap.bundle.min.js"; 
-import "../../assets/plugin/nice-select/jquery.nice-select.min.js";
-import "../../assets/plugin/nouislider/nouislider.min.js";
-import "../../assets/js/slick.min.js";
-import "../../assets/js/timer.js";
-import "../../assets/js/main.js";
 import React from "react";
+import Slider from "react-slick";
 
-/*
-  Thay link ảnh tại mảng `IMAGES` bên dưới để tuỳ chỉnh nhanh.
-  Carousel sẽ tự chạy (auto) với interval 4000ms (4s).
-*/
-const IMAGES = [
-  "https://cdn-media.sforum.vn/storage/app/media/nhuy/Nhu-Y/hinh-nen-iphone-16-dep-1.jpg",
-  "https://cdn.24h.com.vn/upload/2-2025/images/2025-04-20/2-1745115466-43-width740height555.jpg",
-  "https://shopdunk.com/images/thumbs/0021924_iphone-15-pro-mau-titan-trang-ngoai-doi-thuc-khong-co-su-khac-biet-so-voi-tren-anh_1600.png"
+import "../../assets/css/bootstrap.min.css";
+import "../../assets/css/style.css";
+
+const BANNERS = [
+  {
+    src: "https://mir-s3-cdn-cf.behance.net/project_modules/max_1200/f3832e180145769.6505ae76214ca.jpg",
+    subtitle: "Titanium. Mạnh. Nhẹ. Pro.",
+    title: "iPhone 15 Pro Max",
+    description: "Giảm ngay 5 triệu - Trả góp 0%",
+    btnPrimary: { text: "Mua Ngay", link: "/product/banner1.jpg" },
+    btnSecondary: { text: "Xem Chi Tiết", link: "/product/banner2.jpg" }
+  },
+  {
+    src: "https://mir-s3-cdn-cf.behance.net/project_modules/max_1200/f3832e180145769.6505ae76214ca.jpg",
+    subtitle: "Siêu phẩm mới",
+    title: "iPhone 16",
+    description: "Khuyến mãi hấp dẫn",
+    btnPrimary: { text: "Mua Ngay", link: "#" },
+    btnSecondary: { text: "Xem Chi Tiết", link: "#" }
+  }
 ];
 
-export default function Banner() {
+export default function HeroBanner() {
+  const settings = {
+    dots: true,
+    infinite: true,
+    speed: 700,
+    autoplay: true,
+    autoplaySpeed: 3500,
+    slidesToShow: 1,
+    slidesToScroll: 1,
+    arrows: true,
+    pauseOnHover: false
+  };
+
   return (
-    <>
-      {/* Banner Slider */}
-      <div className="banner py-4">
-        <div className="container">
-          <div
-            id="bannerCarousel"
-            className="carousel slide"
-            data-bs-ride="carousel"
-            data-bs-interval="4000"
-          >
-            <div className="carousel-inner rounded shadow-sm">
-              {IMAGES.map((src, index) => (
-                <div
-                  key={index}
-                  className={`carousel-item ${index === 0 ? "active" : ""}`}
-                >
-                  <img
-                    src={src}
-                    className="d-block w-100 rounded"
-                    alt={`Slide ${index + 1}`}
-                    style={{ objectFit: "cover", maxHeight: "500px" }}
-                  />
-                </div>
-              ))}
+    <section className="hero">
+      <Slider {...settings}>
+        {BANNERS.map((banner, index) => (
+          <div key={index} className="hero-slide" style={{ position: "relative" }}>
+            
+            {/* Banner Image */}
+            <img
+              src={banner.src}
+              className="w-100"
+              alt={banner.title}
+              style={{ maxHeight: "650px", objectFit: "cover" }}
+            />
+
+            {/* Overlay */}
+            <div
+              style={{
+                position: "absolute",
+                inset: 0,
+                backgroundColor: "rgba(0,0,0,0.35)"
+              }}
+            />
+
+            {/* LEFT CONTENT */}
+            <div
+              className="container text-white"
+              style={{
+                position: "absolute",
+                top: "50%",
+                left: "60px",          // 👈 nằm sát lề trái
+                transform: "translateY(-50%)",
+                textAlign: "left",     // 👈 căn trái chữ
+                maxWidth: "480px"      // 👈 để chữ gọn theo kiểu Apple
+              }}
+            >
+              <p className="hero-subtitle">{banner.subtitle}</p>
+              <h2 className="hero-title">{banner.title}</h2>
+              <p className="hero-description">{banner.description}</p>
+
+              <div className="mt-3 d-flex gap-3">
+                <a href={banner.btnPrimary.link} className="btn btn-primary px-4">
+                  {banner.btnPrimary.text}
+                </a>
+                <a href={banner.btnSecondary.link} className="btn btn-outline-light px-4">
+                  {banner.btnSecondary.text}
+                </a>
+              </div>
             </div>
 
-            {/* Nút điều hướng trái / phải */}
-            <button
-              className="carousel-control-prev"
-              type="button"
-              data-bs-target="#bannerCarousel"
-              data-bs-slide="prev"
-            >
-              <span
-                className="carousel-control-prev-icon"
-                aria-hidden="true"
-              ></span>
-              <span className="visually-hidden">Previous</span>
-            </button>
-
-            <button
-              className="carousel-control-next"
-              type="button"
-              data-bs-target="#bannerCarousel"
-              data-bs-slide="next"
-            >
-              <span
-                className="carousel-control-next-icon"
-                aria-hidden="true"
-              ></span>
-              <span className="visually-hidden">Next</span>
-            </button>
           </div>
-        </div>
-      </div>
-      {/* End Banner Slider */}
-    </>
+        ))}
+      </Slider>
+    </section>
   );
 }

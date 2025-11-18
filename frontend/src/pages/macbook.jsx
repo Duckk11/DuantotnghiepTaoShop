@@ -1,7 +1,7 @@
 // src/pages/macbook.jsx
-import Macbook from "../component/Admin_cmp/macbook";
+import ProductCategoryAdmin from "../component/Admin_cmp/ProductCategoryAdmin";
 
 export default function MacbookPage() {
   // Không render Header/Footer — App.jsx đã ẩn khi vào /admin/*
-  return <Macbook />;
+  return <ProductCategoryAdmin categoryMatches={["macbook"]} title="MacBook" />;
 }

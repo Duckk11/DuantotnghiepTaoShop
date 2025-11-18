@@ -1,7 +1,7 @@
 // src/pages/phukien.jsx
-import PhuKien from "../component/Admin_cmp/phukien";
+import ProductCategoryAdmin from "../component/Admin_cmp/ProductCategoryAdmin";
 
 export default function PhuKienPage() {
   // /admin/* đã ẩn header/footer ở App.jsx
-  return <PhuKien />;
+  return <ProductCategoryAdmin categoryMatches={["phukien", "phụ kiện", "phu-kien"]} title="Phụ kiện" />;
 }
