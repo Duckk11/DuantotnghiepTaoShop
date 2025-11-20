@@ -1,7 +1,5 @@
-
-
 import React, { useState } from "react";
-import "../../assets/css/bootstrap.min.css";
+// import "../../assets/css/bootstrap.min.css";
 import "../../assets/font/bootstrap-icons-1.11.3/font/bootstrap-icons.min.css";
 import "../../assets/css/custom.css";
 
@@ -36,10 +34,11 @@ export default function MainProduct() {
   const handleRemove = (id) => setProducts(products.filter((p) => p.id !== id));
 
   return (
-    <main className="bg-light py-4">
+    <main className="bg-light pading-top-wistlist">
       <div className="container">
         <h5 className="fw-bold mb-4">
-          <i className="bi bi-heart-fill text-danger me-2"></i>Danh sách yêu thích
+          <i className="bi bi-heart-fill text-danger me-2"></i>Danh sách yêu
+          thích
         </h5>
 
         {products.length === 0 ? (
@@ -78,8 +77,9 @@ export default function MainProduct() {
                       </small>
                     </div>
                     <span
-                      className={`badge ${p.status === "Còn hàng" ? "bg-success" : "bg-secondary"
-                        }`}
+                      className={`badge ${
+                        p.status === "Còn hàng" ? "bg-success" : "bg-secondary"
+                      }`}
                     >
                       {p.status}
                     </span>
@@ -87,27 +87,37 @@ export default function MainProduct() {
                 </div>
 
                 {/* Nút hành động */}
-                <div className="text-end ms-3">
+                <div
+                  className="d-flex align-items-center"
+                  style={{ gap: "16px" }}
+                >
                   <button
-                    className="btn btn-sm rounded-pill px-3 me-2"
-                    style={{ color: "#f6891a", border: "1px solid #f6891a", background: "transparent" }}
+                    className="btn btn-sm rounded-pill"
+                    style={{
+                      padding: "6px 20px",
+                      color: "#d70018",
+                      border: "1px solid #d70018",
+                      background: "transparent",
+                    }}
                     onClick={() => handleRemove(p.id)}
                   >
                     <i className="bi bi-trash me-1"></i>Xóa
                   </button>
+
                   <button
-                    className="btn btn-sm rounded-pill px-3"
+                    className="btn btn-sm rounded-pill"
                     style={{
+                      padding: "6px 40px",
                       color: "#fff",
-                      backgroundColor: "#f6891a",
-                      border: "1px solid #f6891a",
+                      backgroundColor: "#d70018",
+                      border: "1px solid #d70018",
+                      whiteSpace: "nowrap", 
                     }}
                     disabled={p.status !== "Còn hàng"}
                   >
-                    <i className="bi bi-cart-fill me-1"></i>Thêm
+                    <i className="bi bi-cart-fill me-1"></i>Thêm giỏ hàng
                   </button>
                 </div>
-
               </div>
             ))}
           </div>

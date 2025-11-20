@@ -1,28 +1,125 @@
+
+
 // import mongoose from "mongoose";
 
+// /* -----------------------------------------------------------
+//    Variant Schema
+//    → Đây là mô tả cho từng phiên bản sản phẩm (màu / dung lượng / RAM...)
+//    → Mỗi variant có giá, stock và SKU riêng
+// ----------------------------------------------------------- */
+// const variantSchema = new mongoose.Schema(
+//   {
+//     name: { type: String, required: true }, // Tên hiển thị: "128GB - Black"
+//     price: { type: Number, required: true }, // Giá riêng cho variant
+//     stock: { type: Number, default: 0 }, // Số lượng tồn kho riêng
+//     sku: { type: String }, // SKU riêng (không bắt buộc)
+//     color: { type: String }, // Ví dụ: Black, White
+//     storage: { type: String }, // Ví dụ: 64GB, 128GB
+//     ram: { type: String }, // Ví dụ: 4GB, 8GB
+//   },
+//   { _id: true } // Mỗi variant tự sinh ID riêng
+// );
+
+// /* -----------------------------------------------------------
+//    Product Schema
+//    → Mô tả sản phẩm chính
+//    → Bao gồm thông tin cơ bản, flash sale và specifications
+// ----------------------------------------------------------- */
 // const productSchema = new mongoose.Schema(
 //   {
+//     // Tên sản phẩm
 //     name: { type: String, required: true },
+
+//     // SKU mặc định của sản phẩm (không trùng nhau)
 //     sku: { type: String, required: true, unique: true },
+
+//     // Giá mặc định nếu không chọn variant
 //     price: { type: Number, required: true },
+
+//     // Tồn kho tổng (nếu không dùng variant)
 //     stock: { type: Number, default: 0 },
+
+//     // Mô tả sản phẩm
 //     description: { type: String },
+
+//     // Danh sách ảnh sản phẩm
 //     imageUrl: { type: [String] },
 
-//     // map tới Category
+//     /* -------------------------------------------------------
+//        Liên kết Category bằng ObjectId
+//        → Mỗi sản phẩm phải thuộc 1 danh mục
+//     --------------------------------------------------------- */
 //     category: {
 //       type: mongoose.Schema.Types.ObjectId,
 //       ref: "Category",
 //       required: true,
 //     },
 
-//     // Bật/tắt Flash Sale
+//     /* -------------------------------------------------------
+//        Flash Sale
+//        → Cho phép bật/tắt flash sale và đặt giá sale
+//     --------------------------------------------------------- */
 //     isFlashSale: {
 //       type: Boolean,
 //       default: false,
 //     },
 //     flashSalePrice: { type: Number },
-    
+
+//     /* -------------------------------------------------------
+//        Variants - BIẾN THỂ SẢN PHẨM
+//        → Danh sách các phiên bản của sản phẩm
+//        → Khi frontend chọn variant → giá & stock thay đổi
+//     --------------------------------------------------------- */
+//     variants: [variantSchema],
+
+//     /* -------------------------------------------------------
+//        Specifications - thông số kỹ thuật
+//        → Dùng cho sản phẩm thuộc hệ sinh thái Apple
+//        → Ổn định và có thể mở rộng thêm
+//     --------------------------------------------------------- */
+//     specifications: {
+//       screen: { type: String },
+//       resolution: { type: String },
+//       chip: { type: String },
+//       ram: { type: String },
+//       storage: { type: String },
+//       battery: { type: String },
+//       camera: { type: String },
+//       frontCamera: { type: String },
+//       refreshRate: { type: String },
+//       material: { type: String },
+//       waterproof: { type: String },
+//       weight: { type: String },
+//       size: { type: String },
+//       connectivity: { type: String },
+//       os: { type: String },
+//       color: { type: [String] }, // danh sách màu
+//       year: { type: Number },    // năm ra mắt
+
+//       // Thông số riêng cho AirPods
+//       airpods: {
+//         driver: { type: String },
+//         noiseCancel: { type: String },
+//         batteryLife: { type: String },
+//         charging: { type: String },
+//       },
+
+//       // Thông số riêng cho Macbook
+//       macbook: {
+//         gpu: { type: String },
+//         ports: { type: [String] },
+//       },
+
+//       // Thông số riêng cho Apple Watch
+//       watch: {
+//         size: { type: String },
+//         features: { type: [String] },
+//       }
+//     },
+
+//     /* -------------------------------------------------------
+//        createdAt - thời gian sản phẩm được tạo
+//     --------------------------------------------------------- */
 //     createdAt: {
 //       type: Date,
 //       default: Date.now,
@@ -31,6 +128,7 @@
 //   { versionKey: false }
 // );
 
+// // Xuất model Product
 // const Product = mongoose.model("Product", productSchema);
 // export default Product;
 

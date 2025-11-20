@@ -86,11 +86,11 @@ export default function Header() {
           </a>
 
           <div className="top-bar-right d-flex align-items-center gap-2">
-            <Link to="/order-tracking" className="top-bar-link">
+            <Link to="/order-tracking" className="top-bar-link"  style={{ color: "#fff" }}>
               Tra cứu đơn hàng
             </Link>
             <span>|</span>
-            <Link to="/support" className="top-bar-link">
+            <Link to="/support" className="top-bar-link"  style={{ color: "#fff" }}>
               Hỗ trợ
             </Link>
           </div>

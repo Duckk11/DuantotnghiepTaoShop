@@ -1,0 +1,107 @@
+.signup-main {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #f5f5f5;
+}
+
+.signup-container {
+  width: 100%;
+  max-width: 420px;
+  padding: 1rem;
+}
+
+.signup-card {
+  background-color: #fff;
+  border-radius: 8px;
+  padding: 2rem;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.1);
+  border-top: 4px solid #d70018;
+}
+
+.signup-logo {
+  text-align: center;
+  margin-bottom: 1rem;
+}
+
+.signup-title {
+  text-align: center;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+
+.signup-subtitle {
+  text-align: center;
+  color: #6c757d;
+  margin-bottom: 1rem;
+}
+
+.highlight {
+  color: #f6891a;
+  font-weight: 600;
+}
+
+.signup-message {
+  background-color: #e9ecef;
+  padding: 0.5rem;
+  text-align: center;
+  margin-bottom: 1rem;
+  border-radius: 4px;
+}
+
+.signup-form .form-row {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.form-input {
+  flex: 1;
+  padding: 0.5rem 0.75rem;
+  border-radius: 4px;
+  border: 1px solid #ccc;
+  font-size: 0.95rem;
+}
+
+.full-width {
+  width: 100%;
+}
+
+.password-row {
+  position: relative;
+}
+
+.toggle-password-btn {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  color: #f6891a;
+  cursor: pointer;
+}
+
+.signup-btn {
+  width: 100%;
+  padding: 0.6rem;
+  background-color: #f6891a;
+  color: white;
+  border: none;
+  font-weight: 600;
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+.signup-footer {
+  text-align: center;
+  margin-top: 1rem;
+  font-size: 0.875rem;
+}
+
+.login-link {
+  color: #f6891a;
+  font-weight: 600;
+  text-decoration: none;
+}

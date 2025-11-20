@@ -89,22 +89,6 @@ export default function Product() {
               return (
                 <div key={p._id} className="col-6 col-md-3 mb-4">
                   <div className="sc-product-card">
-                    {/* <div
-                      className="sc-product-image-wrapper"
-                      onClick={() => navigate(`/product-detail/${p._id}`)}
-                    >
-                      <img
-                        src={p.imageUrl?.[0] || p.imageUrl}
-                        alt={p.name}
-                        className="sc-product-image"
-                      />
-                      {discountPercent > 0 && (
-                        <span className="sc-badge-discount">
-                          -{discountPercent}%
-                        </span>
-                      )}
-                    </div> */}
-
                     <div
                       className="sc-product-image-wrapper"
                       onClick={() => navigate(`/product-detail/${p._id}`)}
@@ -148,7 +132,6 @@ export default function Product() {
                         <span className="sc-product-price">
                           {formatVND(flashPrice)}
                         </span>
-
                         {flashPrice < price && (
                           <span className="sc-product-price-original">
                             {formatVND(price)}
