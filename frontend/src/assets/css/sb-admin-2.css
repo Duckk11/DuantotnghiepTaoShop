@@ -11286,90 +11286,263 @@ body.sidebar-toggled footer.sticky-footer {
 
 
 /* ====== TÁOSHOP POLISH ====== */
-.card, .navbar.topbar, .dropdown-user, .sidebar-submenu-box { border-radius: 14px !important; }
-.card { border: 1px solid rgba(0,0,0,.06) !important; box-shadow: 0 6px 18px rgba(0,0,0,.04) !important; }
-.navbar.topbar { box-shadow: 0 10px 24px rgba(0,0,0,.05) !important; border: 1px solid rgba(0,0,0,.06) !important; }
+.card,
+.navbar.topbar,
+.dropdown-user,
+.sidebar-submenu-box {
+  border-radius: 14px !important;
+}
+.card {
+  border: 1px solid rgba(0,0,0,.06) !important;
+  box-shadow: 0 6px 18px rgba(0,0,0,.04) !important;
+}
+.navbar.topbar {
+  box-shadow: 0 10px 24px rgba(0,0,0,.05) !important;
+  border: 1px solid rgba(0,0,0,.06) !important;
+}
 
-.custom-select  { height: 36px; border-radius: 10px; border: 1px solid rgba(0,0,0,.1); padding: 4px 10px; }
-.form-control   { border-radius: 10px; border: 1px solid rgba(0,0,0,.12); }
+.custom-select  {
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid rgba(0,0,0,.1);
+  padding: 4px 10px;
+}
+.form-control   {
+  border-radius: 10px;
+  border: 1px solid rgba(0,0,0,.12);
+}
 
 /* User dropdown (no jQuery) */
 .dropdown-user{
-  position:absolute; right:0; top:48px; background:#fff; min-width:220px;
-  border-radius:14px; padding:8px; z-index:1000; border:1px solid rgba(0,0,0,.08);
+  position:absolute;
+  right:0;
+  top:48px;
+  background:#fff;
+  min-width:220px;
+  border-radius:14px;
+  padding:8px;
+  z-index:1000;
+  border:1px solid rgba(0,0,0,.08);
 }
-.dropdown-user .dropdown-item{ width:100%; text-align:left; padding:10px 12px; border-radius:10px; background:#fff; border:none;}
+.dropdown-user .dropdown-item{
+  width:100%;
+  text-align:left;
+  padding:10px 12px;
+  border-radius:10px;
+  background:#fff;
+  border:none;
+}
 .dropdown-user .dropdown-item:hover{ background:#f3f6ff; }
 
 /* Sidebar submenu */
 .sidebar-submenu{ padding:8px 14px 14px; }
-.sidebar-submenu-title{ color:#cfd8ff; font-size:12px; letter-spacing:.08em; margin:6px 0 8px; text-transform:uppercase; }
-.sidebar-submenu-box{
-  list-style:none; padding:10px; margin:0; background:#fff; color:#1f2937;
-  border-radius:14px; box-shadow:0 10px 24px rgba(0,0,0,.08);
+.sidebar-submenu-title{
+  color:#cfd8ff;
+  font-size:12px;
+  letter-spacing:.08em;
+  margin:6px 0 8px;
+  text-transform:uppercase;
 }
-.sidebar-submenu-box li{ padding:8px 8px; border-radius:8px; }
-.sidebar-submenu-box li:hover{ background:#f3f6ff; cursor:pointer; }
+.sidebar-submenu-box{
+  list-style:none;
+  padding:10px;
+  margin:0;
+  background:#fff;
+  color:#1f2937;
+  border-radius:14px;
+  box-shadow:0 10px 24px rgba(0,0,0,.08);
+}
+.sidebar-submenu-box li{
+  padding:8px 8px;
+  border-radius:8px;
+}
+.sidebar-submenu-box li:hover{
+  background:#f3f6ff;
+  cursor:pointer;
+}
 
 
 /* ===== Căn lại mục "Sản phẩm" trong sidebar ===== */
 
 /* Nút toggle của nhóm (Sản phẩm) */
 .navbar-nav .sidebar-group .sidebar-toggle{
-  display:flex; align-items:center; justify-content:space-between;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
   width:100%;
-  padding: 10px 16px;                 /* cao vừa, đều tay */
-  border:none; background:transparent; color:#fff; 
-  border-radius:10px;                  /* bo góc đẹp */
+  padding: 10px 16px;
+  border:none;
+  background:transparent;
+  color:#fff;
+  border-radius:10px;
   line-height:1.2;
 }
 .navbar-nav .sidebar-group.open .sidebar-toggle{
-  background: rgba(255,255,255,.08);   /* trạng thái mở nhẹ nhàng */
+  background: rgba(255,255,255,.08);
 }
 
-/* Khối submenu nằm ngay dưới, không lệch trái/phải */
-.navbar-nav .sidebar-submenu{
-  padding-top: 8px;
-}
+/* Khối submenu */
+.navbar-nav .sidebar-submenu{ padding-top: 8px; }
 
-/* Tiêu đề “Danh mục” lùi vào cùng trục chữ của menu cha */
 .navbar-nav .sidebar-submenu-title{
-  color:#dbe3ff; font-size:12px; letter-spacing:.08em;
+  color:#dbe3ff;
+  font-size:12px;
+  letter-spacing:.08em;
   text-transform:uppercase;
-  margin: 0 0 8px 20px;                /* thụt đều với icon & chữ */
+  margin: 0 0 8px 20px;
 }
 
-/* Hộp trắng danh mục: full bề ngang có chừa lề 12px mỗi bên */
 .navbar-nav .sidebar-submenu-box{
-  list-style:none; margin: 0 12px 12px 12px; padding:10px;
-  background:#fff; color:#1f2937;
+  list-style:none;
+  margin: 0 12px 12px 12px;
+  padding:10px;
+  background:#fff;
+  color:#1f2937;
   border-radius:14px;
   box-shadow:0 10px 24px rgba(0,0,0,.08);
-  width: calc(100% - 24px);            /* trừ đúng phần lề 12px x 2 */
+  width: calc(100% - 24px);
   border: 1px solid rgba(0,0,0,.06);
 }
 
-/* Mục trong danh sách */
 .navbar-nav .sidebar-submenu-box li{
-  padding:10px 12px; border-radius:8px;
+  padding:10px 12px;
+  border-radius:8px;
 }
 .navbar-nav .sidebar-submenu-box li + li{ margin-top:6px; }
 .navbar-nav .sidebar-submenu-box li:hover{
-  background:#f3f6ff; cursor:pointer;
+  background:#f3f6ff;
+  cursor:pointer;
 }
 
-/* Giữ caret (mũi tên) sát mép phải, canh giữa theo chiều dọc */
 .navbar-nav .sidebar-group .sidebar-toggle .fa-chevron-down,
 .navbar-nav .sidebar-group .sidebar-toggle .fa-chevron-right{
-  font-size: 0.9rem; opacity: .9;
+  font-size: 0.9rem;
+  opacity: .9;
 }
-
-
-
 
 /* Căn caret mặc định của SB Admin 2 cho ngay mép phải */
 .sidebar .nav-item .nav-link[data-toggle="collapse"]::after{
-  right: 1rem;                 /* đẩy vào trong một chút */
+  right: 1rem;
   font-size: .85rem;
   opacity: .9;
+}
+
+
+/* =========================== */
+/* 🔥 FIX NÚT THÊM SẢN PHẨM   */
+/* =========================== */
+
+/* Nút "Thêm Sản Phẩm" nằm bên phải header, không full width */
+.container-fluid > .d-flex > .btn.btn-warning{
+  padding:10px 24px;
+  border-radius:10px;
+  font-weight:600;
+  white-space:nowrap;
+  width:auto;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  flex:0 0 auto;
+}
+
+/* =========================== */
+/* 🔥 NÚT SỬA / XÓA TRONG BẢNG */
+/* =========================== */
+
+.table td.text-right .btn{
+  min-width:72px;
+  padding:6px 14px;
+  border-radius:999px;
+  font-size:13px;
+  font-weight:600;
+}
+
+/* Làm nhẹ màu cho nút info / danger trong bảng */
+.table td.text-right .btn-info{
+  background:#e6f0ff;
+  border-color:#4e73df;
+  color:#4e73df;
+}
+.table td.text-right .btn-info:hover{
+  background:#d5e4ff;
+  color:#3246c5;
+}
+.table td.text-right .btn-danger{
+  background:#ffe5e5;
+  border-color:#e74a3b;
+  color:#e74a3b;
+}
+.table td.text-right .btn-danger:hover{
+  background:#ffd6d6;
+  color:#c0392b;
+}
+
+
+/* =========================== */
+/* 🔥 FIX HIỂN THỊ TRẠNG THÁI */
+/* =========================== */
+
+.status-cell{
+  text-align:center;
+  vertical-align:middle;
+}
+
+/* Dùng cho span.className="status-badge ..." trong React
+   Đồng thời fallback cho .badge-status cũ */
+.status-badge,
+.badge-status{
+  display:inline-block;
+  padding:.35rem .85rem;
+  border-radius:999px;
+  font-size:.78rem;
+  font-weight:600;
+  float:none !important;
+  position:static !important;
+  white-space:nowrap;
+}
+
+/* Map sang màu mới + giữ lại .badge-* (nếu chỗ khác có dùng) */
+.status-available,
+.badge-success{
+  background:#1cc88a !important;
+  color:#fff !important;
+}
+
+.status-stop,
+.badge-warning{
+  background:#f6c23e !important;
+  color:#fff !important;
+}
+
+.status-out,
+.badge-secondary{
+  background:#858796 !important;
+  color:#fff !important;
+}
+
+
+/* =========================== */
+/* 🔥 FIX FORM MODAL SCROLL    */
+/* =========================== */
+
+.custom-modal{
+  width:100%;
+  max-width:980px;
+  background:#fff;
+  border-radius:12px;
+  display:flex;
+  flex-direction:column;
+  max-height:80vh;      /* giảm chiều cao tổng */
+  overflow:hidden;
+}
+
+.custom-modal-body{
+  padding:1rem;
+  overflow-y:auto;
+  max-height:calc(80vh - 120px); /* trừ header + footer */
+}
+
+@media (max-width:576px){
+  .custom-modal{ max-width:95vw; }
+  .custom-modal-body{ padding:.75rem; }
 }
