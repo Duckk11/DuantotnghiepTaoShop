@@ -344,7 +344,7 @@ body {
 .storage-option.active {
     border-color: hsl(var(--primary));
     background: hsl(var(--primary));
-    color: white;
+    color: red;
 }
 
 .storage-option input {

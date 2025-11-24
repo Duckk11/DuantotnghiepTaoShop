@@ -19,3 +19,15 @@
   color: #c82333 !important;
 }
 
+.sc-badge-discount-top-left {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  background-color: #ff4d4f; /* màu đỏ nổi bật */
+  color: #fff;
+  font-weight: bold;
+  padding: 4px 6px;
+  border-radius: 4px;
+  font-size: 0.8rem;
+  z-index: 10;
+}
