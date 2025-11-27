@@ -1,7 +1,7 @@
 // frontend/src/component/Admin_cmp/AdminDashboard.jsx
-import { useState, useEffect } from "react";
-import { Link, useLocation } from "react-router-dom";
-
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import AdminSidebar from "./sidebar.jsx";
 import "../../assets/css/sb-admin-2.css";
 import "../../assets/css/sb-admin-2.min.css";
 
@@ -19,43 +19,43 @@ const formatNumber = (n) => {
 
 export default function AdminDashboard() {
   const [showUserMenu, setShowUserMenu] = useState(false);
-  const [openProductMenu, setOpenProductMenu] = useState(true); // mở sẵn
-  const [allCategories, setAllCategories] = useState([]);
-  const location = useLocation();
-  const isActive = (path) => location.pathname.startsWith(path);
+  // const [openProductMenu, setOpenProductMenu] = useState(true); // mở sẵn
+  // const [allCategories, setAllCategories] = useState([]);
+  // const location = useLocation();
+  // const isActive = (path) => location.pathname.startsWith(path);
 
   // Helper: map category slug/name to admin route
-  const getCategoryRoute = (category) => {
-    const slug = (category.slug || "").toLowerCase();
-    const name = (category.category_name || "").toLowerCase();
+  // const getCategoryRoute = (category) => {
+  //   const slug = (category.slug || "").toLowerCase();
+  //   const name = (category.category_name || "").toLowerCase();
 
-    if (slug.includes("iphone") || name.includes("iphone")) return "/admin/iphone";
-    if (slug.includes("macbook") || name.includes("macbook")) return "/admin/macbook";
-    if (slug.includes("phukien") || slug.includes("phu-kien") || name.includes("phụ kiện") || name.includes("phukien")) return "/admin/phukien";
-    if (slug.includes("ipad") || name.includes("ipad")) return "/admin/ipad";
-    if (slug.includes("applewatch") || slug.includes("apple-watch") || name.includes("apple watch")) return "/admin/applewatch";
-    if (slug.includes("airpods") || slug.includes("air-pods") || name.includes("airpods")) return "/admin/airpods";
-    if (slug.includes("manhinh") || slug.includes("man-hinh") || name.includes("màn hình") || name.includes("manhinh")) return "/admin/manhinh";
+  //   if (slug.includes("iphone") || name.includes("iphone")) return "/admin/iphone";
+  //   if (slug.includes("macbook") || name.includes("macbook")) return "/admin/macbook";
+  //   if (slug.includes("phukien") || slug.includes("phu-kien") || name.includes("phụ kiện") || name.includes("phukien")) return "/admin/phukien";
+  //   if (slug.includes("ipad") || name.includes("ipad")) return "/admin/ipad";
+  //   if (slug.includes("applewatch") || slug.includes("apple-watch") || name.includes("apple watch")) return "/admin/applewatch";
+  //   if (slug.includes("airpods") || slug.includes("air-pods") || name.includes("airpods")) return "/admin/airpods";
+  //   if (slug.includes("manhinh") || slug.includes("man-hinh") || name.includes("màn hình") || name.includes("manhinh")) return "/admin/manhinh";
 
-    // fallback
-    return `/admin/${slug || (category._id || category.id)}`;
-  };
+  //   // fallback
+  //   return `/admin/${slug || (category._id || category.id)}`;
+  // };
 
   // Fetch categories on mount
-  useEffect(() => {
-    const fetchCategories = async () => {
-      try {
-        const res = await fetch("http://localhost:5000/api/categories");
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const json = await res.json();
-        const cats = Array.isArray(json?.data) ? json.data : json || [];
-        setAllCategories(cats);
-      } catch (err) {
-        console.error("Fetch categories error:", err);
-      }
-    };
-    fetchCategories();
-  }, []);
+  // useEffect(() => {
+  //   const fetchCategories = async () => {
+  //     try {
+  //       const res = await fetch("http://localhost:5000/api/categories");
+  //       if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  //       const json = await res.json();
+  //       const cats = Array.isArray(json?.data) ? json.data : json || [];
+  //       setAllCategories(cats);
+  //     } catch (err) {
+  //       console.error("Fetch categories error:", err);
+  //     }
+  //   };
+  //   fetchCategories();
+  // }, []);
 
   // demo KPI values (bạn thay bằng data backend khi có)
   const kpis = [
@@ -69,84 +69,7 @@ export default function AdminDashboard() {
     <div id="page-top">
       <div id="wrapper">
         {/* ============ SIDEBAR ============ */}
-        <ul className="navbar-nav bg-gradient-primary sidebar sidebar-dark accordion" id="accordionSidebar">
-          {/* Brand */}
-          <Link className="sidebar-brand d-flex align-items-center justify-content-center" to="/admin">
-            <div className="sidebar-brand-icon rotate-n-15">
-              <i className="fas fa-laugh-wink"></i>
-            </div>
-            <div className="sidebar-brand-text mx-3">TÁOSHOP</div>
-          </Link>
-
-          <hr className="sidebar-divider my-0" />
-
-          <li className="nav-item active">
-            <Link className="nav-link" to="/admin">
-              <i className="fas fa-fw fa-tachometer-alt"></i>
-              <span>Dashboard</span>
-            </Link>
-          </li>
-
-          <hr className="sidebar-divider" />
-          <div className="sidebar-heading">THÔNG TIN</div>
-
-          <li className="nav-item">
-            <Link className="nav-link" to="/admin/user"><i className="fas fa-user"></i><span> Cá Nhân</span></Link>
-          </li>
-          <li className="nav-item">
-            <a className="nav-link" href="#"><i className="fas fa-cog"></i><span> Cài Đặt Cá Nhân</span></a>
-          </li>
-
-          <hr className="sidebar-divider" />
-          <div className="sidebar-heading">QUẢN LÝ</div>
-
-          {/* Sản phẩm */}
-          <li className={`nav-item ${openProductMenu ? "active" : ""}`}>
-            <a
-              className={`nav-link ${openProductMenu ? "" : "collapsed"}`}
-              href="#"
-              onClick={(e) => { e.preventDefault(); setOpenProductMenu(s => !s); }}
-              data-toggle="collapse"
-              data-target="#collapseProducts"
-              aria-expanded={openProductMenu ? "true" : "false"}
-              aria-controls="collapseProducts"
-            >
-              <i className="fas fa-box-open"></i>
-              <span> Sản phẩm</span>
-            </a>
-            <div id="collapseProducts" className={`collapse ${openProductMenu ? "show" : ""}`} data-parent="#accordionSidebar">
-              <div className="bg-white py-2 collapse-inner rounded">
-                <h6 className="collapse-header">Danh mục:</h6>
-                {allCategories.length > 0 ? (
-                  allCategories.map((cat) => {
-                    const route = getCategoryRoute(cat);
-                    return (
-                      <Link
-                        key={cat._id || cat.id || cat.slug}
-                        className={`collapse-item ${isActive(route) ? "active" : ""}`}
-                        to={route}
-                      >
-                        {cat.category_name || cat.slug || "Unnamed"}
-                      </Link>
-                    );
-                  })
-                ) : (
-                  <div className="collapse-item text-muted small">Đang tải danh mục...</div>
-                )}
-              </div>
-            </div>
-          </li>
-
-          <li className="nav-item">
-            <Link className="nav-link" to="/admin/user"><i className="fas fa-users"></i><span> Người Dùng</span></Link>
-          </li>
-
-          <li className="nav-item"><a className="nav-link" href="#"><i className="fas fa-newspaper"></i><span> Tin Tức</span></a></li>
-          <li className="nav-item"><a className="nav-link" href="#"><i className="fas fa-user"></i><span> Khách Hàng</span></a></li>
-          <li className="nav-item"><a className="nav-link" href="#"><i className="fas fa-shopping-cart"></i><span> Đơn Hàng</span></a></li>
-
-          <hr className="sidebar-divider d-none d-md-block" />
-        </ul>
+    <AdminSidebar/>
 
         {/* ============ CONTENT ============ */}
         <div id="content-wrapper" className="d-flex flex-column">

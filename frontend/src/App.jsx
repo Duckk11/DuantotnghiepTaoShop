@@ -29,7 +29,8 @@ import AppleWatchPage from "./pages/applewatch";
 import AirpodsPage from "./pages/airpods";
 import ManHinhPage from "./pages/manhinh";
 import AdminRoute from "./component/Admin_cmp/AdminRoute";
-
+import ProductCategoryAdmin from "./component/Admin_cmp/ProductCategoryAdmin";
+import PostAdmin from "./component/Admin_cmp/baiviet.jsx";
 // Admin Components
 import AdminUserPage from "./component/Admin_cmp/user";
 
@@ -149,6 +150,27 @@ function AppLayout() {
             element={
               <AdminRoute>
                 <ManHinhPage />
+              </AdminRoute>
+            }
+          />
+          <Route
+            path="/admin/products"
+            element={
+              <ProductCategoryAdmin
+                categoryMatches={["phukien"]}
+                title="Phụ kiện"
+              />
+            }
+          />
+          <Route
+            path="/admin/products/:categorySlug"
+            element={<ProductCategoryAdmin />}
+          />
+           <Route
+            path="/admin/baiviet"
+            element={
+              <AdminRoute>
+                <PostAdmin />
               </AdminRoute>
             }
           />

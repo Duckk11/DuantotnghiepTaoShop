@@ -1,6 +1,5 @@
 
-
-//   // src/controllers/products_controllers.js
+// // src/controllers/products_controllers.js
 // import path from "path";
 // import { fileURLToPath } from "url";
 // import fs from "fs";
@@ -36,8 +35,9 @@
 // };
 
 // const formatVariant = (variant, flashDiscount = 0) => {
-//   const effectiveDiscount = flashDiscount > 0 ? flashDiscount : variant.discountPercent || 0;
+//   const effectiveDiscount = flashDiscount > 0 ? flashDiscount : (variant.discountPercent || 0);
 //   const finalPrice = calculateFinalPrice(variant.price, variant.discountPercent, flashDiscount);
+
 //   return {
 //     _id: variant._id.toString(),
 //     color: variant.attributes?.color || "Default",
@@ -58,13 +58,15 @@
 //   const now = new Date();
 //   const flashActive = product.flashSale?.isActive && product.flashSale.endTime > now;
 //   const flashDiscount = flashActive ? product.flashSale.discountPercent || 0 : 0;
+
 //   const activeVariants = (product.variants || []).filter(v => v.isActive !== false);
 //   const formattedVariants = activeVariants.map(v => formatVariant(v, flashDiscount));
-//   const hasDiscount = flashDiscount > 0 || activeVariants.some(v => (v.discountPercent || 0) > 0);
 
 //   const prices = activeVariants.map(v => v.price);
 //   const minPrice = prices.length ? Math.min(...prices) : 0;
 //   const maxPrice = prices.length ? Math.max(...prices) : 0;
+
+//   const hasDiscount = flashDiscount > 0 || activeVariants.some(v => (v.discountPercent || 0) > 0);
 
 //   return {
 //     _id: product._id.toString(),
@@ -79,7 +81,7 @@
 //     shortDescription: product.shortDescription || "",
 //     category: product.category,
 //     specifications: product.specifications || {},
-//     totalStock: product.totalStock || activeVariants.reduce((s, v) => s + (v.stock || 0), 0),
+//     totalStock: activeVariants.reduce((s, v) => s + (v.stock || 0), 0),
 //     variants: formattedVariants.length > 0 ? formattedVariants : null,
 //     flashSale: flashActive ? {
 //       isActive: true,
@@ -94,49 +96,46 @@
 
 // const formatProducts = (products) => products.map(formatProductResponse);
 
-// // ==================== HELPER ĐỌC FIELD ====================
+// // ==================== HELPER ====================
 // const getField = (fields, key) => {
 //   const val = fields[key];
 //   return Array.isArray(val) ? val[0] : val;
 // };
 
-// // ==================== UPLOAD ẢNH CHUNG (CHÍNH + VARIANT) ====================
-// const processImages = async (files, oldImages = []) => {
-//   const imagePaths = oldImages.slice();
+// // ==================== XỬ LÝ ẢNH HOÀN CHỈNH ====================
+// const processUploadedFiles = (files) => {
+//   const mainImages = [];
+//   const variantImagesByIndex = {};
 
 //   // Ảnh chính
 //   if (files.images) {
 //     const imgs = Array.isArray(files.images) ? files.images : [files.images];
 //     imgs.forEach(file => {
-//       if (file && file.filepath) {
-//         const newPath = `/uploads/products/${path.basename(file.filepath)}`;
-//         imagePaths.push(newPath);
+//       if (file?.filepath) {
+//         const filename = path.basename(file.filepath);
+//         mainImages.push(`/uploads/products/${filename}`);
 //       }
 //     });
 //   }
 
-//   // Ảnh variant theo index
+//   // Ảnh variant theo index: variantImages[0], variantImages[1], ...
 //   Object.keys(files).forEach(key => {
-//     if (key.startsWith("variantImages[")) {
-//       const idx = key.match(/\[(\d+)\]/)?.[1];
-//       if (idx !== undefined) {
-//         const variantFiles = Array.isArray(files[key]) ? files[key] : [files[key]];
-//         variantFiles.forEach(file => {
-//           if (file && file.filepath) {
-//             const newPath = `/uploads/products/${path.basename(file.filepath)}`;
-//             // Gắn vào variant tương ứng sau
-//           }
-//         });
-//       }
+//     const match = key.match(/^variantImages\[(\d+)\]$/);
+//     if (match) {
+//       const idx = parseInt(match[1]);
+//       const fileList = Array.isArray(files[key]) ? files[key] : [files[key]];
+//       variantImagesByIndex[idx] = fileList
+//         .map(file => file?.filepath ? `/uploads/products/${path.basename(file.filepath)}` : null)
+//         .filter(Boolean);
 //     }
 //   });
 
-//   return imagePaths;
+//   return { mainImages, variantImagesByIndex };
 // };
 
-// // ==================== CREATE PRODUCT – HOÀN CHỈNH ====================
+// // ==================== CREATE PRODUCT ====================
 // export const createProduct = (req, res) => {
-//   console.log("=== TẠO SẢN PHẨM MỚI ===");
+//   console.log("=== TẠO SẢN PHẨM MỚI (CÓ ẢNH + SKU + BASEPRICE) ===");
 
 //   form.parse(req, async (err, fields, files) => {
 //     if (err) {
@@ -152,10 +151,6 @@
 //       const slug = (getField(fields, "slug") || "").trim().toLowerCase().replace(/\s+/g, "-");
 //       const category = getField(fields, "category");
 
-//       console.log("Tên:", name);
-//       console.log("Slug:", slug);
-//       console.log("Category ID:", category);
-
 //       if (!name || !slug || !category) {
 //         return res.status(400).json({ success: false, message: "Thiếu tên, slug hoặc danh mục" });
 //       }
@@ -164,15 +159,17 @@
 //         return res.status(409).json({ success: false, message: "Slug đã tồn tại" });
 //       }
 
-//       // Đọc variants từ JSON string (frontend mới)
+//       // Xử lý ảnh
+//       const { mainImages, variantImagesByIndex } = processUploadedFiles(files);
+
+//       // Đọc variants từ JSON
 //       let rawVariants = [];
 //       const variantsJson = getField(fields, "variants");
 //       if (variantsJson) {
 //         try {
 //           rawVariants = JSON.parse(variantsJson);
-//           console.log(`Nhận được ${rawVariants.length} variant từ JSON`);
 //         } catch (e) {
-//           return res.status(400).json({ success: false, message: "Dữ liệu variants không hợp lệ" });
+//           return res.status(400).json({ success: false, message: "Dữ liệu phiên bản không hợp lệ" });
 //         }
 //       }
 
@@ -180,7 +177,7 @@
 //         return res.status(400).json({ success: false, message: "Phải có ít nhất 1 phiên bản" });
 //       }
 
-//       // Tạo variants + sinh SKU
+//       // Tạo variants + sinh SKU + gán ảnh
 //       const variants = rawVariants.map((v, idx) => {
 //         const color = (v.attributes?.color || "default").trim();
 //         const storage = (v.attributes?.storage || "default").trim();
@@ -188,23 +185,19 @@
 //         const storageSlug = storage.toLowerCase().replace(/\s+/g, "-");
 //         const sku = `${slug}-${colorSlug}-${storageSlug}`.toUpperCase();
 
-//         console.log(`Variant ${idx + 1}: ${color} + ${storage} → SKU: ${sku}`);
-
 //         return {
 //           attributes: { color, storage },
 //           sku,
 //           price: Math.max(1, Number(v.price) || 0),
 //           stock: Math.max(0, Number(v.stock) || 0),
 //           discountPercent: Math.min(90, Math.max(0, Number(v.discountPercent) || 0)),
-//           images: [],
+//           images: variantImagesByIndex[idx] || [],
 //           isActive: true,
 //         };
 //       });
 
-//       // Flash Sale
 //       const flashActive = getField(fields, "flashSale[isActive]") === "true";
 
-//       // Tạo sản phẩm
 //       const productData = {
 //         name,
 //         slug,
@@ -214,7 +207,7 @@
 //         description: getField(fields, "description") || "",
 //         specifications: JSON.parse(getField(fields, "specifications") || "{}"),
 //         variants,
-//         images: [], // sẽ cập nhật sau
+//         images: mainImages,
 //         flashSale: flashActive
 //           ? {
 //               isActive: true,
@@ -226,16 +219,11 @@
 //         metaDescription: getField(fields, "metaDescription") || getField(fields, "shortDescription") || name,
 //       };
 
-//       const newProduct = await Product.create([productData], { session });
-//       console.log("Tạo sản phẩm thành công trong DB!");
-
-//       // Xử lý ảnh sau khi có _id (nếu cần)
-//       // (Bạn có thể thêm logic lưu ảnh variant theo index ở đây)
-
+//       await Product.create([productData], { session });
 //       await session.commitTransaction();
-//       console.log("=== TẠO SẢN PHẨM THÀNH CÔNG 100% ===");
 
 //       const result = await Product.findOne({ slug }).populate("category").lean();
+
 //       res.status(201).json({
 //         success: true,
 //         message: "Tạo sản phẩm thành công!",
@@ -244,11 +232,11 @@
 
 //     } catch (error) {
 //       await session.abortTransaction();
-//       console.error("LỖI TẠO SẢN PHẨM:", error.message);
-//       res.status(error.message?.includes("E11000") ? 409 : 500).json({
+//       console.error("Lỗi tạo sản phẩm:", error);
+//       res.status(500).json({
 //         success: false,
 //         message: error.message?.includes("E11000")
-//           ? "SKU bị trùng (đã tồn tại màu + dung lượng này)"
+//           ? "Dữ liệu bị trùng (có thể do slug hoặc SKU)"
 //           : error.message || "Lỗi server",
 //       });
 //     } finally {
@@ -257,7 +245,7 @@
 //   });
 // };
 
-// // ==================== CẬP NHẬT SẢN PHẨM ====================
+// // ==================== EDIT PRODUCT ====================
 // export const editProductById = (req, res) => {
 //   form.parse(req, async (err, fields, files) => {
 //     if (err) return res.status(500).json({ success: false, message: "Lỗi upload" });
@@ -271,26 +259,38 @@
 
 //       const newSlug = (getField(fields, "slug") || product.slug).trim().toLowerCase().replace(/\s+/g, "-");
 
-//       let variants = product.variants;
+//       // Xử lý ảnh mới
+//       const { mainImages: newMainImages, variantImagesByIndex } = processUploadedFiles(files);
+//       const mainImages = newMainImages.length > 0 ? newMainImages : product.images;
+
+//       // Đọc variants mới (nếu có)
+//       let rawVariants = product.variants.map(v => ({
+//         attributes: v.attributes,
+//         price: v.price,
+//         stock: v.stock,
+//         discountPercent: v.discountPercent,
+//       }));
 
 //       const variantsJson = getField(fields, "variants");
 //       if (variantsJson) {
-//         const raw = JSON.parse(variantsJson);
-//         variants = raw.map(v => {
-//           const color = (v.attributes?.color || "").trim();
-//           const storage = (v.attributes?.storage || "").trim();
-//           const sku = `${newSlug}-${color.toLowerCase().replace(/\s+/g, "-")}-${storage.toLowerCase().replace(/\s+/g, "-")}`.toUpperCase();
-//           return {
-//             attributes: { color, storage },
-//             sku,
-//             price: Number(v.price) || 0,
-//             stock: Number(v.stock) || 0,
-//             discountPercent: Number(v.discountPercent) || 0,
-//             images: [],
-//             isActive: true,
-//           };
-//         });
+//         rawVariants = JSON.parse(variantsJson);
 //       }
+
+//       const variants = rawVariants.map((v, idx) => {
+//         const color = (v.attributes?.color || "").trim();
+//         const storage = (v.attributes?.storage || "").trim();
+//         const sku = `${newSlug}-${color.toLowerCase().replace(/\s+/g, "-")}-${storage.toLowerCase().replace(/\s+/g, "-")}`.toUpperCase();
+
+//         return {
+//           attributes: { color, storage },
+//           sku,
+//           price: Math.max(1, Number(v.price) || 0),
+//           stock: Math.max(0, Number(v.stock) || 0),
+//           discountPercent: Math.min(90, Math.max(0, Number(v.discountPercent) || 0)),
+//           images: variantImagesByIndex[idx] || product.variants[idx]?.images || [],
+//           isActive: true,
+//         };
+//       });
 
 //       const updateData = {
 //         name: getField(fields, "name") || product.name,
@@ -300,6 +300,7 @@
 //         description: getField(fields, "description") || product.description,
 //         specifications: JSON.parse(getField(fields, "specifications") || "{}"),
 //         variants,
+//         images: mainImages,
 //         flashSale: getField(fields, "flashSale[isActive]") === "true"
 //           ? {
 //               isActive: true,
@@ -321,14 +322,14 @@
 //     } catch (error) {
 //       await session.abortTransaction();
 //       console.error("Lỗi cập nhật:", error);
-//       res.status(500).json({ success: false, message: error.message || "Lỗi server" });
+//       res.status(500).json({ success: false, message: "Lỗi server" });
 //     } finally {
 //       session.endSession();
 //     }
 //   });
 // };
 
-// // ==================== CÁC CONTROLLER KHÁC (GIỮ NGUYÊN) ====================
+// // ==================== CÁC API KHÁC (GIỮ NGUYÊN) ====================
 // export const getAllProducts = async (req, res) => {
 //   try {
 //     const products = await Product.find({ isActive: true }).populate("category").lean();
@@ -387,6 +388,7 @@
 //         { "variants.discountPercent": { $gt: 0 } },
 //       ],
 //     }).populate("category").lean();
+
 //     const formatted = formatProducts(products).filter(p => p.isFlashSale);
 //     res.json({ success: true, count: formatted.length, data: formatted });
 //   } catch (error) {
@@ -394,7 +396,8 @@
 //   }
 // };
 
-// src/controllers/products_controllers.js
+
+// src/controllers/products_controller.js
 import path from "path";
 import { fileURLToPath } from "url";
 import fs from "fs";
@@ -429,15 +432,22 @@ const calculateFinalPrice = (price, discountPercent = 0, flashDiscount = 0) => {
   return Math.round(price * (1 - totalDiscount / 100));
 };
 
+const generateSlug = (str) =>
+  str.toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/g, "d")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+
+// ==================== FORMAT RESPONSE ====================
 const formatVariant = (variant, flashDiscount = 0) => {
   const effectiveDiscount = flashDiscount > 0 ? flashDiscount : (variant.discountPercent || 0);
   const finalPrice = calculateFinalPrice(variant.price, variant.discountPercent, flashDiscount);
 
   return {
     _id: variant._id.toString(),
-    color: variant.attributes?.color || "Default",
-    storage: variant.attributes?.storage || "Default",
-    sku: variant.sku || "",
+    attributes: variant.attributes || {},
     price: formatVND(variant.price),
     originalPrice: effectiveDiscount > 0 ? formatVND(variant.price) : null,
     discountPercent: effectiveDiscount,
@@ -457,9 +467,9 @@ const formatProductResponse = (product) => {
   const activeVariants = (product.variants || []).filter(v => v.isActive !== false);
   const formattedVariants = activeVariants.map(v => formatVariant(v, flashDiscount));
 
-  const prices = activeVariants.map(v => v.price);
-  const minPrice = prices.length ? Math.min(...prices) : 0;
-  const maxPrice = prices.length ? Math.max(...prices) : 0;
+  const prices = activeVariants.map(v => calculateFinalPrice(v.price, v.discountPercent, flashDiscount));
+  const minPrice = prices.length ? Math.min(...prices) : product.basePrice || 0;
+  const maxPrice = prices.length ? Math.max(...prices) : product.basePrice || 0;
 
   const hasDiscount = flashDiscount > 0 || activeVariants.some(v => (v.discountPercent || 0) > 0);
 
@@ -476,7 +486,7 @@ const formatProductResponse = (product) => {
     shortDescription: product.shortDescription || "",
     category: product.category,
     specifications: product.specifications || {},
-    totalStock: activeVariants.reduce((s, v) => s + (v.stock || 0), 0),
+    totalStock: product.totalStock || 0,
     variants: formattedVariants.length > 0 ? formattedVariants : null,
     flashSale: flashActive ? {
       isActive: true,
@@ -484,6 +494,7 @@ const formatProductResponse = (product) => {
       endTime: product.flashSale.endTime,
     } : null,
     isFlashSale: hasDiscount,
+    isFeatured: product.isFeatured || false,
     createdAt: product.createdAt,
     updatedAt: product.updatedAt,
   };
@@ -497,12 +508,11 @@ const getField = (fields, key) => {
   return Array.isArray(val) ? val[0] : val;
 };
 
-// ==================== XỬ LÝ ẢNH HOÀN CHỈNH ====================
+// ==================== XỬ LÝ ẢNH ====================
 const processUploadedFiles = (files) => {
   const mainImages = [];
   const variantImagesByIndex = {};
 
-  // Ảnh chính
   if (files.images) {
     const imgs = Array.isArray(files.images) ? files.images : [files.images];
     imgs.forEach(file => {
@@ -513,7 +523,6 @@ const processUploadedFiles = (files) => {
     });
   }
 
-  // Ảnh variant theo index: variantImages[0], variantImages[1], ...
   Object.keys(files).forEach(key => {
     const match = key.match(/^variantImages\[(\d+)\]$/);
     if (match) {
@@ -528,60 +537,70 @@ const processUploadedFiles = (files) => {
   return { mainImages, variantImagesByIndex };
 };
 
+// ==================== TẠO SKU THÔNG MINH TỪ TẤT CẢ ATTRIBUTES ====================
+const generateSkuFromAttributes = (baseSlug, attributes) => {
+  const parts = [baseSlug];
+  Object.keys(attributes || {}).forEach(key => {
+    const val = attributes[key];
+    if (val && typeof val === "string" && val.trim()) {
+      parts.push(val.trim().toLowerCase().replace(/\s+/g, "-"));
+    }
+  });
+  return parts.join("-").toUpperCase().substring(0, 60);
+};
+
 // ==================== CREATE PRODUCT ====================
 export const createProduct = (req, res) => {
-  console.log("=== TẠO SẢN PHẨM MỚI (CÓ ẢNH + SKU + BASEPRICE) ===");
-
   form.parse(req, async (err, fields, files) => {
-    if (err) {
-      console.error("Formidable lỗi:", err);
-      return res.status(500).json({ success: false, message: "Lỗi upload file" });
-    }
+    if (err) return res.status(500).json({ success: false, message: "Lỗi upload file" });
 
     const session = await mongoose.startSession();
     session.startTransaction();
 
     try {
       const name = (getField(fields, "name") || "").trim();
-      const slug = (getField(fields, "slug") || "").trim().toLowerCase().replace(/\s+/g, "-");
+      const slug = generateSlug(getField(fields, "slug") || name);
       const category = getField(fields, "category");
+      const basePrice = Number(getField(fields, "basePrice") || 0);
 
       if (!name || !slug || !category) {
-        return res.status(400).json({ success: false, message: "Thiếu tên, slug hoặc danh mục" });
+        return res.status(400).json({ success: false, message: "Thiếu thông tin bắt buộc" });
       }
 
       if (await Product.exists({ slug })) {
         return res.status(409).json({ success: false, message: "Slug đã tồn tại" });
       }
 
-      // Xử lý ảnh
       const { mainImages, variantImagesByIndex } = processUploadedFiles(files);
 
-      // Đọc variants từ JSON
+      // Parse variants
       let rawVariants = [];
       const variantsJson = getField(fields, "variants");
       if (variantsJson) {
         try {
           rawVariants = JSON.parse(variantsJson);
-        } catch (e) {
+        } catch {
           return res.status(400).json({ success: false, message: "Dữ liệu phiên bản không hợp lệ" });
         }
       }
-
       if (rawVariants.length === 0) {
         return res.status(400).json({ success: false, message: "Phải có ít nhất 1 phiên bản" });
       }
 
-      // Tạo variants + sinh SKU + gán ảnh
       const variants = rawVariants.map((v, idx) => {
-        const color = (v.attributes?.color || "default").trim();
-        const storage = (v.attributes?.storage || "default").trim();
-        const colorSlug = color.toLowerCase().replace(/\s+/g, "-");
-        const storageSlug = storage.toLowerCase().replace(/\s+/g, "-");
-        const sku = `${slug}-${colorSlug}-${storageSlug}`.toUpperCase();
+        const attr = v.attributes || {};
+        const cleanedAttr = {};
+        Object.keys(attr).forEach(key => {
+          const val = attr[key];
+          if (val !== null && val !== undefined && val !== "") {
+            cleanedAttr[key] = typeof val === "string" ? val.trim() : val;
+          }
+        });
+
+        const sku = generateSkuFromAttributes(slug, cleanedAttr);
 
         return {
-          attributes: { color, storage },
+          attributes: cleanedAttr,
           sku,
           price: Math.max(1, Number(v.price) || 0),
           stock: Math.max(0, Number(v.stock) || 0),
@@ -591,16 +610,35 @@ export const createProduct = (req, res) => {
         };
       });
 
+      // Specifications – hỗ trợ đầy đủ các trường mới
+      let specifications = {};
+      const specsJson = getField(fields, "specifications");
+      if (specsJson && specsJson !== "{}") {
+        try {
+          specifications = JSON.parse(specsJson);
+          Object.keys(specifications).forEach(key => {
+            const val = specifications[key];
+            if (Array.isArray(val)) {
+              specifications[key] = val.map(v => typeof v === "string" ? v.trim() : v).filter(Boolean);
+            } else if (typeof val === "string") {
+              specifications[key] = val.trim();
+            }
+          });
+        } catch (e) {
+          console.warn("Lỗi parse specifications:", e);
+        }
+      }
+
       const flashActive = getField(fields, "flashSale[isActive]") === "true";
 
       const productData = {
         name,
         slug,
+        basePrice,
         category,
-        basePrice: Number(getField(fields, "basePrice") || 0),
         shortDescription: getField(fields, "shortDescription") || "",
         description: getField(fields, "description") || "",
-        specifications: JSON.parse(getField(fields, "specifications") || "{}"),
+        specifications,
         variants,
         images: mainImages,
         flashSale: flashActive
@@ -614,10 +652,10 @@ export const createProduct = (req, res) => {
         metaDescription: getField(fields, "metaDescription") || getField(fields, "shortDescription") || name,
       };
 
-      await Product.create([productData], { session });
+      const newProduct = await Product.create([productData], { session });
       await session.commitTransaction();
 
-      const result = await Product.findOne({ slug }).populate("category").lean();
+      const result = await Product.findById(newProduct[0]._id).populate("category").lean();
 
       res.status(201).json({
         success: true,
@@ -631,7 +669,7 @@ export const createProduct = (req, res) => {
       res.status(500).json({
         success: false,
         message: error.message?.includes("E11000")
-          ? "Dữ liệu bị trùng (có thể do slug hoặc SKU)"
+          ? "Dữ liệu bị trùng (slug, SKU...)"
           : error.message || "Lỗi server",
       });
     } finally {
@@ -641,69 +679,254 @@ export const createProduct = (req, res) => {
 };
 
 // ==================== EDIT PRODUCT ====================
+// export const editProductById = (req, res) => {
+//   form.parse(req, async (err, fields, files) => {
+//     if (err) return res.status(500).json({ success: false, message: "Lỗi upload" });
+
+//     const session = await mongoose.startSession();
+//     session.startTransaction();
+
+//     try {
+//       const product = await Product.findById(req.params._id);
+//       if (!product) return res.status(404).json({ success: false, message: "Không tìm thấy sản phẩm" });
+
+//       const newSlug = generateSlug(getField(fields, "slug") || product.name);
+//       const newBasePrice = Number(getField(fields, "basePrice") || product.basePrice || 0);
+
+//       const { mainImages: newMainImages, variantImagesByIndex } = processUploadedFiles(files);
+//       const mainImages = newMainImages.length > 0 ? newMainImages : product.images;
+
+//       // Parse variants mới
+//       let rawVariants = [];
+//       const variantsJson = getField(fields, "variants");
+//       if (variantsJson) {
+//         try {
+//           rawVariants = JSON.parse(variantsJson);
+//         } catch {}
+//       }
+
+//       const variants = rawVariants.map((v, idx) => {
+//         const attr = v.attributes || {};
+//         const cleanedAttr = {};
+//         Object.keys(attr).forEach(key => {
+//           const val = attr[key];
+//           if (val !== null && val !== undefined && val !== "") {
+//             cleanedAttr[key] = typeof val === "string" ? val.trim() : val;
+//           }
+//         });
+
+//         const sku = generateSkuFromAttributes(newSlug, cleanedAttr);
+
+//         return {
+//           attributes: cleanedAttr,
+//           sku,
+//           price: Math.max(1, Number(v.price) || 0),
+//           stock: Math.max(0, Number(v.stock) || 0),
+//           discountPercent: Math.min(90, Math.max(0, Number(v.discountPercent) || 0)),
+//           images: (variantImagesByIndex[idx] || []).length > 0
+//             ? variantImagesByIndex[idx]
+//             : (product.variants[idx]?.images || []),
+//           isActive: true,
+//         };
+//       });
+
+//       // Specifications – merge với cũ
+//       let specifications = { ...product.specifications?.toObject() || {} };
+//       const specsJson = getField(fields, "specifications");
+//       if (specsJson && specsJson !== "{}") {
+//         try {
+//           const newSpecs = JSON.parse(specsJson);
+//           specifications = { ...specifications, ...newSpecs };
+//           Object.keys(specifications).forEach(key => {
+//             const val = specifications[key];
+//             if (Array.isArray(val)) {
+//               specifications[key] = val.map(v => typeof v === "string" ? v.trim() : v).filter(Boolean);
+//             } else if (typeof val === "string") {
+//               specifications[key] = val.trim();
+//             }
+//           });
+//         } catch (e) {
+//           console.warn("Lỗi parse specifications khi sửa:", e);
+//         }
+//       }
+
+//       const updateData = {
+//         name: getField(fields, "name") || product.name,
+//         slug: newSlug,
+//         basePrice: newBasePrice,
+//         shortDescription: getField(fields, "shortDescription") || product.shortDescription,
+//         description: getField(fields, "description") || product.description,
+//         specifications,
+//         variants,
+//         images: mainImages,
+//         flashSale: getField(fields, "flashSale[isActive]") === "true"
+//           ? {
+//               isActive: true,
+//               discountPercent: Math.min(90, Math.max(0, Number(getField(fields, "flashSale[discountPercent]")) || 0)),
+//               endTime: getField(fields, "flashSale[endTime]") ? new Date(getField(fields, "flashSale[endTime]")) : null,
+//             }
+//           : { isActive: false },
+//       };
+
+//       const updated = await Product.findByIdAndUpdate(
+//         req.params._id,
+//         updateData,
+//         { new: true, runValidators: true, session }
+//       ).populate("category").lean();
+
+//       await session.commitTransaction();
+//       res.json({ success: true, message: "Cập nhật thành công", data: formatProductResponse(updated) });
+
+//     } catch (error) {
+//       await session.abortTransaction();
+//       console.error("Lỗi cập nhật:", error);
+//       res.status(500).json({ success: false, message: "Lỗi server" });
+//     } finally {
+//       session.endSession();
+//     }
+//   });
+// };
+
+// ==================== EDIT PRODUCT – CÓ LOG CHI TIẾT, ĐÃ FIX LỖI ====================
 export const editProductById = (req, res) => {
+  console.log("\n" + "=".repeat(60));
+  console.log("EDIT PRODUCT API ĐƯỢC GỌI");
+  console.log("Product ID:", req.params._id);
+  console.log("Method:", req.method);
+  console.log("Content-Type:", req.headers["content-type"]);
+  console.log("=".repeat(60));
+
   form.parse(req, async (err, fields, files) => {
-    if (err) return res.status(500).json({ success: false, message: "Lỗi upload" });
+    if (err) {
+      console.error("Formidable parse error:", err);
+      return res.status(500).json({ success: false, message: "Lỗi upload file" });
+    }
+
+    // BÂY GIỜ MỚI CÓ fields & files → LOG AN TOÀN
+    console.log("\nFORM DATA NHẬN ĐƯỢC:");
+    console.log("fields keys:", Object.keys(fields));
+    console.log("files keys:", Object.keys(files));
+
+    // Log chi tiết từng field quan trọng
+    console.log("\nCÁC FIELD QUAN TRỌNG:");
+    console.log("name:", fields.name);
+    console.log("basePrice:", fields.basePrice);
+    console.log("slug:", fields.slug);
+    console.log("category:", fields.category);
+    console.log("variants (raw string):", fields.variants?.[0] || fields.variants);
+    console.log("specifications:", fields.specifications?.[0] || fields.specifications);
+    console.log("flashSale[isActive]:", fields["flashSale[isActive]"]);
+    console.log("flashSale[discountPercent]:", fields["flashSale[discountPercent]"]);
+    console.log("flashSale[endTime]:", fields["flashSale[endTime]"]);
+
+    // Log ảnh
+    console.log("\nẢNH ĐƯỢC UPLOAD:");
+    if (files.images) {
+      const imgs = Array.isArray(files.images) ? files.images : [files.images];
+      console.log("Main images:", imgs.map(f => ({ name: f.originalFilename, size: f.size })));
+    }
+    Object.keys(files).forEach(key => {
+      if (key.startsWith("variantImages[")) {
+        const imgs = Array.isArray(files[key]) ? files[key] : [files[key]];
+        console.log(`${key}:`, imgs.map(f => f.originalFilename).filter(Boolean));
+      }
+    });
 
     const session = await mongoose.startSession();
     session.startTransaction();
 
     try {
-      const product = await Product.findById(req.params._id);
-      if (!product) return res.status(404).json({ success: false, message: "Không tìm thấy sản phẩm" });
+      const product = await Product.findById(req.params._id).session(session);
+      if (!product) {
+        console.log("KHÔNG TÌM THẤY sản phẩm ID:", req.params._id);
+        return res.status(404).json({ success: false, message: "Không tìm thấy sản phẩm" });
+      }
 
-      const newSlug = (getField(fields, "slug") || product.slug).trim().toLowerCase().replace(/\s+/g, "-");
+      console.log("\nSẢN PHẨM HIỆN TẠI TRƯỚC KHI SỬA:");
+      console.log("Name:", product.name);
+      console.log("Slug:", product.slug);
+      console.log("basePrice (DB):", product.basePrice);
+      console.log("variants count:", product.variants?.length);
+      console.log("images count:", product.images?.length);
 
-      // Xử lý ảnh mới
+      // XỬ LÝ DỮ LIỆU
+      const name = (fields.name?.[0] || fields.name || product.name)?.trim();
+      const inputSlug = fields.slug?.[0] || fields.slug;
+      const newSlug = generateSlug(inputSlug || name);
+      const rawBasePrice = fields.basePrice?.[0] || fields.basePrice || product.basePrice;
+      const basePrice = Number(String(rawBasePrice).replace(/\D/g, "")) || 0;
+
+      console.log("\nSAU KHI XỬ LÝ:");
+      console.log("Tên mới:", name);
+      console.log("Slug mới:", newSlug);
+      console.log("basePrice gửi lên (raw):", rawBasePrice);
+      console.log("basePrice sau parse:", basePrice);
+
+      // Xử lý ảnh
       const { mainImages: newMainImages, variantImagesByIndex } = processUploadedFiles(files);
       const mainImages = newMainImages.length > 0 ? newMainImages : product.images;
 
-      // Đọc variants mới (nếu có)
-      let rawVariants = product.variants.map(v => ({
-        attributes: v.attributes,
-        price: v.price,
-        stock: v.stock,
-        discountPercent: v.discountPercent,
-      }));
+      console.log("Ảnh đại diện cuối cùng:", mainImages);
 
-      const variantsJson = getField(fields, "variants");
+      // Parse variants
+      let rawVariants = [];
+      const variantsJson = fields.variants?.[0] || fields.variants;
       if (variantsJson) {
-        rawVariants = JSON.parse(variantsJson);
+        try {
+          rawVariants = JSON.parse(variantsJson);
+          console.log(`ĐÃ PARSE THÀNH CÔNG ${rawVariants.length} variant(s)`);
+        } catch (e) {
+          console.error("LỖI PARSE variants JSON:", e.message);
+          console.log("variantsJson nhận được:", variantsJson);
+          return res.status(400).json({ success: false, message: "Dữ liệu variants không hợp lệ" });
+        }
+      } else {
+        console.log("KHÔNG CÓ variants nào được gửi lên!");
       }
 
       const variants = rawVariants.map((v, idx) => {
-        const color = (v.attributes?.color || "").trim();
-        const storage = (v.attributes?.storage || "").trim();
-        const sku = `${newSlug}-${color.toLowerCase().replace(/\s+/g, "-")}-${storage.toLowerCase().replace(/\s+/g, "-")}`.toUpperCase();
+        const attr = v.attributes || {};
+        const price = Math.max(1, Number(v.price) || 0);
+        const images = (variantImagesByIndex[idx] || []).length > 0
+          ? variantImagesByIndex[idx]
+          : (product.variants[idx]?.images || []);
+
+        console.log(`Variant ${idx}: price=${price}, images=${images.length}, attr=`, attr);
 
         return {
-          attributes: { color, storage },
-          sku,
-          price: Math.max(1, Number(v.price) || 0),
+          attributes: attr,
+          sku: generateSkuFromAttributes(newSlug, attr),
+          price,
           stock: Math.max(0, Number(v.stock) || 0),
           discountPercent: Math.min(90, Math.max(0, Number(v.discountPercent) || 0)),
-          images: variantImagesByIndex[idx] || product.variants[idx]?.images || [],
+          images,
           isActive: true,
         };
       });
 
+      // Flash Sale
+      const flashActive = fields["flashSale[isActive]"]?.[0] === "true";
+      console.log("Flash Sale active:", flashActive);
+
       const updateData = {
-        name: getField(fields, "name") || product.name,
+        name,
         slug: newSlug,
-        basePrice: Number(getField(fields, "basePrice") || product.basePrice),
-        shortDescription: getField(fields, "shortDescription") || product.shortDescription,
-        description: getField(fields, "description") || product.description,
-        specifications: JSON.parse(getField(fields, "specifications") || "{}"),
+        basePrice,
+        shortDescription: fields.shortDescription?.[0] || product.shortDescription,
+        description: fields.description?.[0] || product.description,
         variants,
         images: mainImages,
-        flashSale: getField(fields, "flashSale[isActive]") === "true"
+        flashSale: flashActive
           ? {
               isActive: true,
-              discountPercent: Number(getField(fields, "flashSale[discountPercent]")) || 0,
-              endTime: getField(fields, "flashSale[endTime]") ? new Date(getField(fields, "flashSale[endTime]")) : null,
+              discountPercent: Math.min(90, Math.max(0, Number(fields["flashSale[discountPercent]"]?.[0]) || 0)),
+              endTime: fields["flashSale[endTime]"]?.[0] ? new Date(fields["flashSale[endTime]"]?.[0]) : null,
             }
           : { isActive: false },
       };
+
+      console.log("\nDỮ LIỆU SẼ GHI VÀO DB:");
+      console.log(JSON.stringify(updateData, null, 2));
 
       const updated = await Product.findByIdAndUpdate(
         req.params._id,
@@ -712,11 +935,19 @@ export const editProductById = (req, res) => {
       ).populate("category").lean();
 
       await session.commitTransaction();
-      res.json({ success: true, message: "Cập nhật thành công", data: formatProductResponse(updated) });
+      console.log("CẬP NHẬT SẢN PHẨM THÀNH CÔNG!");
+      console.log("=".repeat(60) + "\n");
+
+      res.json({
+        success: true,
+        message: "Cập nhật thành công",
+        data: formatProductResponse(updated),
+      });
 
     } catch (error) {
       await session.abortTransaction();
-      console.error("Lỗi cập nhật:", error);
+      console.error("LỖI KHI CẬP NHẬT SẢN PHẨM:", error.message);
+      console.error(error.stack);
       res.status(500).json({ success: false, message: "Lỗi server" });
     } finally {
       session.endSession();

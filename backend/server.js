@@ -48,7 +48,8 @@ import { fileURLToPath } from "url";
 import userRoutes from "./src/routes/users_api.js";
 import productRoutes from "./src/routes/products_api.js";
 import categoryRoutes from "./src/routes/category_api.js";
-
+import baivietRoutes from "./src/routes/baiviet_api.js";
+import wishlistsRoutes from "./src/routes/wishlists_api.js";
 dotenv.config();
 
 const __filename = fileURLToPath(import.meta.url);
@@ -76,6 +77,8 @@ app.use("/uploads", express.static(path.join(__dirname, "public/uploads")));
 app.use("/api/users", userRoutes);
 app.use("/api/products", productRoutes);
 app.use("/api/categories", categoryRoutes);
+app.use("/api/baiviet", baivietRoutes);
+app.use("/api/wishlists", wishlistsRoutes);
 
 // Test route
 app.get("/", (req, res) => {

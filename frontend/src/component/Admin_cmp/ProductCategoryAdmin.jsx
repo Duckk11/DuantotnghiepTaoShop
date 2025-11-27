@@ -1,748 +1,29 @@
-
-
-// import React, { useEffect, useMemo, useState } from "react";
-// import { Link, useLocation } from "react-router-dom";
-// import "../../assets/css/sb-admin-2.css";
-// import "../../assets/css/sb-admin-2.min.css";
-
-// // ==================== usePersistedState ====================
-// function usePersistedState(key, defaultValue) {
-//   const [state, setState] = useState(() => {
-//     try {
-//       const raw = localStorage.getItem(key);
-//       return raw !== null ? JSON.parse(raw) : defaultValue;
-//     } catch (err) {
-//       console.warn(`[usePersistedState] Không thể đọc "${key}":`, err);
-//       return defaultValue;
-//     }
-//   });
-//   useEffect(() => {
-//     try {
-//       localStorage.setItem(key, JSON.stringify(state));
-//     } catch (err) {
-//       console.warn(`[usePersistedState] Không thể lưu "${key}":`, err);
-//     }
-//   }, [key, state]);
-//   return [state, setState];
-// }
-
-// // ==================== Helper ====================
-// const currencyVN = (n) =>
-//   (Number(n) || 0).toLocaleString("vi-VN", {
-//     style: "currency",
-//     currency: "VND",
-//   });
-
-// const generateSlug = (str) =>
-//   str
-//     .toLowerCase()
-//     .normalize("NFD")
-//     .replace(/[\u0300-\u036f]/g, "")
-//     .replace(/đ/g, "d")
-//     .replace(/[^a-z0-9]+/g, "-")
-//     .replace(/^-+|-+$/g, "");
-
-// const PREDEFINED_COLORS = [
-//   { name: "Đen", hex: "#1a1a1a" },
-//   { name: "Trắng", hex: "#f8f8f8" },
-//   { name: "Xanh dương", hex: "#007aff" },
-//   { name: "Vàng", hex: "#fad5a5" },
-//   { name: "Tím", hex: "#c7a0ff" },
-//   { name: "Xanh lá", hex: "#34c759" },
-//   { name: "Đỏ", hex: "#ff3b30" },
-//   { name: "Bạc", hex: "#e5e5e5" },
-//   { name: "Hồng", hex: "#ff6bcb" },
-//   { name: "Titan tự nhiên", hex: "#a89f94" },
-//   { name: "Titan đen", hex: "#3c3c44" },
-//   { name: "Titan trắng", hex: "#d9d6d1" },
-// ];
-
-// const STORAGE_OPTIONS = ["128GB", "256GB", "512GB", "1TB", "2TB"];
-
-// const emptyForm = {
-//   name: "",
-//   slug: "",
-//   shortDescription: "",
-//   description: "",
-//   basePrice: 0,
-//   images: [],
-//   specifications: {
-//     screen: "",
-//     chipset: "",
-//     battery: "",
-//     camera: "",
-//     charging: "",
-//     os: "",
-//   },
-//   variants: [],
-//   metaTitle: "",
-//   metaDescription: "",
-//   flashSale: { isActive: false, discountPercent: 0, endTime: "" },
-// };
-
-// export default function ProductCategoryAdmin({
-//   categoryMatches = ["phukien"],
-//   title = "Sản phẩm",
-// }) {
-//   const [openProducts, setOpenProducts] = usePersistedState("tc_openProducts", true);
-//   const [showModal, setShowModal] = useState(false);
-//   const [modalMode, setModalMode] = useState("create");
-//   const [editingId, setEditingId] = useState(null);
-//   const [search, setSearch] = usePersistedState("tc_search", "");
-//   const [submitting, setSubmitting] = useState(false);
-//   const [form, setForm] = useState(emptyForm);
-//   const [products, setProducts] = usePersistedState("tc_products", []);
-//   const [categoryId, setCategoryId] = usePersistedState("tc_categoryId", null);
-//   const [allCategories, setAllCategories] = usePersistedState("tc_allCategories", []);
-//   const [mainImageFiles, setMainImageFiles] = useState([]);
-//   const [variantImageFiles, setVariantImageFiles] = useState({});
-//   const location = useLocation();
-
-//   // ==================== FETCH DATA ====================
-//   useEffect(() => {
-//     const fetchAll = async () => {
-//       try {
-//         const catRes = await fetch("http://localhost:5000/api/categories");
-//         const catJson = await catRes.json();
-//         const cats = Array.isArray(catJson?.data) ? catJson.data : [];
-//         setAllCategories(cats);
-
-//         const found = cats.find((c) =>
-//           categoryMatches.some(
-//             (m) =>
-//               (c.category_name || "").toLowerCase().includes(m) ||
-//               (c.slug || "").toLowerCase().includes(m)
-//           )
-//         );
-//         if (found) setCategoryId(found._id);
-
-//         const res = await fetch("http://localhost:5000/api/products");
-//         const json = await res.json();
-//         const mapped = (json.data || []).map((p) => ({
-//           id: p._id,
-//           name: p.name || "Không tên",
-//           imageDataUrl: p.images?.[0]
-//             ? `http://localhost:5000${p.images[0]}`
-//             : "https://via.placeholder.com/80",
-//           _raw: p,
-//         }));
-
-//         const filtered = categoryId
-//           ? mapped.filter(
-//               (p) =>
-//                 String(p._raw.category?._id || p._raw.category) === String(categoryId)
-//             )
-//           : mapped;
-//         setProducts(filtered);
-//       } catch (err) {
-//         console.error("Lỗi tải dữ liệu:", err);
-//         alert("Không thể tải dữ liệu từ server!");
-//       }
-//     };
-//     fetchAll();
-//   }, [categoryMatches]);
-
-//   const filtered = useMemo(
-//     () =>
-//       !search.trim()
-//         ? products
-//         : products.filter((p) =>
-//             p.name.toLowerCase().includes(search.toLowerCase())
-//           ),
-//     [products, search]
-//   );
-
-//   // ==================== MODAL CONTROL ====================
-//   const openCreate = () => {
-//     setModalMode("create");
-//     setEditingId(null);
-//     setForm(emptyForm);
-//     setMainImageFiles([]);
-//     setVariantImageFiles({});
-//     setShowModal(true);
-//   };
-
-//   const openEdit = (item) => {
-//     const p = item._raw;
-//     setModalMode("edit");
-//     setEditingId(item.id);
-//     const safeSlug = p.slug?.trim() || generateSlug(p.name || "");
-
-//     setForm({
-//       name: p.name || "",
-//       slug: safeSlug,
-//       shortDescription: p.shortDescription || "",
-//       description: p.description || "",
-//       basePrice: p.basePrice || 0,
-//       images: p.images?.map((img) => `http://localhost:5000${img}`) || [],
-//       specifications: p.specifications || {
-//         screen: "", chipset: "", battery: "", camera: "", charging: "", os: "",
-//       },
-//       variants: (p.variants || []).map((v) => ({
-//         color: v.attributes?.color || "",
-//         storage: v.attributes?.storage || "",
-//         sku: v.sku || "",
-//         price: v.price || 0,
-//         stock: v.stock || 0,
-//         discountPercent: v.discountPercent || 0,
-//         images: v.images?.map((img) => `http://localhost:5000${img}`) || [],
-//       })),
-//       metaTitle: p.metaTitle || "",
-//       metaDescription: p.metaDescription || "",
-//       flashSale: p.flashSale || { isActive: false, discountPercent: 0, endTime: "" },
-//     });
-//     setMainImageFiles([]);
-//     setVariantImageFiles({});
-//     setShowModal(true);
-//   };
-
-//   const closeModal = () => !submitting && setShowModal(false);
-
-//   // ==================== XỬ LÝ ẢNH ====================
-//   const handleMainImages = (e) => {
-//     const files = Array.from(e.target.files);
-//     setMainImageFiles(files);
-//     const previews = files.map((f) => URL.createObjectURL(f));
-//     setForm((p) => ({ ...p, images: previews }));
-//   };
-
-//   const handleVariantImages = (idx, e) => {
-//     const files = Array.from(e.target.files);
-//     setVariantImageFiles((prev) => ({ ...prev, [idx]: files }));
-//     const previews = files.map((f) => URL.createObjectURL(f));
-//     setForm((p) => {
-//       const v = [...p.variants];
-//       v[idx].images = previews;
-//       return { ...p, variants: v };
-//     });
-//   };
-
-//   const addVariant = () =>
-//     setForm((p) => ({
-//       ...p,
-//       variants: [
-//         ...p.variants,
-//         {
-//           color: "",
-//           storage: "",
-//           price: "",
-//           stock: 0,
-//           discountPercent: 0,
-//           images: [],
-//           sku: "",
-//         },
-//       ],
-//     }));
-
-//   const updateVariant = (idx, field, value) => {
-//     setForm((p) => {
-//       const variants = [...p.variants];
-//       if (field === "price") {
-//         variants[idx].price = value === "" ? "" : Number(value) || 0;
-//       } else {
-//         variants[idx][field] = value;
-//       }
-//       // Tạo SKU tự động để hiển thị
-//       if (variants[idx].color && variants[idx].storage && p.slug) {
-//         const colorSlug = variants[idx].color.toLowerCase().replace(/\s+/g, "-");
-//         const storageSlug = variants[idx].storage.toLowerCase().replace(/\s+/g, "-");
-//         variants[idx].sku = `${p.slug}-${colorSlug}-${storageSlug}`.toUpperCase();
-//       }
-//       return { ...p, variants };
-//     });
-//   };
-
-//   const deleteVariant = (idx) =>
-//     setForm((p) => ({
-//       ...p,
-//       variants: p.variants.filter((_, i) => i !== idx),
-//     }));
-
-//   // ==================== SUBMIT - ĐÃ FIX HOÀN TOÀN (CHỈ GỬI JSON + ẢNH) ====================
-//   const handleSubmit = async (e) => {
-//     e.preventDefault();
-//     if (!form.name.trim()) return alert("Vui lòng nhập tên sản phẩm");
-//     if (form.variants.length === 0) return alert("Phải có ít nhất 1 phiên bản");
-
-//     for (const v of form.variants) {
-//       if (!v.color?.trim()) return alert("Vui lòng nhập màu sắc cho tất cả phiên bản");
-//       if (!v.storage) return alert("Vui lòng chọn dung lượng cho tất cả phiên bản");
-//       if (!v.price || Number(v.price) <= 0) return alert("Giá phải lớn hơn 0");
-//     }
-
-//     setSubmitting(true);
-//     const formData = new FormData();
-
-//     formData.append("name", form.name.trim());
-//     formData.append("slug", form.slug.trim());
-//     formData.append("basePrice", form.basePrice || 0);
-//     formData.append("category", categoryId);
-//     formData.append("shortDescription", form.shortDescription || "");
-//     formData.append("description", form.description || "");
-//     formData.append("metaTitle", form.metaTitle || form.name);
-//     formData.append("metaDescription", form.metaDescription || form.shortDescription);
-//     formData.append("specifications", JSON.stringify(form.specifications));
-
-//     // Flash Sale
-//     if (form.flashSale?.isActive) {
-//       formData.append("flashSale[isActive]", "true");
-//       formData.append("flashSale[discountPercent]", form.flashSale.discountPercent || 0);
-//       formData.append("flashSale[endTime]", form.flashSale.endTime || "");
-//     }
-
-//     // Ảnh chính
-//     mainImageFiles.forEach((file) => formData.append("images", file));
-
-//     // GỬI VARIANT DƯỚI DẠNG JSON STRING → backend tự sinh SKU
-//     formData.append("variants", JSON.stringify(
-//       form.variants.map(v => ({
-//         attributes: {
-//           color: v.color.trim(),
-//           storage: v.storage.trim(),
-//         },
-//         price: Number(v.price),
-//         stock: Number(v.stock || 0),
-//         discountPercent: Number(v.discountPercent || 0),
-//       }))
-//     ));
-
-//     // Ảnh variant theo index
-//     Object.keys(variantImageFiles).forEach((idx) => {
-//       const files = variantImageFiles[idx] || [];
-//       files.forEach((file) => formData.append(`variantImages[${idx}]`, file));
-//     });
-
-//     try {
-//       const method = modalMode === "create" ? "POST" : "PUT";
-//       const url = modalMode === "create"
-//         ? "http://localhost:5000/api/products"
-//         : `http://localhost:5000/api/products/${editingId}`;
-
-//       const res = await fetch(url, { method, body: formData });
-
-//       let json;
-//       const contentType = res.headers.get("content-type");
-//       if (contentType && contentType.includes("application/json")) {
-//         json = await res.json();
-//       } else {
-//         throw new Error("Server trả về lỗi không phải JSON");
-//       }
-
-//       if (!res.ok) throw new Error(json.message || "Lỗi server");
-
-//       alert(modalMode === "create" ? "Tạo sản phẩm thành công!" : "Cập nhật thành công!");
-//       setShowModal(false);
-//       window.location.reload();
-//     } catch (err) {
-//       console.error("Lỗi submit:", err);
-//       alert("Lỗi: " + (err.message || "Không thể kết nối server"));
-//     } finally {
-//       setSubmitting(false);
-//     }
-//   };
-
-//   // ==================== XÓA SẢN PHẨM ====================
-//   const remove = async (id, e) => {
-//     if (!window.confirm("Xóa sản phẩm này? Không thể hoàn tác!")) return;
-//     const btn = e.currentTarget;
-//     const orig = btn.innerHTML;
-//     btn.disabled = true;
-//     btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Đang xóa...';
-//     try {
-//       const res = await fetch(`http://localhost:5000/api/products/${id}`, { method: "DELETE" });
-//       if (!res.ok) throw new Error("Xóa thất bại");
-//       setProducts((p) => p.filter((x) => x.id !== id));
-//       alert("Xóa thành công!");
-//     } catch (err) {
-//       alert("Xóa thất bại: " + err.message);
-//     } finally {
-//       btn.disabled = false;
-//       btn.innerHTML = orig;
-//     }
-//   };
-
-//   // ==================== RENDER HOÀN CHỈNH ====================
-//   return (
-//     <div id="page-top">
-//       <div id="wrapper">
-//         {/* SIDEBAR */}
-//         <ul className="navbar-nav bg-gradient-primary sidebar sidebar-dark accordion" id="accordionSidebar">
-//           <Link className="sidebar-brand d-flex align-items-center justify-content-center" to="/admin">
-//             <div className="sidebar-brand-text mx-3">TÁO SHOP <sup>Admin</sup></div>
-//           </Link>
-//           <hr className="sidebar-divider my-0" />
-//           <li className="nav-item active">
-//             <Link className="nav-link" to="/admin">
-//               <i className="fas fa-fw fa-tachometer-alt"></i>
-//               <span>Dashboard</span>
-//             </Link>
-//           </li>
-//           <hr className="sidebar-divider" />
-//           <div className="sidebar-heading">Quản lý</div>
-//           <li className={`nav-item ${openProducts ? "active" : ""}`}>
-//             <a className="nav-link collapsed" href="#" onClick={(e) => { e.preventDefault(); setOpenProducts(!openProducts); }}>
-//               <i className="fas fa-fw fa-box-open"></i>
-//               <span>Sản phẩm</span>
-//             </a>
-//             <div className={`collapse ${openProducts ? "show" : ""}`}>
-//               <div className="bg-white py-2 collapse-inner rounded">
-//                 <h6 className="collapse-header">Danh mục:</h6>
-//                 {allCategories.map((cat) => (
-//                   <Link key={cat._id} className={`collapse-item ${location.pathname.includes(cat.slug || cat._id) ? "active" : ""}`} to={`/admin/${cat.slug || cat._id}`}>
-//                     {cat.category_name}
-//                   </Link>
-//                 ))}
-//               </div>
-//             </div>
-//           </li>
-//           <hr className="sidebar-divider d-none d-md-block" />
-//         </ul>
-
-//         {/* CONTENT */}
-//         <div id="content-wrapper" className="d-flex flex-column">
-//           <div id="content">
-//             <nav className="navbar navbar-expand navbar-light bg-white topbar mb-4 static-top shadow">
-//               <form className="form-inline mr-auto ml-md-3 my-2 my-md-0 mw-100 navbar-search">
-//                 <div className="input-group">
-//                   <input type="text" className="form-control bg-light border-0 small" placeholder="Tìm sản phẩm..." value={search} onChange={(e) => setSearch(e.target.value)} />
-//                   <div className="input-group-append">
-//                     <button className="btn btn-primary" type="button"><i className="fas fa-search fa-sm"></i></button>
-//                   </div>
-//                 </div>
-//               </form>
-//             </nav>
-
-//             <div className="container-fluid">
-//               <div className="d-sm-flex align-items-center justify-content-between mb-4">
-//                 <h1 className="h3 mb-0 text-gray-800">Quản lý {title}</h1>
-//                 <button className="btn btn-primary shadow-sm" onClick={openCreate}>
-//                   <i className="fas fa-plus fa-sm"></i> Thêm sản phẩm
-//                 </button>
-//               </div>
-
-//               <div className="card shadow mb-4">
-//                 <div className="card-body">
-//                   <div className="table-responsive">
-//                     <table className="table table-bordered">
-//                       <thead>
-//                         <tr>
-//                           <th>Ảnh</th>
-//                           <th>Tên</th>
-//                           <th>Giá thấp nhất</th>
-//                           <th>Kho</th>
-//                           <th>Hành động</th>
-//                         </tr>
-//                       </thead>
-//                       <tbody>
-//                         {filtered.map((p) => {
-//                           const minPrice = p._raw.variants?.length
-//                             ? Math.min(...p._raw.variants.map((v) => v.price || 0))
-//                             : 0;
-//                           const totalStock = p._raw.variants?.reduce((s, v) => s + (v.stock || 0), 0) || 0;
-//                           return (
-//                             <tr key={p.id}>
-//                               <td>
-//                                 <img src={p.imageDataUrl} alt="" style={{ width: 60, height: 60, objectFit: "cover", borderRadius: 8 }} />
-//                               </td>
-//                               <td>{p.name}</td>
-//                               <td>{currencyVN(minPrice)}</td>
-//                               <td>{totalStock}</td>
-//                               <td>
-//                                 <button className="btn btn-sm btn-info mr-2" onClick={() => openEdit(p)}>Sửa</button>
-//                                 <button className="btn btn-sm btn-danger" onClick={(e) => remove(p.id, e)}>Xóa</button>
-//                               </td>
-//                             </tr>
-//                           );
-//                         })}
-//                       </tbody>
-//                     </table>
-//                   </div>
-//                 </div>
-//               </div>
-//             </div>
-//           </div>
-//         </div>
-//       </div>
-
-//       {/* MODAL  */}
-//       {showModal && (
-//         <div className="custom-modal-backdrop" onClick={closeModal}>
-//           <div className="custom-modal modal-xl" style={{ maxWidth: "1500px" }} onClick={(e) => e.stopPropagation()}>
-//             <div className="custom-modal-header bg-primary text-white">
-//               <h5 className="m-0 font-weight-bold">
-//                 {modalMode === "create" ? "Thêm sản phẩm mới" : "Chỉnh sửa sản phẩm"}
-//               </h5>
-//               <button type="button" className="text-white btn-close" onClick={closeModal}>×</button>
-//             </div>
-
-//             <form onSubmit={handleSubmit}>
-//               <div className="custom-modal-body" style={{ maxHeight: "80vh", overflowY: "auto" }}>
-//                 {/* TÊN + SLUG */}
-//                 <div className="row mb-4">
-//                   <div className="col-md-7">
-//                     <label className="font-weight-bold">Tên sản phẩm *</label>
-//                     <input
-//                       className="form-control"
-//                       value={form.name}
-//                       onChange={(e) => {
-//                         const val = e.target.value;
-//                         setForm((p) => ({
-//                           ...p,
-//                           name: val,
-//                           slug: generateSlug(val),
-//                         }));
-//                       }}
-//                       required
-//                     />
-//                   </div>
-//                   <div className="col-md-5">
-//                     <label className="font-weight-bold">Slug (tự động)</label>
-//                     <input className="form-control" value={form.slug} disabled style={{ backgroundColor: "#f8f9fa", color: "#6c757d" }} />
-//                     <small className="text-muted">Slug được tạo tự động từ tên sản phẩm</small>
-//                   </div>
-//                 </div>
-
-//                 {/* Ảnh chính */}
-//                 <div className="mb-4">
-//                   <label className="font-weight-bold d-block mb-3">Ảnh đại diện (tối đa 10)</label>
-//                   <input type="file" multiple accept="image/*" className="form-control" onChange={handleMainImages} />
-//                   {form.images.length > 0 && (
-//                     <div className="mt-3 d-flex flex-wrap gap-3">
-//                       {form.images.map((src, i) => (
-//                         <img key={i} src={src} alt="" style={{ width: 120, height: 120, objectFit: "cover", borderRadius: 8 }} />
-//                       ))}
-//                     </div>
-//                   )}
-//                 </div>
-
-//                 <hr className="my-5" />
-
-//                 {/* Thông số kỹ thuật */}
-//                 <h5 className="text-primary mb-4">Thông số kỹ thuật</h5>
-//                 <div className="row">
-//                   {["screen", "chipset", "battery", "camera", "charging", "os"].map((key) => (
-//                     <div className="col-md-6 mb-3" key={key}>
-//                       <label>
-//                         {{ screen: "Màn hình", chipset: "Chip", battery: "Pin", camera: "Camera", charging: "Sạc", os: "Hệ điều hành" }[key]}
-//                       </label>
-//                       <input
-//                         className="form-control"
-//                         value={form.specifications[key] || ""}
-//                         onChange={(e) =>
-//                           setForm((p) => ({
-//                             ...p,
-//                             specifications: { ...p.specifications, [key]: e.target.value },
-//                           }))
-//                         }
-//                       />
-//                     </div>
-//                   ))}
-//                 </div>
-
-//                 <hr className="my-5" />
-
-//                 {/* Variants */}
-//                 <div className="d-flex justify-content-between align-items-center mb-4">
-//                   <h5 className="text-primary mb-0">Các phiên bản</h5>
-//                   <button type="button" className="btn btn-success btn-lg" onClick={addVariant}>
-//                     + Thêm phiên bản
-//                   </button>
-//                 </div>
-
-//                 {form.variants.map((v, idx) => (
-//                   <div key={idx} className="border rounded-3 p-4 mb-4 bg-light position-relative shadow-sm">
-//                     <button type="button" className="btn btn-danger position-absolute" style={{ top: 15, right: 15, zIndex: 10 }} onClick={() => deleteVariant(idx)}>
-//                       Xóa phiên bản
-//                     </button>
-
-//                     <div className="row align-items-end">
-//                       <div className="col-md-3">
-//                         <label className="font-weight-bold">Màu sắc *</label>
-//                         <div className="d-flex flex-wrap gap-2 mb-2">
-//                           {PREDEFINED_COLORS.map((c) => (
-//                             <div
-//                               key={c.name}
-//                               onClick={() => updateVariant(idx, "color", c.name)}
-//                               className={`border rounded px-3 py-2 text-center cursor-pointer small ${v.color === c.name ? "bg-primary text-white" : ""}`}
-//                               style={{ minWidth: 90 }}
-//                             >
-//                               <div className="rounded-circle mx-auto mb-1" style={{
-//                                 width: 26, height: 26, backgroundColor: c.hex,
-//                                 border: c.name.includes("Trắng") ? "1px solid #ccc" : "none",
-//                               }} />
-//                               {c.name}
-//                             </div>
-//                           ))}
-//                         </div>
-//                         <input
-//                           type="text"
-//                           className="form-control"
-//                           placeholder="Nhập màu khác"
-//                           value={v.color || ""}
-//                           onChange={(e) => updateVariant(idx, "color", e.target.value)}
-//                           required
-//                         />
-//                       </div>
-
-//                       <div className="col-md-2">
-//                         <label>Dung lượng *</label>
-//                         <select className="form-control" value={v.storage || ""} onChange={(e) => updateVariant(idx, "storage", e.target.value)} required>
-//                           <option value="">Chọn</option>
-//                           {STORAGE_OPTIONS.map((s) => (
-//                             <option key={s} value={s}>{s}</option>
-//                           ))}
-//                         </select>
-//                       </div>
-
-//                       <div className="col-md-2">
-//                         <label>Giá gốc *</label>
-//                         <input type="number" className="form-control" value={v.price || ""} onChange={(e) => updateVariant(idx, "price", e.target.value)} required min="1" />
-//                       </div>
-
-//                       <div className="col-md-2">
-//                         <label>Giảm (%)</label>
-//                         <input type="number" min="0" max="90" className="form-control" value={v.discountPercent || 0} onChange={(e) => updateVariant(idx, "discountPercent", e.target.value)} />
-//                       </div>
-
-//                       <div className="col-md-2">
-//                         <label>Kho</label>
-//                         <input type="number" min="0" className="form-control" value={v.stock || 0} onChange={(e) => updateVariant(idx, "stock", e.target.value)} />
-//                       </div>
-//                     </div>
-
-//                     <div className="mt-4">
-//                       <label className="font-weight-bold">Ảnh màu {v.color || "này"}</label>
-//                       <input type="file" multiple accept="image/*" className="form-control mt-2" onChange={(e) => handleVariantImages(idx, e)} />
-//                       {v.images.length > 0 && (
-//                         <div className="mt-3 d-flex flex-wrap gap-3">
-//                           {v.images.map((src, i) => (
-//                             <img key={i} src={src} alt="" className="rounded border shadow" style={{ width: 100, height: 100, objectFit: "cover" }} />
-//                           ))}
-//                         </div>
-//                       )}
-//                     </div>
-
-//                     {v.sku && (
-//                       <div className="mt-3 badge bg-dark text-white p-2 fs-6">SKU: {v.sku}</div>
-//                     )}
-//                   </div>
-//                 ))}
-
-//                 {/* Flash Sale */}
-//                 <hr className="my-5" />
-//                 <h5 className="text-danger mb-4">Flash Sale (tùy chọn)</h5>
-//                 <div className="row">
-//                   <div className="col-md-3">
-//                     <div className="form-check">
-//                       <input
-//                         className="form-check-input"
-//                         type="checkbox"
-//                         checked={form.flashSale?.isActive || false}
-//                         onChange={(e) =>
-//                           setForm((p) => ({
-//                             ...p,
-//                             flashSale: { ...p.flashSale, isActive: e.target.checked },
-//                           }))
-//                         }
-//                       />
-//                       <label className="form-check-label">Kích hoạt Flash Sale</label>
-//                     </div>
-//                   </div>
-//                   {form.flashSale?.isActive && (
-//                     <>
-//                       <div className="col-md-3">
-//                         <label>Giảm (%)</label>
-//                         <input
-//                           type="number"
-//                           min="1"
-//                           max="90"
-//                           className="form-control"
-//                           value={form.flashSale.discountPercent || 0}
-//                           onChange={(e) =>
-//                             setForm((p) => ({
-//                               ...p,
-//                               flashSale: { ...p.flashSale, discountPercent: Number(e.target.value) },
-//                             }))
-//                           }
-//                         />
-//                       </div>
-//                       <div className="col-md-4">
-//                         <label>Thời gian kết thúc</label>
-//                         <input
-//                           type="datetime-local"
-//                           className="form-control"
-//                           value={form.flashSale.endTime || ""}
-//                           onChange={(e) =>
-//                             setForm((p) => ({
-//                               ...p,
-//                               flashSale: { ...p.flashSale, endTime: e.target.value },
-//                             }))
-//                           }
-//                         />
-//                       </div>
-//                     </>
-//                   )}
-//                 </div>
-//               </div>
-
-//               <div className="custom-modal-footer bg-light d-flex justify-content-end gap-3 py-4 px-4">
-//                 <button type="button" className="btn btn-secondary px-5" onClick={closeModal} disabled={submitting}>Hủy</button>
-//                 <button type="submit" className="btn btn-primary px-5 font-weight-bold" disabled={submitting}>
-//                   {submitting ? "Đang lưu..." : modalMode === "create" ? "Tạo sản phẩm" : "Cập nhật"}
-//                 </button>
-//               </div>
-//             </form>
-//           </div>
-//         </div>
-//       )}
-
-//       <style jsx>{`
-//         .custom-modal-backdrop {
-//           position: fixed; inset: 0; background: rgba(0,0,0,0.7);
-//           display: flex; align-items: center; justify-content: center;
-//           z-index: 1050; padding: 20px;
-//         }
-//         .custom-modal {
-//           background: white; border-radius: 16px;
-//           box-shadow: 0 25px 70px rgba(0,0,0,0.3);
-//           max-height: 95vh; display: flex; flex-direction: column; width: 95%;
-//         }
-//         .custom-modal-header { padding: 1.5rem 2rem; border-radius: 16px 16px 0 0; }
-//         .custom-modal-body { padding: 2rem; overflow-y: auto; }
-//         .custom-modal-footer { padding: 1.5rem 2rem; border-top: 1px solid #eee; }
-//         .cursor-pointer { cursor: pointer; }
-//       `}</style>
-//     </div>
-//   );
-// }
-
+/* eslint-disable no-unused-vars */
 import React, { useEffect, useMemo, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import "../../assets/css/sb-admin-2.css";
 import "../../assets/css/sb-admin-2.min.css";
+import AdminSidebar from "./sidebar";
 
-// ==================== usePersistedState ====================
 function usePersistedState(key, defaultValue) {
   const [state, setState] = useState(() => {
     try {
-      const raw = localStorage.getItem(key);
-      return raw !== null ? JSON.parse(raw) : defaultValue;
-    } catch (err) {
-      console.warn(`[usePersistedState] Không thể đọc "${key}":`, err);
+      const item = localStorage.getItem(key);
+      return item ? JSON.parse(item) : defaultValue;
+    } catch {
       return defaultValue;
     }
   });
   useEffect(() => {
     try {
       localStorage.setItem(key, JSON.stringify(state));
-    } catch (err) {
-      console.warn(`[usePersistedState] Không thể lưu "${key}":`, err);
+    } catch {
+      /* empty */
     }
   }, [key, state]);
   return [state, setState];
 }
 
-// ==================== Helper ====================
 const currencyVN = (n) =>
   (Number(n) || 0).toLocaleString("vi-VN", {
     style: "currency",
@@ -758,31 +39,136 @@ const generateSlug = (str) =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
 
-const PREDEFINED_COLORS = [
+// ==================== MÀU & DÂY APPLE WATCH ====================
+const WATCH_COLORS = [
   { name: "Đen", hex: "#1a1a1a" },
   { name: "Trắng", hex: "#f8f8f8" },
-  { name: "Xanh dương", hex: "#007aff" },
-  { name: "Vàng", hex: "#fad5a5" },
+  { name: "Xanh Midnight", hex: "#1c2526" },
+  { name: "Starlight", hex: "#f2e8d8" },
+  { name: "Đỏ (PRODUCT)RED", hex: "#c41e3a" },
   { name: "Tím", hex: "#c7a0ff" },
-  { name: "Xanh lá", hex: "#34c759" },
-  { name: "Đỏ", hex: "#ff3b30" },
+  { name: "Vàng Gold", hex: "#fad5a5" },
   { name: "Bạc", hex: "#e5e5e5" },
-  { name: "Hồng", hex: "#ff6bcb" },
   { name: "Titan tự nhiên", hex: "#a89f94" },
   { name: "Titan đen", hex: "#3c3c44" },
-  { name: "Titan trắng", hex: "#d9d6d1" },
 ];
 
-const STORAGE_OPTIONS = ["128GB", "256GB", "512GB", "1TB", "2TB"];
+const WATCH_BAND_MATERIALS = [
+  { value: "", label: "Chọn chất liệu dây..." },
+  { value: "Fluoroelastomer", label: "Fluoroelastomer (Cao su cao cấp)" },
+  { value: "Milanese Loop", label: "Milanese Loop (Thép không gỉ)" },
+  { value: "Leather", label: "Da thật" },
+  { value: "Stainless Steel", label: "Thép không gỉ" },
+  { value: "Nylon", label: "Nylon (Vải dệt)" },
+  { value: "Sport Loop", label: "Sport Loop" },
+  { value: "Solo Loop", label: "Solo Loop" },
+  { value: "Braided Solo Loop", label: "Braided Solo Loop" },
+  { value: "Hermès Leather", label: "Hermès Leather" },
+  { value: "other", label: "Khác (tự nhập)" },
+];
+
+const STORAGE_OPTIONS = ["128GB", "256GB", "512GB", "1TB", "2TB", "4TB", "8TB"];
+const MONITOR_SIZES = [
+  '24"',
+  '27"',
+  '32"',
+  '34"',
+  "Studio Display",
+  "Pro Display XDR",
+];
+
+// ==================== CẤU HÌNH SPEC ====================
+const SPEC_CONFIG = {
+  phone: {
+    label: "Điện thoại / Tablet / Laptop",
+    fields: [
+      { key: "screen", label: "Màn hình" },
+      { key: "chipset", label: "Chip" },
+      { key: "battery", label: "Pin" },
+      { key: "camera", label: "Camera" },
+      { key: "charging", label: "Sạc" },
+      { key: "os", label: "Hệ điều hành" },
+    ],
+  },
+  watch: {
+    label: "Apple Watch",
+    fields: [
+      { key: "watchChipset", label: "Chip xử lý" },
+      { key: "watchDisplay", label: "Màn hình" },
+      { key: "watchConnectivity", label: "Kết nối", type: "array" },
+      {
+        key: "watchCaseMaterial",
+        label: "Chất liệu vỏ (các tùy chọn)",
+        type: "array",
+      },
+    ],
+  },
+  pencil: {
+    label: "Apple Pencil",
+    fields: [
+      { key: "pencilVersion", label: "Phiên bản" },
+      { key: "pencilCompatibility", label: "Tương thích iPad", type: "array" },
+      { key: "pencilFeatures", label: "Tính năng nổi bật", type: "array" },
+    ],
+  },
+  macmini: {
+    label: "Mac Mini / MacBook / iMac",
+    fields: [
+      { key: "macChip", label: "Chip" },
+      { key: "macRAM", label: "RAM", type: "array" },
+      { key: "macSSD", label: "Ổ cứng", type: "array" },
+      { key: "macPorts", label: "Cổng kết nối", type: "array" },
+      { key: "macGPU", label: "GPU" },
+    ],
+  },
+  monitor: {
+    label: "Màn hình (Monitor)",
+    fields: [
+      { key: "monitorSize", label: "Kích thước", type: "array" },
+      { key: "monitorResolution", label: "Độ phân giải", type: "array" },
+      { key: "monitorRefreshRate", label: "Tần số quét", type: "array" },
+      { key: "monitorPanel", label: "Tấm nền", type: "array" },
+      { key: "monitorBrightness", label: "Độ sáng" },
+      { key: "monitorPorts", label: "Cổng kết nối", type: "array" },
+    ],
+  },
+  airpods: {
+    label: "AirPods / Tai nghe",
+    fields: [
+      { key: "airpodsModel", label: "Model" },
+      { key: "airpodsChip", label: "Chip" },
+      { key: "airpodsFeatures", label: "Tính năng", type: "array" },
+      { key: "airpodsColors", label: "Màu sắc", type: "array" },
+      { key: "airpodsCaseType", label: "Hộp sạc", type: "array" },
+    ],
+  },
+};
+
+const getSpecType = (slug = "") => {
+  const s = (slug || "").toLowerCase();
+  if (s.includes("watch") || s.includes("dong-ho")) return "watch";
+  if (s.includes("pencil") || s.includes("but")) return "pencil";
+  if (
+    s.includes("mac-mini") ||
+    s.includes("macmini") ||
+    s.includes("macbook") ||
+    s.includes("imac")
+  )
+    return "macmini";
+  if (s.includes("man-hinh") || s.includes("monitor") || s.includes("display"))
+    return "monitor";
+  if (s.includes("airpods") || s.includes("tai-nghe")) return "airpods";
+  return "phone";
+};
 
 const emptyForm = {
   name: "",
   slug: "",
+  basePrice: "",
   shortDescription: "",
   description: "",
-  basePrice: 0,
   images: [],
-  specifications: { screen: "", chipset: "", battery: "", camera: "", charging: "", os: "" },
+  specifications: {},
   variants: [],
   metaTitle: "",
   metaDescription: "",
@@ -793,41 +179,109 @@ export default function ProductCategoryAdmin({
   categoryMatches = ["phukien"],
   title = "Sản phẩm",
 }) {
-  const [openProducts, setOpenProducts] = usePersistedState("tc_openProducts", true);
+  const { categorySlug } = useParams();
+  const [openProducts, setOpenProducts] = usePersistedState(
+    "tc_openProducts",
+    true
+  );
   const [showModal, setShowModal] = useState(false);
   const [modalMode, setModalMode] = useState("create");
   const [editingId, setEditingId] = useState(null);
   const [search, setSearch] = usePersistedState("tc_search", "");
   const [submitting, setSubmitting] = useState(false);
   const [form, setForm] = useState(emptyForm);
-  const [products, setProducts] = usePersistedState("tc_products", []);
-  const [categoryId, setCategoryId] = usePersistedState("tc_categoryId", null);
-  const [allCategories, setAllCategories] = usePersistedState("tc_allCategories", []);
-  const [mainImageFiles, setMainImageFiles] = useState([]);
-  const [variantImageFiles, setVariantImageFiles] = useState({});
-  const location = useLocation();
+  const [mainImageFile, setMainImageFile] = useState(null);
+  const [variantNewImages, setVariantNewImages] = useState({});
+  const [allProducts, setAllProducts] = useState([]);
+  const [allCategories, setAllCategories] = useState([]);
 
-  // ==================== FETCH DATA ====================
+  const currentCategory = useMemo(() => {
+    if (!allCategories.length) return null;
+    return allCategories.find(
+      (c) =>
+        c.slug === categorySlug ||
+        String(c._id) === categorySlug ||
+        categoryMatches.some(
+          (m) =>
+            (c.slug || "").toLowerCase().includes(m) ||
+            (c.category_name || "").toLowerCase().includes(m)
+        )
+    );
+  }, [allCategories, categorySlug, categoryMatches]);
+
+  const specType = useMemo(
+    () => getSpecType(currentCategory?.slug),
+    [currentCategory]
+  );
+  const specFields = SPEC_CONFIG[specType]?.fields || SPEC_CONFIG.phone.fields;
+  const isWatch = specType === "watch";
+  const isPhone = specType === "phone" || specType === "macmini";
+  const isMonitor = specType === "monitor";
+  const isAirpods = specType === "airpods";
+
+  const filteredProducts = useMemo(() => {
+    if (!currentCategory || !allProducts.length) return [];
+    const catId = currentCategory._id;
+    let res = allProducts.filter(
+      (p) => String(p._raw.category?._id || p._raw.category) === String(catId)
+    );
+    if (search)
+      res = res.filter((p) =>
+        p.name.toLowerCase().includes(search.toLowerCase())
+      );
+    return res;
+  }, [allProducts, currentCategory, search]);
+
+  const getPriceDisplay = (product) => {
+    const variants = product.variants || [];
+    const now = Date.now();
+    const flashActive =
+      product.flashSale?.isActive &&
+      product.flashSale.endTime &&
+      new Date(product.flashSale.endTime) > now;
+    const flashDiscount = flashActive
+      ? product.flashSale.discountPercent || 0
+      : 0;
+
+    if (variants.length === 0) {
+      const price = Number(String(product.basePrice).replace(/\D/g, "")) || 0; // FIX parse string formatted
+      const final =
+        flashDiscount > 0 ? price * (1 - flashDiscount / 100) : price;
+      return currencyVN(Math.round(final));
+    }
+
+    const prices = variants
+      .map((v) => {
+        const price = Number(String(v.price).replace(/\D/g, "")) || 0; // FIX parse string formatted
+        const vDiscount = Number(v.discountPercent) || 0;
+        const totalDiscount = Math.min(100, flashDiscount + vDiscount);
+        return Math.round(price * (1 - totalDiscount / 100));
+      })
+      .filter((p) => p > 0);
+
+    if (prices.length === 0)
+      return currencyVN(
+        Number(String(product.basePrice).replace(/\D/g, "")) || 0
+      );
+    const min = Math.min(...prices);
+    const max = Math.max(...prices);
+    return min === max
+      ? currencyVN(min)
+      : `${currencyVN(min)} → ${currencyVN(max)}`;
+  };
+
   useEffect(() => {
-    const fetchAll = async () => {
+    const fetchData = async () => {
       try {
-        const catRes = await fetch("http://localhost:5000/api/categories");
+        const [catRes, prodRes] = await Promise.all([
+          fetch("http://localhost:5000/api/categories"),
+          fetch("http://localhost:5000/api/products?populate=category"),
+        ]);
         const catJson = await catRes.json();
-        const cats = Array.isArray(catJson?.data) ? catJson.data : [];
-        setAllCategories(cats);
-
-        const found = cats.find((c) =>
-          categoryMatches.some(
-            (m) =>
-              (c.category_name || "").toLowerCase().includes(m) ||
-              (c.slug || "").toLowerCase().includes(m)
-          )
-        );
-        if (found) setCategoryId(found._id);
-
-        const res = await fetch("http://localhost:5000/api/products");
-        const json = await res.json();
-        const mapped = (json.data || []).map((p) => ({
+        const prodJson = await prodRes.json();
+        setAllCategories(Array.isArray(catJson?.data) ? catJson.data : []);
+        const products = Array.isArray(prodJson?.data) ? prodJson.data : [];
+        const mapped = products.map((p) => ({
           id: p._id,
           name: p.name || "Không tên",
           imageDataUrl: p.images?.[0]
@@ -835,115 +289,244 @@ export default function ProductCategoryAdmin({
             : "https://via.placeholder.com/80",
           _raw: p,
         }));
-
-        const filtered = categoryId
-          ? mapped.filter(
-              (p) =>
-                String(p._raw.category?._id || p._raw.category) === String(categoryId)
-            )
-          : mapped;
-        setProducts(filtered);
+        setAllProducts(mapped);
       } catch (err) {
-        console.error("Lỗi tải dữ liệu:", err);
-        alert("Không thể tải dữ liệu từ server!");
+        alert("Không thể tải dữ liệu!");
       }
     };
-    fetchAll();
-  }, [categoryMatches]);
+    fetchData();
+  }, []);
 
-  const filtered = useMemo(
-    () =>
-      !search.trim()
-        ? products
-        : products.filter((p) =>
-            p.name.toLowerCase().includes(search.toLowerCase())
-          ),
-    [products, search]
-  );
-
-  // ==================== MODAL CONTROL ====================
-  const openCreate = () => {
-    setModalMode("create");
-    setEditingId(null);
-    setForm(emptyForm);
-    setMainImageFiles([]);
-    setVariantImageFiles({});
-    setShowModal(true);
-  };
-
+  // ==================== OPEN EDIT – ĐÃ FIX 100% ====================
   const openEdit = (item) => {
     const p = item._raw;
     setModalMode("edit");
     setEditingId(item.id);
 
-    const safeSlug = p.slug?.trim() || generateSlug(p.name || "");
+    const mainImg = p.images?.[0]
+      ? [`http://localhost:5000${p.images[0]}`]
+      : [];
 
-    // Ảnh chính cũ (preview)
-    const oldMainImages = p.images?.map(img => `http://localhost:5000${img}`) || [];
+    const formattedVariants = (p.variants || []).map((v) => {
+      const a = v.attributes || {};
 
-    // Biến tạm để lưu ảnh variant cũ theo index
-    const variantPreviews = {};
+      let watchColor = "";
+      let customWatchColor = "";
+      if (a.watchColor && !WATCH_COLORS.some((c) => c.name === a.watchColor)) {
+        watchColor = "other";
+        customWatchColor = a.watchColor;
+      } else {
+        watchColor = a.watchColor || "";
+      }
 
-    const formattedVariants = (p.variants || []).map((v, idx) => {
-      const colorImages = v.images?.map(img => `http://localhost:5000${img}`) || [];
-      variantPreviews[idx] = colorImages;
+      let watchBandMaterial = a.watchBandMaterial || "";
+      let customBandMaterial = "";
+      if (
+        watchBandMaterial &&
+        !WATCH_BAND_MATERIALS.some((m) => m.value === watchBandMaterial)
+      ) {
+        customBandMaterial = watchBandMaterial;
+        watchBandMaterial = "other";
+      }
+
+      const priceValue =
+        typeof v.price === "string"
+          ? Number(v.price.replace(/[^\d]/g, ""))
+          : v.price;
+
       return {
-        color: v.attributes?.color || "",
-        storage: v.attributes?.storage || "",
-        price: v.price || 0,
+        color: a.color || "",
+        storage: a.storage || "",
+        airpodsColor: a.airpodsColor || "",
+        monitorSize: a.monitorSize || "",
+        watchColor,
+        customWatchColor,
+        watchCaseSize: a.watchCaseSize || "",
+        watchBandSize: a.watchBandSize || "",
+        watchBandMaterial,
+        customBandMaterial,
+        watchCaseMaterial: a.watchCaseMaterial || "",
+        price: priceValue || "",
         stock: v.stock || 0,
         discountPercent: v.discountPercent || 0,
-        images: colorImages,
-        sku: v.sku || "",
+        images: (v.images || [])
+          .slice(0, 4)
+          .map((img) => `http://localhost:5000${img}`),
       };
     });
 
-    setForm({
-      name: p.name || "",
-      slug: safeSlug,
-      shortDescription: p.shortDescription || "",
-      description: p.description || "",
-      basePrice: p.basePrice || 0,
-      images: oldMainImages,
-      specifications: {
-        screen: p.specifications?.screen || "",
-        chipset: p.specifications?.chipset || "",
-        battery: p.specifications?.battery || "",
-        camera: p.specifications?.camera || "",
-        charging: p.specifications?.charging || "",
-        os: p.specifications?.os || "",
-      },
-      variants: formattedVariants,
-      metaTitle: p.metaTitle || "",
-      metaDescription: p.metaDescription || "",
-      flashSale: p.flashSale || { isActive: false, discountPercent: 0, endTime: "" },
+    const specs = {};
+    specFields.forEach((field) => {
+      const key = field.key;
+      const value = p.specifications?.[key];
+      if (field.type === "array") {
+        specs[key] = Array.isArray(value)
+          ? value
+          : typeof value === "string"
+          ? value
+              .split(",")
+              .map((s) => s.trim())
+              .filter(Boolean)
+          : [];
+      } else {
+        specs[key] = typeof value === "string" ? value : value || "";
+      }
     });
 
-    setMainImageFiles([]);        // Không giữ file cũ, chỉ giữ preview
-    setVariantImageFiles({});     // Sẽ thêm file mới khi người dùng chọn lại
+    const flashEndTime = p.flashSale?.endTime
+      ? new Date(p.flashSale.endTime).toISOString().slice(0, 16)
+      : "";
 
+    setForm({
+      name: p.name || "",
+      slug: p.slug || generateSlug(p.name || ""),
+      basePrice: Number(p.basePrice.replace(/[^\d]/g, "")) || "",
+      shortDescription: p.shortDescription || "",
+      description: p.description || "",
+      images: mainImg,
+      specifications: specs,
+      variants:
+        formattedVariants.length > 0
+          ? formattedVariants
+          : [
+              {
+                price: "",
+                stock: 0,
+                discountPercent: 0,
+                images: [],
+                color: "",
+                storage: "",
+                airpodsColor: "",
+                monitorSize: "",
+                watchColor: "",
+                customWatchColor: "",
+                watchCaseSize: "",
+                watchBandSize: "",
+                watchBandMaterial: "",
+                customBandMaterial: "",
+                watchCaseMaterial: "",
+              },
+            ],
+      metaTitle: p.metaTitle || p.name || "",
+      metaDescription: p.metaDescription || p.shortDescription || "",
+      flashSale: {
+        isActive: !!p.flashSale?.isActive,
+        discountPercent: p.flashSale?.discountPercent || 0,
+        endTime: flashEndTime,
+      },
+    });
+
+    setMainImageFile(null);
+    setVariantNewImages({});
     setShowModal(true);
   };
 
-  const closeModal = () => !submitting && setShowModal(false);
+  const openCreate = () => {
+    setModalMode("create");
+    setEditingId(null);
+    setForm({ ...emptyForm, specifications: {} });
+    setMainImageFile(null);
+    setVariantNewImages({});
+    setShowModal(true);
+  };
 
-  // ==================== XỬ LÝ ẢNH ====================
-  const handleMainImages = (e) => {
-    const files = Array.from(e.target.files);
-    setMainImageFiles(files);
-    const previews = files.map((f) => URL.createObjectURL(f));
-    setForm((p) => ({ ...p, images: [...p.images, ...previews] })); // giữ ảnh cũ + thêm mới
+  const closeModal = () => {
+    if (submitting) return;
+    if (form.images.length > 0 && mainImageFile)
+      URL.revokeObjectURL(form.images[0]);
+    Object.values(variantNewImages).forEach((item) =>
+      item?.previews?.forEach((url) => URL.revokeObjectURL(url))
+    );
+    setShowModal(false);
+    setForm(emptyForm);
+  };
+
+  const handleMainImage = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    if (form.images.length > 0 && mainImageFile)
+      URL.revokeObjectURL(form.images[0]);
+    const preview = URL.createObjectURL(file);
+    setMainImageFile(file);
+    setForm((p) => ({ ...p, images: [preview] }));
+    e.target.value = "";
+  };
+
+  const removeMainImage = () => {
+    if (form.images.length > 0 && mainImageFile)
+      URL.revokeObjectURL(form.images[0]);
+    setMainImageFile(null);
+    setForm((p) => ({ ...p, images: [] }));
   };
 
   const handleVariantImages = (idx, e) => {
     const files = Array.from(e.target.files);
-    setVariantImageFiles((prev) => ({ ...prev, [idx]: files }));
+    if (files.length === 0) return;
+    const currentCount = form.variants[idx]?.images?.length || 0;
+    if (currentCount >= 4) {
+      alert("Đã đủ 4 ảnh!");
+      e.target.value = "";
+      return;
+    }
+    const remaining = 4 - currentCount;
+    if (files.length > remaining) {
+      alert(`Chỉ còn ${remaining} vị trí.`);
+      e.target.value = "";
+      return;
+    }
     const previews = files.map((f) => URL.createObjectURL(f));
+    setVariantNewImages((prev) => ({
+      ...prev,
+      [idx]: {
+        files: [...(prev[idx]?.files || []), ...files],
+        previews: [...(prev[idx]?.previews || []), ...previews],
+      },
+    }));
     setForm((p) => {
       const v = [...p.variants];
-      v[idx].images = [...v[idx].images, ...previews];
+      v[idx].images = [...(v[idx].images || []), ...previews].slice(0, 4);
       return { ...p, variants: v };
     });
+    e.target.value = "";
+  };
+
+  const removeVariantImage = (variantIdx, imageIdx) => {
+    const currentImages = form.variants[variantIdx].images || [];
+    const newImagesCount = variantNewImages[variantIdx]?.previews?.length || 0;
+    const isNewImage = imageIdx >= currentImages.length - newImagesCount;
+
+    if (isNewImage) {
+      const realIdx = imageIdx - (currentImages.length - newImagesCount);
+      const urlToRevoke = variantNewImages[variantIdx]?.previews?.[realIdx];
+      if (urlToRevoke) URL.revokeObjectURL(urlToRevoke);
+    }
+
+    setForm((p) => {
+      const v = [...p.variants];
+      v[variantIdx].images = v[variantIdx].images.filter(
+        (_, i) => i !== imageIdx
+      );
+      return { ...p, variants: v };
+    });
+
+    if (isNewImage) {
+      setVariantNewImages((prev) => {
+        const data = prev[variantIdx];
+        if (!data) return prev;
+        const realIdx = imageIdx - (currentImages.length - newImagesCount);
+        const newFiles = data.files.filter((_, i) => i !== realIdx);
+        const newPreviews = data.previews.filter((_, i) => i !== realIdx);
+        if (newFiles.length === 0) {
+          const copy = { ...prev };
+          delete copy[variantIdx];
+          return copy;
+        }
+        return {
+          ...prev,
+          [variantIdx]: { files: newFiles, previews: newPreviews },
+        };
+      });
+    }
   };
 
   const addVariant = () =>
@@ -952,31 +535,42 @@ export default function ProductCategoryAdmin({
       variants: [
         ...p.variants,
         {
-          color: "",
-          storage: "",
           price: "",
           stock: 0,
           discountPercent: 0,
           images: [],
-          sku: "",
+          color: "",
+          storage: "",
+          airpodsColor: "",
+          monitorSize: "",
+          watchColor: "",
+          customWatchColor: "",
+          watchCaseSize: "",
+          watchBandSize: "",
+          watchBandMaterial: "",
+          customBandMaterial: "",
+          watchCaseMaterial: "",
         },
       ],
     }));
 
   const updateVariant = (idx, field, value) => {
     setForm((p) => {
-      const variants = [...p.variants];
-      if (field === "price") {
-        variants[idx].price = value === "" ? "" : Number(value) || 0;
+      const v = [...p.variants];
+      if (field === "watchBandMaterial" && value === "other") {
+        v[idx].watchBandMaterial = "other";
+        v[idx].customBandMaterial = "";
+      } else if (field === "customBandMaterial") {
+        v[idx].customBandMaterial = value;
+      } else if (field === "watchColor" && value === "other") {
+        v[idx].watchColor = "other";
+        v[idx].customWatchColor = "";
+      } else if (field === "customWatchColor") {
+        v[idx].customWatchColor = value;
       } else {
-        variants[idx][field] = value;
+        v[idx][field] = value;
       }
-      if (variants[idx].color && variants[idx].storage && p.slug) {
-        const colorSlug = variants[idx].color.toLowerCase().replace(/\s+/g, "-");
-        const storageSlug = variants[idx].storage.toLowerCase().replace(/\s+/g, "-");
-        variants[idx].sku = `${p.slug}-${colorSlug}-${storageSlug}`.toUpperCase();
-      }
-      return { ...p, variants };
+      return { ...p, variants: v };
     });
   };
 
@@ -986,144 +580,161 @@ export default function ProductCategoryAdmin({
       variants: p.variants.filter((_, i) => i !== idx),
     }));
 
-  // ==================== SUBMIT ====================
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!form.name.trim()) return alert("Vui lòng nhập tên sản phẩm");
-    if (form.variants.length === 0) return alert("Phải có ít nhất 1 phiên bản");
-
-    for (const v of form.variants) {
-      if (!v.color?.trim()) return alert("Vui lòng nhập màu sắc cho tất cả phiên bản");
-      if (!v.storage) return alert("Vui lòng chọn dung lượng cho tất cả phiên bản");
-      if (!v.price || Number(v.price) <= 0) return alert("Giá phải lớn hơn 0");
-    }
+    if (!form.name.trim()) return alert("Nhập tên sản phẩm!");
+    if (!form.basePrice || Number(form.basePrice) <= 0)
+      return alert("Giá cơ bản phải > 0!");
+    if (form.variants.length === 0) return alert("Cần ít nhất 1 phiên bản!");
+    if (form.variants.some((v) => !v.price || Number(v.price) <= 0))
+      return alert("Tất cả phiên bản phải có giá hợp lệ!");
 
     setSubmitting(true);
     const formData = new FormData();
-
     formData.append("name", form.name.trim());
-    formData.append("slug", form.slug.trim());
-    formData.append("basePrice", form.basePrice || 0);
-    formData.append("category", categoryId);
+    formData.append("slug", form.slug.trim() || generateSlug(form.name));
+    formData.append("basePrice", Number(form.basePrice));
     formData.append("shortDescription", form.shortDescription || "");
     formData.append("description", form.description || "");
+    formData.append("category", currentCategory._id);
     formData.append("metaTitle", form.metaTitle || form.name);
-    formData.append("metaDescription", form.metaDescription || form.shortDescription);
+    formData.append(
+      "metaDescription",
+      form.metaDescription || form.shortDescription
+    );
     formData.append("specifications", JSON.stringify(form.specifications));
 
     if (form.flashSale?.isActive) {
       formData.append("flashSale[isActive]", "true");
-      formData.append("flashSale[discountPercent]", form.flashSale.discountPercent || 0);
+      formData.append(
+        "flashSale[discountPercent]",
+        form.flashSale.discountPercent || 0
+      );
       formData.append("flashSale[endTime]", form.flashSale.endTime || "");
     }
 
-    mainImageFiles.forEach((file) => formData.append("images", file));
+    if (mainImageFile) formData.append("images", mainImageFile);
 
-    formData.append("variants", JSON.stringify(
-      form.variants.map(v => ({
-        attributes: {
-          color: v.color.trim(),
-          storage: v.storage.trim(),
-        },
-        price: Number(v.price),
-        stock: Number(v.stock || 0),
-        discountPercent: Number(v.discountPercent || 0),
-      }))
-    ));
+    formData.append(
+      "variants",
+      JSON.stringify(
+        form.variants.map((v) => ({
+          attributes: {
+            color: v.color || "",
+            storage: v.storage || "",
+            airpodsColor: v.airpodsColor || "",
+            monitorSize: v.monitorSize || "",
+            watchColor:
+              v.watchColor === "other"
+                ? v.customWatchColor?.trim() || "Màu tùy chỉnh"
+                : v.watchColor || "",
+            watchCaseSize: v.watchCaseSize || "",
+            watchBandSize: v.watchBandSize || "",
+            watchBandMaterial:
+              v.watchBandMaterial === "other"
+                ? v.customBandMaterial?.trim() || "Dây tùy chỉnh"
+                : v.watchBandMaterial || "",
+            watchCaseMaterial: v.watchCaseMaterial || "",
+          },
+          price: Number(v.price),
+          stock: Number(v.stock || 0),
+          discountPercent: Number(v.discountPercent || 0),
+        }))
+      )
+    );
 
-    Object.keys(variantImageFiles).forEach((idx) => {
-      const files = variantImageFiles[idx] || [];
+    Object.keys(variantNewImages).forEach((idx) => {
+      const files = variantNewImages[idx]?.files || [];
       files.forEach((file) => formData.append(`variantImages[${idx}]`, file));
     });
 
     try {
       const method = modalMode === "create" ? "POST" : "PUT";
-      const url = modalMode === "create"
-        ? "http://localhost:5000/api/products"
-        : `http://localhost:5000/api/products/${editingId}`;
+      const url =
+        modalMode === "create"
+          ? "http://localhost:5000/api/products"
+          : `http://localhost:5000/api/products/${editingId}`;
 
       const res = await fetch(url, { method, body: formData });
       const json = await res.json();
-
       if (!res.ok) throw new Error(json.message || "Lỗi server");
 
-      alert(modalMode === "create" ? "Tạo sản phẩm thành công!" : "Cập nhật thành công!");
+      alert(
+        modalMode === "create" ? "Tạo thành công!" : "Cập nhật thành công!"
+      );
       setShowModal(false);
       window.location.reload();
     } catch (err) {
-      console.error("Lỗi submit:", err);
-      alert("Lỗi: " + (err.message || "Không thể kết nối server"));
+      alert("Lỗi: " + err.message);
     } finally {
       setSubmitting(false);
     }
   };
 
-  // ==================== XÓA SẢN PHẨM ====================
-  const remove = async (id, e) => {
-    if (!window.confirm("Xóa sản phẩm này? Không thể hoàn tác!")) return;
-    const btn = e.currentTarget;
-    const orig = btn.innerHTML;
-    btn.disabled = true;
-    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Đang xóa...';
+  const removeProduct = async (id) => {
+    if (!confirm("Xóa sản phẩm này?")) return;
     try {
-      const res = await fetch(`http://localhost:5000/api/products/${id}`, { method: "DELETE" });
-      if (!res.ok) throw new Error("Xóa thất bại");
-      setProducts((p) => p.filter((x) => x.id !== id));
+      await fetch(`http://localhost:5000/api/products/${id}`, {
+        method: "DELETE",
+      });
+      setAllProducts((p) => p.filter((x) => x.id !== id));
       alert("Xóa thành công!");
-    } catch (err) {
-      alert("Xóa thất bại: " + err.message);
-    } finally {
-      btn.disabled = false;
-      btn.innerHTML = orig;
+    } catch {
+      alert("Xóa thất bại");
     }
   };
 
-  // ==================== RENDER ====================
   return (
     <div id="page-top">
       <div id="wrapper">
-        {/* SIDEBAR */}
-        <ul className="navbar-nav bg-gradient-primary sidebar sidebar-dark accordion" id="accordionSidebar">
+        {/* Sidebar */}
+        {/* <ul className="navbar-nav bg-gradient-primary sidebar sidebar-dark accordion" id="accordionSidebar">
           <Link className="sidebar-brand d-flex align-items-center justify-content-center" to="/admin">
             <div className="sidebar-brand-text mx-3">TÁO SHOP <sup>Admin</sup></div>
           </Link>
           <hr className="sidebar-divider my-0" />
-          <li className="nav-item active">
-            <Link className="nav-link" to="/admin">
-              <i className="fas fa-fw fa-tachometer-alt"></i>
-              <span>Dashboard</span>
-            </Link>
-          </li>
+          <li className="nav-item active"><Link className="nav-link" to="/admin">Dashboard</Link></li>
           <hr className="sidebar-divider" />
           <div className="sidebar-heading">Quản lý</div>
           <li className={`nav-item ${openProducts ? "active" : ""}`}>
             <a className="nav-link collapsed" href="#" onClick={(e) => { e.preventDefault(); setOpenProducts(!openProducts); }}>
-              <i className="fas fa-fw fa-box-open"></i>
               <span>Sản phẩm</span>
             </a>
             <div className={`collapse ${openProducts ? "show" : ""}`}>
               <div className="bg-white py-2 collapse-inner rounded">
                 <h6 className="collapse-header">Danh mục:</h6>
-                {allCategories.map((cat) => (
-                  <Link key={cat._id} className={`collapse-item ${location.pathname.includes(cat.slug || cat._id) ? "active" : ""}`} to={`/admin/${cat.slug || cat._id}`}>
+                {allCategories.map(cat => (
+                  <Link key={cat._id} to={`/admin/products/${cat.slug || cat._id}`}
+                    className={`collapse-item ${categorySlug && (cat.slug === categorySlug || String(cat._id) === categorySlug) ? "active" : ""}`}>
                     {cat.category_name}
                   </Link>
                 ))}
               </div>
             </div>
           </li>
-          <hr className="sidebar-divider d-none d-md-block" />
-        </ul>
-
-        {/* CONTENT */}
+        </ul> */}
+        <AdminSidebar
+          openProducts={openProducts}
+          setOpenProducts={setOpenProducts}
+          allCategories={allCategories}
+          categorySlug={categorySlug}
+        />
         <div id="content-wrapper" className="d-flex flex-column">
           <div id="content">
             <nav className="navbar navbar-expand navbar-light bg-white topbar mb-4 static-top shadow">
               <form className="form-inline mr-auto ml-md-3 my-2 my-md-0 mw-100 navbar-search">
                 <div className="input-group">
-                  <input type="text" className="form-control bg-light border-0 small" placeholder="Tìm sản phẩm..." value={search} onChange={(e) => setSearch(e.target.value)} />
+                  <input
+                    type="text"
+                    className="form-control bg-light border-0 small"
+                    placeholder="Tìm sản phẩm..."
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                  />
                   <div className="input-group-append">
-                    <button className="btn btn-primary" type="button"><i className="fas fa-search fa-sm"></i></button>
+                    <button className="btn btn-primary" type="button">
+                      Tìm
+                    </button>
                   </div>
                 </div>
               </form>
@@ -1131,46 +742,129 @@ export default function ProductCategoryAdmin({
 
             <div className="container-fluid">
               <div className="d-sm-flex align-items-center justify-content-between mb-4">
-                <h1 className="h3 mb-0 text-gray-800">Quản lý {title}</h1>
-                <button className="btn btn-primary shadow-sm" onClick={openCreate}>
-                  <i className="fas fa-plus fa-sm"></i> Thêm sản phẩm
+                <h1 className="h3 mb-0 text-gray-800">
+                  Quản lý {title}
+                  {currentCategory && ` - ${currentCategory.category_name}`}
+                </h1>
+                <button className=" btn-primary" onClick={openCreate}>
+                  Thêm sản phẩm
                 </button>
               </div>
 
               <div className="card shadow mb-4">
                 <div className="card-body">
                   <div className="table-responsive">
-                    <table className="table table-bordered">
-                      <thead>
+                    <table className="table table-bordered table-hover">
+                      <thead className="thead-light">
                         <tr>
-                          <th>Ảnh</th>
-                          <th>Tên</th>
-                          <th>Giá thấp nhất</th>
-                          <th>Kho</th>
-                          <th>Hành động</th>
+                          <th width="80" className="text-center">
+                            Ảnh
+                          </th>
+                          <th>Tên sản phẩm</th>
+                          <th width="160" className="text-center">
+                            Giá niêm yết{" "}
+                            <small className="d-block text-muted font-weight-normal">
+                              basePrice (gốc)
+                            </small>
+                          </th>
+                          <th width="220" className="text-center">
+                            Giá bán hiện tại{" "}
+                            <small className="d-block text-muted font-weight-normal">
+                              Sau giảm giá & Flash Sale
+                            </small>
+                          </th>
+                          <th width="100" className="text-center">
+                            Tồn kho
+                          </th>
+                          <th width="180" className="text-center">
+                            Hành động
+                          </th>
                         </tr>
                       </thead>
                       <tbody>
-                        {filtered.map((p) => {
-                          const minPrice = p._raw.variants?.length
-                            ? Math.min(...p._raw.variants.map((v) => v.price || 0))
-                            : 0;
-                          const totalStock = p._raw.variants?.reduce((s, v) => s + (v.stock || 0), 0) || 0;
-                          return (
-                            <tr key={p.id}>
-                              <td>
-                                <img src={p.imageDataUrl} alt="" style={{ width: 60, height: 60, objectFit: "cover", borderRadius: 8 }} />
+                        {filteredProducts.length === 0 ? (
+                          <tr>
+                            <td
+                              colSpan="6"
+                              className="text-center py-5 text-muted"
+                            >
+                              <i className="fas fa-inbox fa-3x mb-3"></i>
+                              <br />
+                              Không có sản phẩm nào trong danh mục này
+                            </td>
+                          </tr>
+                        ) : (
+                          filteredProducts.map((p) => (
+                            <tr key={p.id} className="align-middle">
+                              <td className="text-center">
+                                <img
+                                  src={p.imageDataUrl}
+                                  alt={p.name}
+                                  style={{
+                                    width: 60,
+                                    height: 60,
+                                    objectFit: "cover",
+                                    borderRadius: 10,
+                                    border: "2px solid #eee",
+                                  }}
+                                />
                               </td>
-                              <td>{p.name}</td>
-                              <td>{currencyVN(minPrice)}</td>
-                              <td>{totalStock}</td>
                               <td>
-                                <button className="btn btn-sm btn-info mr-2" onClick={() => openEdit(p)}>Sửa</button>
-                                <button className="btn btn-sm btn-danger" onClick={(e) => remove(p.id, e)}>Xóa</button>
+                                <strong>{p.name}</strong>
+                                {p._raw.flashSale?.isActive &&
+                                  new Date(p._raw.flashSale.endTime) >
+                                    new Date() && (
+                                    <span className="badge badge-danger ml-2">
+                                      Flash Sale
+                                    </span>
+                                  )}
+                              </td>
+                              <td className="text-center font-weight-bold text-secondary">
+                                {currencyVN(
+                                  Number(
+                                    String(p._raw.basePrice).replace(
+                                      /[^\d]/g,
+                                      ""
+                                    )
+                                  )
+                                )}
+                              </td>
+                              <td
+                                className="text-center text-danger font-weight-bold"
+                                style={{ fontSize: "1.1em" }}
+                              >
+                                {getPriceDisplay(p._raw)}
+                              </td>
+                              <td className="text-center">
+                                <span
+                                  className={`badge ${
+                                    p._raw.totalStock > 10
+                                      ? "badge-success"
+                                      : p._raw.totalStock > 0
+                                      ? "badge-warning"
+                                      : "badge-danger"
+                                  }`}
+                                >
+                                  {p._raw.totalStock || 0}
+                                </span>
+                              </td>
+                              <td className="text-center">
+                                <button
+                                  className="btn btn-sm btn-info mr-2 shadow-sm"
+                                  onClick={() => openEdit(p)}
+                                >
+                                  Sửa
+                                </button>
+                                <button
+                                  className="btn btn-sm btn-danger shadow-sm"
+                                  onClick={() => removeProduct(p.id)}
+                                >
+                                  Xóa
+                                </button>
                               </td>
                             </tr>
-                          );
-                        })}
+                          ))
+                        )}
                       </tbody>
                     </table>
                   </div>
@@ -1184,19 +878,25 @@ export default function ProductCategoryAdmin({
       {/* MODAL */}
       {showModal && (
         <div className="custom-modal-backdrop" onClick={closeModal}>
-          <div className="custom-modal modal-xl" style={{ maxWidth: "1500px" }} onClick={(e) => e.stopPropagation()}>
-            <div className="custom-modal-header bg-primary text-white">
-              <h5 className="m-0 font-weight-bold">
-                {modalMode === "create" ? "Thêm sản phẩm mới" : "Chỉnh sửa sản phẩm"}
+          <div className="custom-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="custom-modal-header">
+              <h5 className="m-0 font-weight-bold text-white">
+                {modalMode === "create"
+                  ? "Thêm sản phẩm mới"
+                  : "Chỉnh sửa sản phẩm"}
               </h5>
-              <button type="button" className="text-white btn-close" onClick={closeModal}>×</button>
+              <button
+                type="button"
+                className="text-white btn-close"
+                onClick={closeModal}
+              >
+                ×
+              </button>
             </div>
-
             <form onSubmit={handleSubmit}>
-              <div className="custom-modal-body" style={{ maxHeight: "80vh", overflowY: "auto" }}>
-                {/* TÊN + SLUG */}
+              <div className="custom-modal-body">
                 <div className="row mb-4">
-                  <div className="col-md-7">
+                  <div className="col-md-5">
                     <label className="font-weight-bold">Tên sản phẩm *</label>
                     <input
                       className="form-control"
@@ -1212,140 +912,553 @@ export default function ProductCategoryAdmin({
                       required
                     />
                   </div>
-                  <div className="col-md-5">
+                  <div className="col-md-4">
+                    <label className="font-weight-bold">
+                      Giá cơ bản (VND) *
+                    </label>
+                    <input
+                      type="number"
+                      className="form-control"
+                      value={form.basePrice}
+                      onChange={(e) =>
+                        setForm((p) => ({
+                          ...p,
+                          basePrice:
+                            e.target.value === "" ? "" : Number(e.target.value),
+                        }))
+                      }
+                      required
+                      min="1"
+                      placeholder="29990000"
+                    />
+                  </div>
+                  <div className="col-md-3">
                     <label className="font-weight-bold">Slug (tự động)</label>
-                    <input className="form-control" value={form.slug} disabled style={{ backgroundColor: "#f8f9fa", color: "#6c757d" }} />
-                    <small className="text-muted">Slug được tạo tự động từ tên sản phẩm</small>
+                    <input
+                      className="form-control"
+                      value={form.slug}
+                      disabled
+                      style={{ backgroundColor: "#f8f9fa" }}
+                    />
                   </div>
                 </div>
 
-                {/* ẢNH CHÍNH */}
-                <div className="mb-4">
-                  <label className="font-weight-bold d-block mb-3">Ảnh đại diện</label>
-                  <input type="file" multiple accept="image/*" className="form-control" onChange={handleMainImages} />
+                <div className="row mb-4">
+                  <div className="col-md-6">
+                    <label className="font-weight-bold">Mô tả ngắn</label>
+                    <textarea
+                      className="form-control"
+                      rows="4"
+                      value={form.shortDescription}
+                      onChange={(e) =>
+                        setForm((p) => ({
+                          ...p,
+                          shortDescription: e.target.value,
+                        }))
+                      }
+                    />
+                  </div>
+                  <div className="col-md-6">
+                    <label className="font-weight-bold">
+                      Mô tả chi tiết (HTML)
+                    </label>
+                    <textarea
+                      className="form-control"
+                      rows="4"
+                      value={form.description}
+                      onChange={(e) =>
+                        setForm((p) => ({ ...p, description: e.target.value }))
+                      }
+                    />
+                  </div>
+                </div>
+
+                <div className="mb-5">
+                  <label className="font-weight-bold d-block mb-3">
+                    Ảnh đại diện (1 ảnh)
+                  </label>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="form-control"
+                    onChange={handleMainImage}
+                  />
                   {form.images.length > 0 && (
-                    <div className="mt-3 d-flex flex-wrap gap-3">
-                      {form.images.map((src, i) => (
-                        <img key={i} src={src} alt="" style={{ width: 120, height: 120, objectFit: "cover", borderRadius: 8 }} />
-                      ))}
+                    <div className="mt-3 position-relative d-inline-block">
+                      <img
+                        src={form.images[0]}
+                        alt="Đại diện"
+                        style={{
+                          width: 220,
+                          height: 220,
+                          objectFit: "cover",
+                          borderRadius: 12,
+                          border: "3px solid #007bff",
+                        }}
+                      />
+                      <button
+                        type="button"
+                        className="btn btn-danger btn-sm position-absolute"
+                        style={{ top: 10, right: 10 }}
+                        onClick={removeMainImage}
+                      >
+                        ×
+                      </button>
                     </div>
                   )}
                 </div>
-
                 <hr className="my-5" />
 
-                {/* THÔNG SỐ KỸ THUẬT */}
-                <h5 className="text-primary mb-4">Thông số kỹ thuật</h5>
+                <h5 className="text-primary mb-4">
+                  Thông số kỹ thuật – {SPEC_CONFIG[specType].label}
+                </h5>
                 <div className="row">
-                  {["screen", "chipset", "battery", "camera", "battery", "os"].map((key) => (
-                    <div className="col-md-6 mb-3" key={key}>
+                  {specFields.map((field) => (
+                    <div key={field.key} className="col-md-6 mb-3">
                       <label>
-                        {{ screen: "Màn hình", chipset: "Chip", battery: "Pin", camera: "Camera", charging: "Sạc", os: "Hệ điều hành" }[key]}
+                        {field.label}{" "}
+                        {field.type === "array"
+                          ? "(cách nhau bởi dấu phẩy)"
+                          : ""}
                       </label>
-                      <input
-                        className="form-control"
-                        value={form.specifications[key] || ""}
-                        onChange={(e) =>
-                          setForm((p) => ({
-                            ...p,
-                            specifications: { ...p.specifications, [key]: e.target.value },
-                          }))
-                        }
-                      />
+                      {field.type === "array" ? (
+                        <input
+                          className="form-control"
+                          value={
+                            Array.isArray(form.specifications[field.key])
+                              ? form.specifications[field.key].join(", ")
+                              : ""
+                          }
+                          onChange={(e) => {
+                            const vals = e.target.value
+                              .split(",")
+                              .map((s) => s.trim())
+                              .filter(Boolean);
+                            setForm((p) => ({
+                              ...p,
+                              specifications: {
+                                ...p.specifications,
+                                [field.key]: vals,
+                              },
+                            }));
+                          }}
+                          placeholder="VD: WiFi, Bluetooth 5.3, GPS"
+                        />
+                      ) : (
+                        <input
+                          className="form-control"
+                          value={form.specifications[field.key] || ""}
+                          onChange={(e) =>
+                            setForm((p) => ({
+                              ...p,
+                              specifications: {
+                                ...p.specifications,
+                                [field.key]: e.target.value,
+                              },
+                            }))
+                          }
+                        />
+                      )}
                     </div>
                   ))}
                 </div>
-
                 <hr className="my-5" />
 
-                {/* VARIANT */}
                 <div className="d-flex justify-content-between align-items-center mb-4">
                   <h5 className="text-primary mb-0">Các phiên bản</h5>
-                  <button type="button" className="btn btn-success btn-lg" onClick={addVariant}>
+                  <button
+                    type="button"
+                    className="btn btn-success btn-lg"
+                    onClick={addVariant}
+                  >
                     + Thêm phiên bản
                   </button>
                 </div>
 
                 {form.variants.map((v, idx) => (
-                  <div key={idx} className="border rounded-3 p-4 mb-4 bg-light position-relative shadow-sm">
-                    <button type="button" className="btn btn-danger position-absolute" style={{ top: 15, right: 15, zIndex: 10 }} onClick={() => deleteVariant(idx)}>
-                      Xóa phiên bản
+                  <div
+                    key={idx}
+                    className="border rounded-3 p-4 mb-4 bg-light position-relative shadow-sm"
+                  >
+                    <button
+                      type="button"
+                      className="btn btn-danger position-absolute"
+                      style={{ top: 15, right: 15 }}
+                      onClick={() => deleteVariant(idx)}
+                    >
+                      Xóa
                     </button>
-
-                    <div className="row align-items-end">
-                      <div className="col-md-3">
-                        <label className="font-weight-bold">Màu sắc *</label>
-                        <div className="d-flex flex-wrap gap-2 mb-2">
-                          {PREDEFINED_COLORS.map((c) => (
-                            <div
-                              key={c.name}
-                              onClick={() => updateVariant(idx, "color", c.name)}
-                              className={`border rounded px-3 py-2 text-center cursor-pointer small ${v.color === c.name ? "bg-primary text-white" : ""}`}
-                              style={{ minWidth: 90 }}
-                            >
-                              <div className="rounded-circle mx-auto mb-1" style={{
-                                width: 26, height: 26, backgroundColor: c.hex,
-                                border: c.name.includes("Trắng") ? "1px solid #ccc" : "none",
-                              }} />
-                              {c.name}
-                            </div>
-                          ))}
+                    <div className="row">
+                      {(isPhone || isAirpods) && (
+                        <div className="col-md-3">
+                          <label className="font-weight-bold">
+                            {isAirpods ? "Màu AirPods" : "Màu sắc"}
+                          </label>
+                          <div className="d-flex flex-wrap gap-2 mb-2">
+                            {WATCH_COLORS.map((c) => (
+                              <div
+                                key={c.name}
+                                onClick={() =>
+                                  updateVariant(
+                                    idx,
+                                    isAirpods ? "airpodsColor" : "color",
+                                    c.name
+                                  )
+                                }
+                                className={`border rounded px-3 py-2 text-center cursor-pointer small ${
+                                  v[isAirpods ? "airpodsColor" : "color"] ===
+                                  c.name
+                                    ? "bg-primary text-white"
+                                    : ""
+                                }`}
+                                style={{ minWidth: 90 }}
+                              >
+                                <div
+                                  className="rounded-circle mx-auto mb-1"
+                                  style={{
+                                    width: 26,
+                                    height: 26,
+                                    backgroundColor: c.hex,
+                                  }}
+                                />
+                                {c.name}
+                              </div>
+                            ))}
+                          </div>
+                          <input
+                            type="text"
+                            className="form-control"
+                            placeholder="Màu khác..."
+                            value={
+                              v[isAirpods ? "airpodsColor" : "color"] || ""
+                            }
+                            onChange={(e) =>
+                              updateVariant(
+                                idx,
+                                isAirpods ? "airpodsColor" : "color",
+                                e.target.value
+                              )
+                            }
+                          />
                         </div>
+                      )}
+
+                      {isPhone && (
+                        <div className="col-md-2">
+                          <label>Dung lượng</label>
+                          <select
+                            className="form-control"
+                            value={v.storage || ""}
+                            onChange={(e) =>
+                              updateVariant(idx, "storage", e.target.value)
+                            }
+                          >
+                            <option value="">Không</option>
+                            {STORAGE_OPTIONS.map((s) => (
+                              <option key={s} value={s}>
+                                {s}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                      )}
+
+                      {isWatch && (
+                        <>
+                          <div className="col-md-3">
+                            <label className="font-weight-bold">Màu sắc</label>
+                            <div className="d-flex flex-wrap gap-2 mb-2">
+                              {WATCH_COLORS.map((c) => (
+                                <div
+                                  key={c.name}
+                                  onClick={() =>
+                                    updateVariant(idx, "watchColor", c.name)
+                                  }
+                                  className={`border rounded px-3 py-2 text-center cursor-pointer small ${
+                                    v.watchColor === c.name
+                                      ? "bg-primary text-white"
+                                      : ""
+                                  }`}
+                                  style={{ minWidth: 90 }}
+                                >
+                                  <div
+                                    className="rounded-circle mx-auto mb-1"
+                                    style={{
+                                      width: 26,
+                                      height: 26,
+                                      backgroundColor: c.hex,
+                                    }}
+                                  />
+                                  {c.name}
+                                </div>
+                              ))}
+                              <div
+                                onClick={() =>
+                                  updateVariant(idx, "watchColor", "other")
+                                }
+                                className={`border rounded px-3 py-2 text-center cursor-pointer small ${
+                                  v.watchColor === "other"
+                                    ? "bg-primary text-white"
+                                    : ""
+                                }`}
+                              >
+                                Khác
+                              </div>
+                            </div>
+                            {v.watchColor === "other" && (
+                              <input
+                                type="text"
+                                className="form-control"
+                                placeholder="Nhập màu..."
+                                value={v.customWatchColor || ""}
+                                onChange={(e) =>
+                                  updateVariant(
+                                    idx,
+                                    "customWatchColor",
+                                    e.target.value
+                                  )
+                                }
+                              />
+                            )}
+                          </div>
+
+                          <div className="col-md-2">
+                            <label>Kích thước vỏ</label>
+                            <select
+                              className="form-control"
+                              value={v.watchCaseSize || ""}
+                              onChange={(e) =>
+                                updateVariant(
+                                  idx,
+                                  "watchCaseSize",
+                                  e.target.value
+                                )
+                              }
+                            >
+                              <option value="">Chọn</option>
+                              <option value="41mm">41mm</option>
+                              <option value="45mm">45mm</option>
+                              <option value="49mm">49mm</option>
+                            </select>
+                          </div>
+
+                          <div className="col-md-2">
+                            <label>Kích thước dây</label>
+                            <input
+                              type="text"
+                              className="form-control"
+                              placeholder="VD: S/M, M/L"
+                              value={v.watchBandSize || ""}
+                              onChange={(e) =>
+                                updateVariant(
+                                  idx,
+                                  "watchBandSize",
+                                  e.target.value
+                                )
+                              }
+                            />
+                          </div>
+
+                          <div className="col-md-3">
+                            <label>Chất liệu dây</label>
+                            <select
+                              className="form-control"
+                              value={v.watchBandMaterial || ""}
+                              onChange={(e) =>
+                                updateVariant(
+                                  idx,
+                                  "watchBandMaterial",
+                                  e.target.value
+                                )
+                              }
+                            >
+                              {WATCH_BAND_MATERIALS.map((m) => (
+                                <option key={m.value} value={m.value}>
+                                  {m.label}
+                                </option>
+                              ))}
+                            </select>
+                            {v.watchBandMaterial === "other" && (
+                              <input
+                                type="text"
+                                className="form-control mt-2"
+                                placeholder="Nhập chất liệu..."
+                                value={v.customBandMaterial || ""}
+                                onChange={(e) =>
+                                  updateVariant(
+                                    idx,
+                                    "customBandMaterial",
+                                    e.target.value
+                                  )
+                                }
+                                autoFocus
+                              />
+                            )}
+                          </div>
+
+                          <div className="col-md-2">
+                            <label>Chất liệu vỏ</label>
+                            <select
+                              className="form-control"
+                              value={v.watchCaseMaterial || ""}
+                              onChange={(e) =>
+                                updateVariant(
+                                  idx,
+                                  "watchCaseMaterial",
+                                  e.target.value
+                                )
+                              }
+                            >
+                              <option value="">Chọn</option>
+                              <option value="Nhôm">Nhôm</option>
+                              <option value="Thép không gỉ">
+                                Thép không gỉ
+                              </option>
+                              <option value="Titan">Titan</option>
+                            </select>
+                          </div>
+                        </>
+                      )}
+
+                      {isMonitor && (
+                        <div className="col-md-3">
+                          <label>Kích thước màn hình</label>
+                          <select
+                            className="form-control"
+                            value={v.monitorSize || ""}
+                            onChange={(e) =>
+                              updateVariant(idx, "monitorSize", e.target.value)
+                            }
+                          >
+                            <option value="">Chọn</option>
+                            {MONITOR_SIZES.map((s) => (
+                              <option key={s} value={s}>
+                                {s}
+                              </option>
+                            ))}
+                            <option value="Khác">Khác...</option>
+                          </select>
+                          {v.monitorSize === "Khác" && (
+                            <input
+                              type="text"
+                              className="form-control mt-2"
+                              placeholder="VD: 34 inch"
+                              onChange={(e) =>
+                                updateVariant(
+                                  idx,
+                                  "monitorSize",
+                                  e.target.value
+                                )
+                              }
+                            />
+                          )}
+                        </div>
+                      )}
+
+                      <div className="col-md-2">
+                        <label>Giá *</label>
                         <input
-                          type="text"
+                          type="number"
                           className="form-control"
-                          placeholder="Nhập màu khác"
-                          value={v.color || ""}
-                          onChange={(e) => updateVariant(idx, "color", e.target.value)}
+                          value={v.price ?? ""}
+                          onChange={(e) =>
+                            updateVariant(
+                              idx,
+                              "price",
+                              e.target.value === ""
+                                ? ""
+                                : Number(e.target.value)
+                            )
+                          }
                           required
+                          min="1"
                         />
                       </div>
-
-                      <div className="col-md-2">
-                        <label>Dung lượng *</label>
-                        <select className="form-control" value={v.storage || ""} onChange={(e) => updateVariant(idx, "storage", e.target.value)} required>
-                          <option value="">Chọn</option>
-                          {STORAGE_OPTIONS.map((s) => (
-                            <option key={s} value={s}>{s}</option>
-                          ))}
-                        </select>
-                      </div>
-
-                      <div className="col-md-2">
-                        <label>Giá gốc *</label>
-                        <input type="number" className="form-control" value={v.price || ""} onChange={(e) => updateVariant(idx, "price", e.target.value)} required min="1" />
-                      </div>
-
-                      <div className="col-md-2">
+                      <div className="col-md-1">
                         <label>Giảm (%)</label>
-                        <input type="number" min="0" max="90" className="form-control" value={v.discountPercent || 0} onChange={(e) => updateVariant(idx, "discountPercent", e.target.value)} />
+                        <input
+                          type="number"
+                          min="0"
+                          max="90"
+                          className="form-control"
+                          value={v.discountPercent || 0}
+                          onChange={(e) =>
+                            updateVariant(
+                              idx,
+                              "discountPercent",
+                              Number(e.target.value) || 0
+                            )
+                          }
+                        />
                       </div>
-
-                      <div className="col-md-2">
+                      <div className="col-md-1">
                         <label>Kho</label>
-                        <input type="number" min="0" className="form-control" value={v.stock || 0} onChange={(e) => updateVariant(idx, "stock", e.target.value)} />
+                        <input
+                          type="number"
+                          min="0"
+                          className="form-control"
+                          value={v.stock || 0}
+                          onChange={(e) =>
+                            updateVariant(
+                              idx,
+                              "stock",
+                              Number(e.target.value) || 0
+                            )
+                          }
+                        />
                       </div>
                     </div>
 
                     <div className="mt-4">
-                      <label className="font-weight-bold">Ảnh màu {v.color || "này"}</label>
-                      <input type="file" multiple accept="image/*" className="form-control mt-2" onChange={(e) => handleVariantImages(idx, e)} />
-                      {v.images.length > 0 && (
+                      <label className="font-weight-bold d-block">
+                        Ảnh phiên bản (tối đa 4){" "}
+                        <span className="text-danger ml-2">
+                          {v.images?.length || 0}/4
+                        </span>
+                      </label>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        multiple
+                        className="form-control mt-2"
+                        onChange={(e) => handleVariantImages(idx, e)}
+                        disabled={(v.images?.length || 0) >= 4}
+                      />
+                      {v.images?.length > 0 && (
                         <div className="mt-3 d-flex flex-wrap gap-3">
                           {v.images.map((src, i) => (
-                            <img key={i} src={src} alt="" className="rounded border shadow" style={{ width: 100, height: 100, objectFit: "cover" }} />
+                            <div key={i} className="position-relative">
+                              <img
+                                src={src}
+                                alt=""
+                                style={{
+                                  width: 120,
+                                  height: 120,
+                                  objectFit: "cover",
+                                  borderRadius: 8,
+                                }}
+                              />
+                              <button
+                                type="button"
+                                className="btn btn-danger btn-sm position-absolute rounded-circle"
+                                style={{
+                                  top: 5,
+                                  right: 5,
+                                  width: 30,
+                                  height: 30,
+                                }}
+                                onClick={() => removeVariantImage(idx, i)}
+                              >
+                                ×
+                              </button>
+                            </div>
                           ))}
                         </div>
                       )}
                     </div>
-
-                    {v.sku && (
-                      <div className="mt-3 badge bg-dark text-white p-2 fs-6">SKU: {v.sku}</div>
-                    )}
                   </div>
                 ))}
 
-                {/* FLASH SALE */}
                 <hr className="my-5" />
                 <h5 className="text-danger mb-4">Flash Sale (tùy chọn)</h5>
                 <div className="row">
@@ -1358,11 +1471,16 @@ export default function ProductCategoryAdmin({
                         onChange={(e) =>
                           setForm((p) => ({
                             ...p,
-                            flashSale: { ...p.flashSale, isActive: e.target.checked },
+                            flashSale: {
+                              ...p.flashSale,
+                              isActive: e.target.checked,
+                            },
                           }))
                         }
                       />
-                      <label className="form-check-label">Kích hoạt Flash Sale</label>
+                      <label className="form-check-label">
+                        Kích hoạt Flash Sale
+                      </label>
                     </div>
                   </div>
                   {form.flashSale?.isActive && (
@@ -1378,7 +1496,10 @@ export default function ProductCategoryAdmin({
                           onChange={(e) =>
                             setForm((p) => ({
                               ...p,
-                              flashSale: { ...p.flashSale, discountPercent: Number(e.target.value) },
+                              flashSale: {
+                                ...p.flashSale,
+                                discountPercent: Number(e.target.value),
+                              },
                             }))
                           }
                         />
@@ -1392,7 +1513,10 @@ export default function ProductCategoryAdmin({
                           onChange={(e) =>
                             setForm((p) => ({
                               ...p,
-                              flashSale: { ...p.flashSale, endTime: e.target.value },
+                              flashSale: {
+                                ...p.flashSale,
+                                endTime: e.target.value,
+                              },
                             }))
                           }
                         />
@@ -1402,10 +1526,25 @@ export default function ProductCategoryAdmin({
                 </div>
               </div>
 
-              <div className="custom-modal-footer bg-light d-flex justify-content-end gap-3 py-4 px-4">
-                <button type="button" className="btn btn-secondary px-5" onClick={closeModal} disabled={submitting}>Hủy</button>
-                <button type="submit" className="btn btn-primary px-5 font-weight-bold" disabled={submitting}>
-                  {submitting ? "Đang lưu..." : modalMode === "create" ? "Tạo sản phẩm" : "Cập nhật"}
+              <div className="custom-modal-footer">
+                <button
+                  type="button"
+                  className="btn btn-secondary px-5"
+                  onClick={closeModal}
+                  disabled={submitting}
+                >
+                  Hủy
+                </button>
+                <button
+                  type="submit"
+                  className="btn btn-danger px-5 font-weight-bold"
+                  disabled={submitting}
+                >
+                  {submitting
+                    ? "Đang lưu..."
+                    : modalMode === "create"
+                    ? "Tạo sản phẩm"
+                    : "Cập nhật"}
                 </button>
               </div>
             </form>
@@ -1415,19 +1554,53 @@ export default function ProductCategoryAdmin({
 
       <style jsx>{`
         .custom-modal-backdrop {
-          position: fixed; inset: 0; background: rgba(0,0,0,0.7);
-          display: flex; align-items: center; justify-content: center;
-          z-index: 1050; padding: 20px;
+          position: fixed;
+          inset: 0;
+          background: rgba(0, 0, 0, 0.75);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          z-index: 1050;
+          padding: 20px;
         }
         .custom-modal {
-          background: white; border-radius: 16px;
-          box-shadow: 0 25px 70px rgba(0,0,0,0.3);
-          max-height: 95vh; display: flex; flex-direction: column; width: 95%;
+          background: white;
+          border-radius: 16px;
+          box-shadow: 0 25px 70px rgba(0, 0, 0, 0.3);
+          max-height: 95vh;
+          width: 95%;
+          max-width: 1700px;
+          display: flex;
+          flex-direction: column;
+          overflow: hidden;
         }
-        .custom-modal-header { padding: 1.5rem 2rem; border-radius: 16px 16px 0 0; }
-        .custom-modal-body { padding: 2rem; overflow-y: auto; }
-        .custom-modal-footer { padding: 1.5rem 2rem; border-top: 1px solid #eee; }
-        .cursor-pointer { cursor: pointer; }
+        .custom-modal-header {
+          padding: 1.5rem 2rem;
+          background: #007bff;
+          color: white;
+          border-radius: 16px 16px 0 0;
+          flex-shrink: 0;
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+        }
+        .custom-modal-body {
+          padding: 2rem;
+          overflow-y: auto;
+          flex: 1;
+        }
+        .custom-modal-footer {
+          padding: 1.5rem 2rem;
+          background: white;
+          border-top: 1px solid #dee2e6;
+          display: flex;
+          justify-content: flex-end;
+          gap: 1rem;
+          box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.08);
+        }
+        .cursor-pointer {
+          cursor: pointer;
+        }
       `}</style>
     </div>
   );
