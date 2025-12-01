@@ -1,9 +1,8 @@
-
 import "../assets/css/static_home.css";
 import { Link, useNavigate } from "react-router-dom";
 import { useState, useEffect, useRef } from "react";
 import axios from "axios";
-import "../assets/css/cart_sanpham.css"
+import "../assets/css/cart_sanpham.css";
 
 export default function Header() {
   const navigate = useNavigate();
@@ -16,6 +15,24 @@ export default function Header() {
 
   const categoryRef = useRef();
   const userRef = useRef();
+
+  // 👉 Đếm số lượng sản phẩm trong giỏ
+  const [cartCount, setCartCount] = useState(0);
+
+  const updateCartCount = () => {
+    try {
+      const saved = localStorage.getItem("cart");
+      const cart = saved ? JSON.parse(saved) : [];
+      const count = Array.isArray(cart)
+        ? cart.reduce((sum, item) => sum + (item.qty || 1), 0)
+        : 0;
+      setCartCount(count);
+      console.log("[Header] cartCount cập nhật:", count);
+    } catch (e) {
+      console.error("[Header] Lỗi đọc cart:", e);
+      setCartCount(0);
+    }
+  };
 
   // ✅ Lấy user từ localStorage
   useEffect(() => {
@@ -38,6 +55,24 @@ export default function Header() {
       }
     };
     fetchCategories();
+  }, []);
+
+  // ✅ Lắng nghe thay đổi cart trong localStorage
+  useEffect(() => {
+    updateCartCount(); // lần đầu
+
+    const handleCartUpdated = () => updateCartCount();
+    const handleStorage = (e) => {
+      if (e.key === "cart") updateCartCount();
+    };
+
+    window.addEventListener("cartUpdated", handleCartUpdated);
+    window.addEventListener("storage", handleStorage);
+
+    return () => {
+      window.removeEventListener("cartUpdated", handleCartUpdated);
+      window.removeEventListener("storage", handleStorage);
+    };
   }, []);
 
   // ✅ Logout
@@ -67,30 +102,32 @@ export default function Header() {
       <div className="top-bar">
         <div className="container d-flex justify-content-between align-items-center">
           <a
-            href="tel:1900xxxx"
-            className="top-bar d-flex align-items-center gap-2"
-            style={{ color: "#fff" }}
-          >
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-            
-            >
-              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
-            </svg>
-            <span>Hotline: 1900.xxxx</span>
-          </a>
+  href="tel:1900.8888"
+  className="top-bar-hotline d-flex align-items-center gap-2"
+>
+
+  <svg
+    width="16"
+    height="16"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+  >
+    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+  </svg>
+  <span>Hotline: 1900.8888</span>
+</a>
+
+
 
           <div className="top-bar-right d-flex align-items-center gap-2">
-            <Link to="/order-tracking" className="top-bar-link"  style={{ color: "#fff" }}>
-              Tra cứu đơn hàng
-            </Link>
+            <Link to="/order-tracking" className="top-bar-link">
+  Tra cứu đơn hàng
+</Link>
+
             <span>|</span>
-            <Link to="/support" className="top-bar-link"  style={{ color: "#fff" }}>
+            <Link to="/support" className="top-bar-link" style={{ color: "#fff" }}>
               Hỗ trợ
             </Link>
           </div>
@@ -106,18 +143,28 @@ export default function Header() {
           </Link>
 
           {/* ✅ Search Bar */}
-          <div className="flex-grow-1 mx-3">
-            <form className="d-flex">
-              <input
-                type="text"
-                placeholder="Tìm kiếm sản phẩm..."
-                className="form-control"
-              />
-              <button className="btn btn-danger ms-2">
-                <i className="bi bi-search"></i>
-              </button>
-            </form>
-          </div>
+          
+
+
+{/* ✅ Search Bar */}
+<div className="header-search-wrap flex-grow-1 mx-4">
+  <form
+    className="header-search d-flex align-items-center"
+    onSubmit={(e) => e.preventDefault()}
+  >
+    <input
+      type="text"
+      placeholder="Tìm kiếm sản phẩm..."
+      className="form-control header-search-input"
+    />
+    <button type="submit" className="header-search-btn">
+      <i className="bi bi-search"></i>
+    </button>
+  </form>
+</div>
+
+
+
 
           {/* ✅ Actions */}
           <div className="header-actions d-flex align-items-center gap-3">
@@ -195,7 +242,9 @@ export default function Header() {
               className="header-action position-relative text-dark"
             >
               <i className="bi bi-cart fs-5"></i>
-              <span className="cart-badge">1</span>
+              {cartCount > 0 && (
+                <span className="cart-badge">{cartCount}</span>
+              )}
             </Link>
           </div>
         </div>

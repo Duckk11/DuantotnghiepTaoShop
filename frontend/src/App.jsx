@@ -31,6 +31,7 @@ import ManHinhPage from "./pages/manhinh";
 import AdminRoute from "./component/Admin_cmp/AdminRoute";
 import ProductCategoryAdmin from "./component/Admin_cmp/ProductCategoryAdmin";
 import PostAdmin from "./component/Admin_cmp/baiviet.jsx";
+import Admindonhang from "./component/Admin_cmp/Admindonhang.jsx";
 // Admin Components
 import AdminUserPage from "./component/Admin_cmp/user";
 
@@ -171,6 +172,14 @@ function AppLayout() {
             element={
               <AdminRoute>
                 <PostAdmin />
+              </AdminRoute>
+            }
+          />
+          <Route
+            path="/admin/donhang"
+            element={
+              <AdminRoute>
+                <Admindonhang />
               </AdminRoute>
             }
           />

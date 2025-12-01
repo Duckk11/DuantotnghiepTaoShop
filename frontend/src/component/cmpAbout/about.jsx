@@ -1,131 +1,215 @@
-import "../../assets/css/templatemo.css";
 import "../../assets/css/bootstrap.min.css";
-import "../../assets/css/fontawesome.css";
 import "../../assets/css/fontawesome.min.css";
-import "../../assets/css/slick-theme.css";
-import "../../assets/css/slick-theme.min.css";
-import "../../assets/css/slick.min.css";
-import "../../assets/css/templatemo.min.css";
 
 export default function About() {
   return (
     <>
-      <div className="container py-5">
-        <div className="row">
-          <div className="col-12 text-center">
-            <div className="shop-header mb-5">
-              <h1 className="display-4 fw-bold">TAOSHOP</h1>
-              <p className="lead text-muted">Chất Lượng Tạo Nên Thương Hiệu</p>
-            </div>
-          </div>
-        </div>
+      <main className="about-page">
+        {/* HERO ĐƠN GIẢN */}
+        <section className="about-hero">
+          <div className="container">
+            <div className="row align-items-center g-4">
+              <div className="col-lg-6">
+                <div className="hero-text">
+                  <span className="hero-badge">TAOSHOP</span>
+                  <h1>Thiết Bị Apple Chính Hãng</h1>
+                  <p>
+                    Mua sắm đơn giản, rõ ràng, chỉ tập trung vào điều quan trọng:
+                    sản phẩm tốt & dịch vụ tốt.
+                  </p>
+                  <div className="hero-actions">
+                    <a href="/product" className="btn hero-btn-main">
+                      Xem sản phẩm
+                    </a>
+                    <a href="/contact" className="btn hero-btn-ghost">
+                      Liên hệ
+                    </a>
+                  </div>
+                  <div className="hero-note">
+                    <i className="fas fa-check-circle me-2" />
+                    Hàng mới, nguyên seal, bảo hành chính hãng tại Việt Nam.
+                  </div>
+                </div>
+              </div>
 
-        <div className="row g-4">
-          <div className="col-md-6">
-            <div className="about-image">
-              <img
-                src="https://didongmoi.com.vn/upload/images/content/hinh-anh-ro-ri-iphone-13-pro%20(1).jpg"
-                alt="TAOSHOP Store"
-                className="img-fluid rounded shadow-lg"
-              />
+              <div className="col-lg-6">
+                <div className="hero-image-wrapper">
+                  <img
+                    src="https://didongmoi.com.vn/upload/images/content/hinh-anh-ro-ri-iphone-13-pro%20(1).jpg"
+                    alt="Sản phẩm Apple"
+                    className="hero-image img-fluid"
+                  />
+                </div>
+              </div>
             </div>
           </div>
-          <div className="col-md-6">
-            <div className="about-content">
-              <h2 className="mb-4">Về Chúng Tôi</h2>
-              <p className="lead">
-                TAOSHOP - Đơn vị uy tín chuyên cung cấp các sản phẩm công nghệ
-                chính hãng.
-              </p>
-              <ul className="list-unstyled">
-                <li className="mb-3">
-                  <i className="fas fa-check-circle text-success me-2"></i>
-                  Sản phẩm chính hãng 100%
-                </li>
-                <li className="mb-3">
-                  <i className="fas fa-check-circle text-success me-2"></i>
-                  Bảo hành chính thức tại Việt Nam
-                </li>
-                <li className="mb-3">
-                  <i className="fas fa-check-circle text-success me-2"></i>
-                  Giao hàng toàn quốc
-                </li>
-              </ul>
-            </div>
-          </div>
-        </div>
+        </section>
 
-        <div className="row mt-5 g-4">
-          <div className="col-12 text-center mb-4">
-            <h2>Dịch Vụ Của Chúng Tôi</h2>
-          </div>
-          <div className="col-md-4">
-            <div className="service-card text-center p-4 h-100">
-              <i className="fas fa-shipping-fast fa-3x text-primary mb-3"></i>
-              <h3 className="h5">Giao Hàng Nhanh</h3>
-              <p>
-                Miễn phí giao hàng cho đơn hàng từ 2 triệu đồng
-              </p>
+        {/* 3 DỊCH VỤ NGẮN GỌN */}
+        <section className="services">
+          <div className="container">
+            <div className="row g-3">
+              <div className="col-md-4">
+                <div className="service-card">
+                  <i className="fas fa-shipping-fast service-icon" />
+                  <h3>Giao hàng nhanh</h3>
+                  <p>Ship toàn quốc, đóng gói kỹ, cho kiểm tra hàng.</p>
+                </div>
+              </div>
+              <div className="col-md-4">
+                <div className="service-card">
+                  <i className="fas fa-headset service-icon" />
+                  <h3>Hỗ trợ dễ hiểu</h3>
+                  <p>Tư vấn ngắn gọn, đúng nhu cầu, không làm bạn rối.</p>
+                </div>
+              </div>
+              <div className="col-md-4">
+                <div className="service-card">
+                  <i className="fas fa-shield-alt service-icon" />
+                  <h3>Bảo hành rõ ràng</h3>
+                  <p>Bảo hành chính hãng, giấy tờ đầy đủ, minh bạch.</p>
+                </div>
+              </div>
             </div>
           </div>
-          <div className="col-md-4">
-            <div className="service-card text-center p-4 h-100">
-              <i className="fas fa-headset fa-3x text-primary mb-3"></i>
-              <h3 className="h5">Hỗ Trợ 24/7</h3>
-              <p>
-                Đội ngũ tư vấn viên nhiệt tình, chuyên nghiệp
-              </p>
-            </div>
-          </div>
-          <div className="col-md-4">
-            <div className="service-card text-center p-4 h-100">
-              <i className="fas fa-shield-alt fa-3x text-primary mb-3"></i>
-              <h3 className="h5">Bảo Hành Chính Hãng</h3>
-              <p>
-                Cam kết bảo hành chính hãng tất cả sản phẩm
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
+        </section>
+      </main>
 
       <style>
         {`
-          .shop-header {
-            padding: 2rem 0;
-            border-bottom: 2px solid #eee;
+          /* ===== PAGE & FIX HEADER CHE NỘI DUNG ===== */
+          .about-page {
+            padding-top: 140px; /* nếu header thấp hơn/cao hơn thì bạn chỉnh số này */
+            background: #f5f5f7;
+            min-height: 100vh;
+          }
+
+          /* ===== HERO ===== */
+          .about-hero {
+            padding: 3rem 0 2.5rem;
+          }
+
+          .hero-text h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 0.75rem;
+          }
+
+          .hero-text p {
+            color: #4b5563;
+            font-size: 0.98rem;
+            max-width: 420px;
+          }
+
+          .hero-badge {
+            display: inline-block;
+            padding: 0.2rem 0.8rem;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            background: #fee2e2;
+            color: #b91c1c;
+            margin-bottom: 0.75rem;
+          }
+
+          .hero-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            margin-top: 1.4rem;
+          }
+
+          .hero-btn-main {
+            background: #ef4444;
+            color: #fff;
+            border-radius: 999px;
+            padding: 0.55rem 1.4rem;
+            font-weight: 600;
+            border: none;
+          }
+
+          .hero-btn-main:hover {
+            background: #dc2626;
+          }
+
+          .hero-btn-ghost {
+            border-radius: 999px;
+            padding: 0.55rem 1.4rem;
+            border: 1px solid #d1d5db;
+            color: #374151;
+            background: #fff;
+          }
+
+          .hero-note {
+            margin-top: 1.2rem;
+            font-size: 0.9rem;
+            color: #6b7280;
+            display: flex;
+            align-items: center;
+          }
+
+          .hero-note i {
+            color: #16a34a;
+          }
+
+          .hero-image-wrapper {
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 20px 45px rgba(15, 23, 42, 0.2);
+          }
+
+          .hero-image {
+            width: 100%;
+            display: block;
+            object-fit: cover;
+          }
+
+          /* ===== SERVICES ===== */
+          .services {
+            padding: 2.5rem 0 3rem;
           }
 
           .service-card {
-            background: #fff;
-            border-radius: 10px;
-            box-shadow: 0 0 15px rgba(0,0,0,0.1);
-            transition: transform 0.3s ease;
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 1.6rem 1.4rem;
+            text-align: left;
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.06);
           }
 
-          .service-card:hover {
-            transform: translateY(-5px);
+          .service-icon {
+            font-size: 1.4rem;
+            margin-bottom: 0.8rem;
+            color: #ef4444;
           }
 
-          .about-content {
-            padding: 2rem;
-            background: #f8f9fa;
-            border-radius: 10px;
+          .service-card h3 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 0.35rem;
           }
 
-          .about-image img {
-            border-radius: 10px;
-            width: 100%;
-            height: auto;
+          .service-card p {
+            margin: 0;
+            font-size: 0.9rem;
+            color: #6b7280;
           }
 
-          .text-primary {
-            color: #007bff !important;
-          }
-
-          .list-unstyled li {
-            font-size: 1.1rem;
-            padding: 0.5rem 0;
+          /* ===== MOBILE ===== */
+          @media (max-width: 767.98px) {
+            .about-page {
+              padding-top: 120px;
+            }
+            .hero-text h1 {
+              font-size: 1.8rem;
+            }
+            .hero-text p {
+              max-width: 100%;
+            }
+            .about-hero {
+              padding-top: 2rem;
+            }
           }
         `}
       </style>

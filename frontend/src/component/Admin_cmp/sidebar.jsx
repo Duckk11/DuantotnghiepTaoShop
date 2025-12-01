@@ -205,8 +205,8 @@ export default function AdminSidebar() {
       </li>
 
       {/* Các menu khác */}
-      <li className={`nav-item ${isActive("/admin/orders") ? "active" : ""}`}>
-        <Link className="nav-link" to="/admin/orders">
+      <li className={`nav-item ${isActive("/admin/donhang") ? "active" : ""}`}>
+        <Link className="nav-link" to="/admin/donhang">
           <i className="fas fa-shopping-cart"></i>
           <span> Đơn hàng</span>
         </Link>

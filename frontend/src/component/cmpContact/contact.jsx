@@ -9,154 +9,259 @@ import "../../assets/css/slick.min.css";
 import "../../assets/css/templatemo.min.css";
 
 export default function Contact() {
-  // const logoUrl = "https://via.placeholder.com/120x40?text=TAOSHOP";
-
   return (
-    <main>
-      <div className="contact-section">
-        <div className="mt-4">
+    <>
+      <main className="contact-page">
+        <section className="contact-wrapper">
           <div className="container">
-            <div className="row">
-              <div className="col-12">
-                {/* breadcrumb */}
-                <nav aria-label="breadcrumb">
-                  <ol className="breadcrumb mb-0">
-                    <li className="breadcrumb-item">
-                      <a href="#!">Home</a>
-                    </li>
-                    <li className="breadcrumb-item active" aria-current="page">
-                      Contact Us
-                    </li>
-                  </ol>
-                </nav>
+            {/* TITLE */}
+            <div className="row mb-4">
+              <div className="col-12 text-center">
+                <h1 className="contact-title">Liên hệ với Tao Store</h1>
+                <p className="contact-subtitle">
+                  Gửi cho chúng tôi câu hỏi, chúng tôi sẽ phản hồi sớm nhất.
+                </p>
               </div>
             </div>
-          </div>
-        </div>
 
-        <section className="py-5 bg-gray-100 mt-5">
-          <div className="container">
-            <h1 className="h4 mb-5">Contact form</h1>
-            <div className="row">
-              <div className="col-md-7 mb-5 mb-md-0">
-                <form className="form" id="contact-form" method="post">
-                  <div className="controls">
+            <div className="row g-4 align-items-start">
+              {/* FORM */}
+              <div className="col-lg-7">
+                <div className="contact-card">
+                  <form>
                     <div className="row">
                       <div className="col-sm-6">
-                        <div className="mb-4">
-                          <label className="form-label" htmlFor="name">
-                            Your firstname <span className="text-danger">*</span>
+                        <div className="mb-3">
+                          <label className="form-label" htmlFor="firstname">
+                            Họ <span className="text-danger">*</span>
                           </label>
                           <input
-                            className="form-control"
+                            id="firstname"
+                            name="firstname"
                             type="text"
-                            name="name"
-                            id="name"
-                            placeholder="Enter your firstname"
+                            className="form-control"
+                            placeholder="Nhập họ của bạn"
                             required
                           />
                         </div>
                       </div>
                       <div className="col-sm-6">
-                        <div className="mb-4">
-                          <label className="form-label" htmlFor="surname">
-                            Your lastname <span className="text-danger">*</span>
+                        <div className="mb-3">
+                          <label className="form-label" htmlFor="lastname">
+                            Tên <span className="text-danger">*</span>
                           </label>
                           <input
-                            className="form-control"
+                            id="lastname"
+                            name="lastname"
                             type="text"
-                            name="surname"
-                            id="surname"
-                            placeholder="Enter your lastname"
+                            className="form-control"
+                            placeholder="Nhập tên của bạn"
                             required
                           />
                         </div>
                       </div>
                     </div>
 
-                    <div className="mb-4">
+                    <div className="mb-3">
                       <label className="form-label" htmlFor="email">
-                        Your email <span className="text-danger">*</span>
+                        Email <span className="text-danger">*</span>
                       </label>
                       <input
-                        className="form-control"
-                        type="email"
-                        name="email"
                         id="email"
-                        placeholder="Enter your email"
+                        name="email"
+                        type="email"
+                        className="form-control"
+                        placeholder="you@example.com"
                         required
                       />
                     </div>
 
-                    <div className="mb-4">
+                    <div className="mb-3">
                       <label className="form-label" htmlFor="message">
-                        Your message for us <span className="text-danger">*</span>
+                        Nội dung <span className="text-danger">*</span>
                       </label>
                       <textarea
-                        className="form-control"
-                        rows={4}
-                        name="message"
                         id="message"
-                        placeholder="Enter your message"
+                        name="message"
+                        rows={4}
+                        className="form-control"
+                        placeholder="Bạn cần hỗ trợ điều gì?"
                         required
                       />
                     </div>
 
-                    <button className="btn btn-outline-primary" type="submit">
-                      Send message
+                    <button type="submit" className="btn btn-contact-primary">
+                      Gửi tin nhắn
                     </button>
-                  </div>
-                </form>
+                  </form>
+                </div>
               </div>
 
-              <div className="col-md-5">
-                <div className="ps-lg-4 text-sm">
-                  <div className="container">
-                    <div className="row">
-                      <div className="col-md-6 text-center text-md-start mb-4 mb-md-0">
-                        <div className="icon-rounded mb-4 bg-primary-light">
-                          <i className="bi bi-geo-alt"></i>
-                        </div>
-                        <h3 className="h5">Address</h3>
-                        <p className="text-muted">
-                          123 Main Street
-                          <br />
-                          London, 45Y 73J
-                          <br />
-                          <strong>United Kingdom</strong>
-                        </p>
-                      </div>
+              {/* CONTACT INFO */}
+              <div className="col-lg-5">
+                <div className="contact-info">
+                  <div className="info-item">
+                    <div className="info-icon">
+                      <i className="fas fa-map-marker-alt" />
+                    </div>
+                    <div>
+                      <h3 className="info-title">Địa chỉ cửa hàng</h3>
+                      <p className="info-text">
+                        123 Đường ABC, Quận 1
+                        <br />
+                        TP. Hồ Chí Minh
+                      </p>
+                    </div>
+                  </div>
 
-                      <div className="col-md-6 text-center text-md-start mb-4 mb-md-0">
-                        <div className="icon-rounded mb-4 bg-primary-light">
-                          <i className="bi bi-telephone"></i>
-                        </div>
-                        <h3 className="h5">Call center</h3>
-                        <ul className="list-unstyled text-muted">
-                          <li>+33 555 444 333</li>
-                          <li>+33 555 444 333</li>
-                        </ul>
-                      </div>
+                  <div className="info-item">
+                    <div className="info-icon">
+                      <i className="fas fa-phone-alt" />
+                    </div>
+                    <div>
+                      <h3 className="info-title">Hotline</h3>
+                      <p className="info-text mb-1">1900 8888</p>
+                      <p className="info-text mb-0">Hỗ trợ 8:00 – 22:00 mỗi ngày</p>
+                    </div>
+                  </div>
 
-                      <div className="col-md-6 text-center text-md-start mb-4 mb-md-0">
-                        <div className="icon-rounded mb-4 bg-primary-light">
-                          <i className="bi bi-envelope"></i>
-                        </div>
-                        <h3 className="h5">Electronic support</h3>
-                        <ul className="list-unstyled text-muted">
-                          <li>support@example.com</li>
-                          <li>hr@example.com</li>
-                        </ul>
-                      </div>
+                  <div className="info-item">
+                    <div className="info-icon">
+                      <i className="fas fa-envelope" />
+                    </div>
+                    <div>
+                      <h3 className="info-title">Email hỗ trợ</h3>
+                      <p className="info-text mb-1">support@taostore.vn</p>
+                      <p className="info-text mb-0">cs@taostore.vn</p>
                     </div>
                   </div>
                 </div>
               </div>
-
             </div>
           </div>
         </section>
-      </div>
-    </main>
+      </main>
+
+      <style>
+        {`
+          /* ===== FIX HEADER CHE & NỀN ===== */
+          .contact-page {
+            padding-top: 180px; /* nếu header cao hơn/thấp hơn thì chỉnh số này */
+            background: #f5f5f7;
+            min-height: 100vh;
+          }
+
+          .contact-wrapper {
+            padding-bottom: 4rem;
+          }
+
+          /* ===== TITLE ===== */
+          .contact-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 0.4rem;
+          }
+
+          .contact-subtitle {
+            font-size: 0.95rem;
+            color: #6b7280;
+            margin: 0;
+          }
+
+          /* ===== FORM CARD ===== */
+          .contact-card {
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 1.75rem 1.5rem;
+            box-shadow: 0 16px 40px rgba(15, 23, 42, 0.05);
+          }
+
+          .contact-card .form-label {
+            font-size: 0.9rem;
+            font-weight: 500;
+            margin-bottom: 0.25rem;
+          }
+
+          .contact-card .form-control {
+            border-radius: 10px;
+            font-size: 0.92rem;
+          }
+
+          .contact-card .form-control:focus {
+            box-shadow: 0 0 0 0.15rem rgba(239, 68, 68, 0.2);
+            border-color: #ef4444;
+          }
+
+          .btn-contact-primary {
+            background: #ef4444;
+            color: #ffffff;
+            border-radius: 999px;
+            padding: 0.55rem 1.6rem;
+            font-weight: 600;
+            border: none;
+          }
+
+          .btn-contact-primary:hover {
+            background: #dc2626;
+          }
+
+          /* ===== CONTACT INFO ===== */
+          .contact-info {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+          }
+
+          .info-item {
+            display: flex;
+            gap: 0.8rem;
+            align-items: flex-start;
+            background: #ffffff;
+            padding: 1rem 1rem;
+            border-radius: 16px;
+            box-shadow: 0 12px 30px rgba(15, 23, 42, 0.04);
+          }
+
+          .info-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 999px;
+            background: #fee2e2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+          }
+
+          .info-icon i {
+            color: #ef4444;
+            font-size: 1rem;
+          }
+
+          .info-title {
+            font-size: 0.98rem;
+            font-weight: 600;
+            margin-bottom: 0.2rem;
+          }
+
+          .info-text {
+            font-size: 0.9rem;
+            color: #6b7280;
+            margin: 0;
+          }
+
+          /* ===== MOBILE ===== */
+          @media (max-width: 767.98px) {
+            .contact-page {
+              padding-top: 120px;
+            }
+
+            .contact-card {
+              padding: 1.5rem 1.25rem;
+            }
+          }
+        `}
+      </style>
+    </>
   );
 }

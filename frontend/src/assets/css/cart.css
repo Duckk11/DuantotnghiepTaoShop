@@ -1,0 +1,161 @@
+/* cart.css – CHỈ dùng cho trang giỏ hàng */
+
+/* Bọc cả trang cart, tránh ảnh hưởng body */
+.cart-page {
+  padding-top: 130px;            /* chừa chỗ cho header fixed */
+  padding-bottom: 60px;
+  background: #f8f9fa;
+  min-height: calc(100vh - 160px);
+}
+
+/* Ghi đè rule cũ .product-cart .card { overflow-x:auto } */
+.cart-page .card {
+  overflow: visible !important;
+  border-radius: 8px;
+  border: 1px solid #e5e7eb;
+  box-shadow: rgba(0, 0, 0, 0.06) 0 1px 3px;
+}
+
+/* Header của card */
+.cart-page .card-header {
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.cart-page .card-header h1,
+.cart-page .card-header h2 {
+  font-size: 16px;
+  margin: 0;
+  padding: 8px 0;
+}
+
+/* Vùng danh sách sản phẩm */
+.cart-page .cart-list {
+  max-height: 500px;            /* có nhiều sản phẩm thì scroll dọc */
+  overflow-y: auto;
+}
+
+/* 1 item trong giỏ */
+.cart-page .cart-item {
+  padding: 16px 20px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.cart-page .cart-item:last-child {
+  border-bottom: none;
+}
+
+.cart-page .cart-item .cart-img img {
+  max-width: 100px;
+  border-radius: 8px;
+}
+
+/* Tên sản phẩm */
+.cart-page .p-title {
+  font-size: 16px;
+  font-weight: 500;
+}
+
+/* Giá */
+.cart-page .p-price {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.cart-page .p-discount {
+  font-size: 14px;
+}
+
+.cart-page .p-off {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* Size & màu */
+.cart-page .p-size {
+  font-size: 13px;
+  color: #878787;
+  font-weight: 500;
+}
+
+/* Nút xoá */
+.cart-page .remove-item a {
+  font-size: 20px;
+}
+
+/* Quantity */
+.cart-page .qty-container button:focus,
+.cart-page .qty-container input:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+.cart-page .qty-container {
+  display: flex;
+  align-items: center;
+}
+
+.cart-page .qty-container .input-qty {
+  text-align: center;
+  padding: 6px 10px;
+  border: 1px solid #d4d4d4;
+  max-width: 60px;
+  height: 35px;
+  border-radius: 8px;
+}
+
+.cart-page .qty-container .qty-btn-minus,
+.cart-page .qty-container .qty-btn-plus {
+  border: none;
+  font-size: 16px;
+  height: 35px;
+  width: 35px;
+  border-radius: 8px;
+  transition: 0.3s;
+  background-color: #aaaaaa;
+  color: #fff;
+}
+
+.cart-page .qty-container .qty-btn-minus {
+  margin-right: 4px;
+}
+
+.cart-page .qty-container .qty-btn-plus {
+  margin-left: 4px;
+}
+
+/* Ẩn mũi tên number input */
+.cart-page .qty-container input::-webkit-outer-spin-button,
+.cart-page .qty-container input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.cart-page .qty-container input[type="number"] {
+  -moz-appearance: textfield;
+}
+
+/* Payment summary */
+.cart-page .p-summary-title {
+  font-size: 16px;
+  color: #212121;
+}
+
+.cart-page .p-summary-price {
+  font-size: 16px;
+  color: #878787;
+}
+
+.cart-page .p-summary-total-title,
+.cart-page .p-summary-total-price {
+  font-size: 18px;
+  color: #212121;
+  font-weight: 600;
+}
+
+/* Promo code & checkout */
+.cart-page .promo-code-section button {
+  border-radius: 0 6px 6px 0 !important;
+}
+
+.cart-page .checkout-btn .btn {
+  font-weight: 500;
+}

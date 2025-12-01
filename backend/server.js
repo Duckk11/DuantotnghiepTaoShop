@@ -50,6 +50,7 @@ import productRoutes from "./src/routes/products_api.js";
 import categoryRoutes from "./src/routes/category_api.js";
 import baivietRoutes from "./src/routes/baiviet_api.js";
 import wishlistsRoutes from "./src/routes/wishlists_api.js";
+import admindonhangRoutes from "./src/routes/admindonhang_api.js";
 dotenv.config();
 
 const __filename = fileURLToPath(import.meta.url);
@@ -79,6 +80,7 @@ app.use("/api/products", productRoutes);
 app.use("/api/categories", categoryRoutes);
 app.use("/api/baiviet", baivietRoutes);
 app.use("/api/wishlists", wishlistsRoutes);
+app.use("/api/admindonhang", admindonhangRoutes);
 
 // Test route
 app.get("/", (req, res) => {

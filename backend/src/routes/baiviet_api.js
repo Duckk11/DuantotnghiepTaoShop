@@ -19,7 +19,8 @@ import {
   getAllBaiviet, 
   createBaiviet, 
   deleteBaivietById,
-  getBaivietById 
+  getBaivietById ,
+  updateBaiviet
 } from "../controllers/baiviet.controller.js"; // ĐÚNG TÊN + ĐÚNG ĐƯỜNG DẪN
 
 const router = express.Router();
@@ -34,12 +35,12 @@ const upload = multer({ storage });
 // Upload nhiều field
 const uploadFields = upload.fields([
   { name: "thumbnail", maxCount: 1 },
-  { name: "images", maxCount: 20 }
+  { name: "images", maxCount: 2 }
 ]);
 
 router.get("/", getAllBaiviet);
 router.get("/:id", getBaivietById);
 router.post("/", uploadFields, createBaiviet);
 router.delete("/:id", deleteBaivietById);
-
+router.put("/:id", uploadFields, updateBaiviet);
 export default router;
