@@ -4,6 +4,107 @@ import "bootstrap/dist/css/bootstrap.min.css";
 
 const TOP_OFFSET = 190; // chỉnh theo chiều cao header
 
+// ==== HELPER FORMAT ==========================
+const formatCurrency = (value) => {
+  if (value === null || value === undefined) return "0";
+  const num = Number(value);
+  if (Number.isNaN(num)) return String(value);
+  return num.toLocaleString("vi-VN");
+};
+
+const formatDateTime = (value) => {
+  if (!value) return "";
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return String(value);
+  return d.toLocaleString("vi-VN"); // ví dụ: 14:30:41 1/12/2025
+};
+
+// Chuẩn hoá trạng thái đơn từ slug sang tiếng Việt
+const mapOrderStatus = (trangThai) => {
+  if (!trangThai) return "";
+  const s = trangThai.toLowerCase();
+
+  if (s === "hoan-thanh" || s === "hoanthanh") return "Hoàn thành";
+  if (s === "da-xac-nhan" || s === "daxacnhan") return "Đã xác nhận";
+  if (s === "dang-chuan-bi" || s === "dangchuanbi") return "Đang chuẩn bị";
+  if (s === "dang-giao" || s === "danggiao") return "Đang giao";
+  if (s === "cho-xac-nhan" || s === "choxacnhan") return "Chờ xác nhận";
+  if (s === "da-huy" || s === "dahuy" || s === "huy") return "Đã huỷ";
+
+  return trangThai;
+};
+
+// Chuẩn hoá trạng thái thanh toán từ slug sang tiếng Việt
+const mapPaymentStatus = (trangThaiThanhToan) => {
+  if (!trangThaiThanhToan) return "";
+  const s = trangThaiThanhToan.toLowerCase();
+
+  if (s === "da-thanh-toan" || s === "dathanhtoan") return "Đã thanh toán";
+  if (s === "chua-thanh-toan" || s === "chuathanhtoan") return "Chưa thanh toán";
+  if (s === "cho-xac-nhan-chuyen-khoan" || s === "choxacnhanchuyenkhoan")
+    return "Chờ xác nhận chuyển khoản";
+  if (s === "da-hoan-tien" || s === "dahoantien") return "Đã hoàn tiền";
+
+  return trangThaiThanhToan;
+};
+
+// Chuẩn hoá 1 đơn hàng từ API về format dùng cho UI
+const normalizeOrder = (raw) => {
+  const id = raw._id;
+  const code = raw.maDonHang || id;
+
+  // user: trong JSON là chuỗi id
+  const userId =
+    typeof raw.user === "string"
+      ? raw.user
+      : raw.user && typeof raw.user === "object"
+      ? raw.user._id
+      : "";
+
+  const total = raw.tongTien || 0;
+  const statusLabel = mapOrderStatus(raw.trangThai);
+  const paymentStatusLabel = mapPaymentStatus(
+    raw.trangThaiThanhToan || raw.thanhToan || raw.trangThaiThanhToanDonHang
+  );
+  const orderDate = formatDateTime(raw.createdAt);
+
+  // items: mảng sản phẩm
+  const items = (raw.items || []).map((item, idx) => {
+    const name =
+      item.tenSanPham ||
+      item.name ||
+      item.productName ||
+      item.title ||
+      `Sản phẩm ${idx + 1}`;
+    const qty = item.soLuong || item.quantity || item.qty || 1;
+    const price = item.giaBan || item.price || 0; // giá 1 sp
+
+    return {
+      name,
+      qty,
+      price,
+      lineTotal: item.thanhTien || price * qty,
+    };
+  });
+
+  return {
+    raw,
+    id,
+    code,
+    userId,
+    total,
+    status: statusLabel,
+    statusRaw: raw.trangThai,
+    paymentStatus: paymentStatusLabel,
+    paymentStatusRaw:
+      raw.trangThaiThanhToan || raw.thanhToan || raw.trangThaiThanhToanDonHang,
+    orderDate,
+    items,
+  };
+};
+
+// ================================================================
+
 const UserProfileForm = () => {
   const [activeTab, setActiveTab] = useState("profile"); // profile | orders
 
@@ -23,36 +124,8 @@ const UserProfileForm = () => {
 
   const [loading, setLoading] = useState(true);
 
-  // DEMO dữ liệu đơn hàng
-  const [orders] = useState([
-    {
-      _id: "DH001",
-      orderDate: "2025-12-01",
-      total: 350000,
-      status: "Đã giao",
-      paymentStatus: "Đã thanh toán",
-      items: [
-        { name: "Áo thun oversize nam", qty: 1, price: 150000 },
-        { name: "Quần jeans ống suông nữ", qty: 1, price: 200000 },
-      ],
-    },
-    {
-      _id: "DH002",
-      orderDate: "2025-11-20",
-      total: 198000,
-      status: "Đang giao",
-      paymentStatus: "Đã thanh toán",
-      items: [{ name: "Dầu gội phục hồi tóc", qty: 2, price: 99000 }],
-    },
-    {
-      _id: "DH003",
-      orderDate: "2025-11-05",
-      total: 120000,
-      status: "Đã huỷ",
-      paymentStatus: "Chưa thanh toán",
-      items: [{ name: "Áo sơ mi trắng basic", qty: 1, price: 120000 }],
-    },
-  ]);
+  // Đơn hàng lấy từ API
+  const [orders, setOrders] = useState([]);
 
   const [selectedOrder, setSelectedOrder] = useState(null);
   const [reviewData, setReviewData] = useState({
@@ -67,9 +140,13 @@ const UserProfileForm = () => {
       return;
     }
 
-    fetch(`http://localhost:5000/api/users/${localUser._id}`)
-      .then((res) => res.json())
-      .then((data) => {
+    // ----- API lấy thông tin user -----
+    const fetchUser = async () => {
+      try {
+        const res = await fetch(
+          `http://localhost:5000/api/users/${localUser._id}`
+        );
+        const data = await res.json();
         if (data.success && data.data) {
           setFormData({
             lastName: data.data.lastName || "",
@@ -80,9 +157,40 @@ const UserProfileForm = () => {
             address: data.data.address || "",
           });
         }
-      })
-      .catch((err) => console.error("❌ Lỗi khi lấy user:", err))
-      .finally(() => setLoading(false));
+      } catch (err) {
+        console.error("❌ Lỗi khi lấy user:", err);
+      }
+    };
+
+    // ----- API lấy danh sách đơn hàng + lọc theo user đang login -----
+    const fetchOrders = async () => {
+      try {
+        const res = await fetch("http://localhost:5000/api/admindonhang");
+        const data = await res.json();
+
+        let allOrders = [];
+        if (Array.isArray(data)) {
+          allOrders = data;
+        } else if (Array.isArray(data.data)) {
+          allOrders = data.data;
+        }
+
+        // Chuẩn hoá
+        let normalized = allOrders.map(normalizeOrder);
+
+        // Lọc theo user đang đăng nhập (field user trong JSON là id user)
+        const userId = localUser._id;
+        const userOrders = normalized.filter((o) => o.userId === userId);
+
+        setOrders(userOrders);
+      } catch (err) {
+        console.error("❌ Lỗi khi lấy đơn hàng:", err);
+      }
+    };
+
+    Promise.all([fetchUser(), fetchOrders()]).finally(() =>
+      setLoading(false)
+    );
   }, []);
 
   const handleChange = (e) => {
@@ -173,7 +281,7 @@ const UserProfileForm = () => {
     if (!selectedOrder) return;
     // DEMO – sau này thay bằng API rating
     alert(
-      `Đã gửi đánh giá cho đơn ${selectedOrder._id}\nSao: ${reviewData.rating}\nNội dung: ${reviewData.comment}`
+      `Đã gửi đánh giá cho đơn ${selectedOrder.code}\nSao: ${reviewData.rating}\nNội dung: ${reviewData.comment}`
     );
     setReviewData({ rating: 5, comment: "" });
   };
@@ -190,7 +298,7 @@ const UserProfileForm = () => {
     );
   }
 
-  // ====== HELPER CHIP TRẠNG THÁI (KHÔNG DÙNG .badge NỮA) ======
+  // ====== HELPER CHIP TRẠNG THÁI ======
 
   const baseChipStyle = {
     display: "inline-flex",
@@ -207,14 +315,19 @@ const UserProfileForm = () => {
     let bg = "#e9ecef";
     let color = "#212529";
 
-    if (status === "Đã giao") {
+    const s = (status || "").toLowerCase();
+
+    if (s.includes("hoàn thành") || s.includes("đã giao")) {
       bg = "#198754";
       color = "#fff";
-    } else if (status === "Đang giao") {
+    } else if (s.includes("đang giao") || s.includes("chuẩn bị")) {
       bg = "#0d6efd";
       color = "#fff";
-    } else if (status === "Đã huỷ") {
+    } else if (s.includes("huỷ") || s.includes("hủy")) {
       bg = "#6c757d";
+      color = "#fff";
+    } else if (s.includes("chờ xác nhận") || s.includes("xác nhận")) {
+      bg = "#0d6efd";
       color = "#fff";
     }
 
@@ -239,14 +352,20 @@ const UserProfileForm = () => {
     let color = "#212529";
     let icon = "⦿";
 
-    if (paymentStatus === "Đã thanh toán") {
+    const s = (paymentStatus || "").toLowerCase();
+
+    if (s.includes("đã thanh toán") || s.includes("đã xác nhận")) {
       bg = "#198754";
       color = "#fff";
       icon = "✔";
-    } else if (paymentStatus === "Chưa thanh toán") {
+    } else if (s.includes("chưa thanh toán") || s.includes("hoàn tiền")) {
+      bg = "#dc3545";
+      color = "#fff";
+      icon = "✖";
+    } else if (s.includes("chờ xác nhận")) {
       bg = "#ffc107";
       color = "#000";
-      icon = "✖";
+      icon = "⏳";
     }
 
     return (
@@ -509,7 +628,9 @@ const UserProfileForm = () => {
                 <th>Tổng tiền</th>
                 <th>Trạng thái đơn hàng</th>
                 <th>Trạng thái thanh toán</th>
-                <th className="text-center">Thao tác</th>
+                <th className="text-center" style={{ minWidth: 130 }}>
+                  Thao tác
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -521,17 +642,26 @@ const UserProfileForm = () => {
                 </tr>
               ) : (
                 orders.map((order) => (
-                  <tr key={order._id}>
-                    <td className="fw-semibold">{order._id}</td>
+                  <tr key={order.id}>
+                    <td className="fw-semibold">{order.code}</td>
                     <td>{order.orderDate}</td>
                     <td>
-                      {order.total.toLocaleString("vi-VN")} <sup>đ</sup>
+                      {formatCurrency(order.total)} <sup>đ</sup>
                     </td>
                     <td>{renderOrderStatusChip(order.status)}</td>
                     <td>{renderPaymentStatusChip(order.paymentStatus)}</td>
-                    <td className="text-center">
+                    <td
+                      className="text-center"
+                      style={{ minWidth: 130 }}
+                    >
                       <button
-                        className="btn btn-sm btn-outline-primary rounded-pill px-3"
+                        className="btn btn-sm btn-outline-primary"
+                        style={{
+                          borderRadius: 999,
+                          padding: "4px 12px",
+                          fontSize: "0.8rem",
+                          whiteSpace: "nowrap",
+                        }}
                         onClick={() => setSelectedOrder(order)}
                       >
                         <i className="bi bi-eye me-1"></i>
@@ -562,30 +692,31 @@ const UserProfileForm = () => {
                 <div>
                   <h6 className="mb-1 fw-semibold">
                     Chi tiết đơn hàng{" "}
-                    <span className="text-primary">#{selectedOrder._id}</span>
+                    <span className="text-primary">
+                      #{selectedOrder.code}
+                    </span>
                   </h6>
                   <small className="text-muted">
                     Ngày đặt: {selectedOrder.orderDate}
                   </small>
                 </div>
                 <button
-  type="button"
-  onClick={() => setSelectedOrder(null)}
-  style={{
-    borderRadius: 999,
-    border: "1px solid #ced4da",
-    backgroundColor: "#ffffff",
-    padding: "4px 14px",
-    fontSize: "0.8rem",
-    lineHeight: 1.2,
-    cursor: "pointer",
-    flex: "0 0 auto",
-    whiteSpace: "nowrap",
-  }}
->
-  Đóng
-</button>
-
+                  type="button"
+                  onClick={() => setSelectedOrder(null)}
+                  style={{
+                    borderRadius: 999,
+                    border: "1px solid #ced4da",
+                    backgroundColor: "#ffffff",
+                    padding: "4px 14px",
+                    fontSize: "0.8rem",
+                    lineHeight: 1.2,
+                    cursor: "pointer",
+                    flex: "0 0 auto",
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  Đóng
+                </button>
               </div>
 
               <div className="p-4 p-lg-4">
@@ -603,15 +734,12 @@ const UserProfileForm = () => {
                           </tr>
                         </thead>
                         <tbody>
-                          {selectedOrder.items.map((item, idx) => (
+                          {(selectedOrder.items || []).map((item, idx) => (
                             <tr key={idx}>
                               <td>{item.name}</td>
                               <td className="text-center">x{item.qty}</td>
                               <td className="text-end">
-                                {(item.price * item.qty).toLocaleString(
-                                  "vi-VN"
-                                )}{" "}
-                                <sup>đ</sup>
+                                {formatCurrency(item.lineTotal)} <sup>đ</sup>
                               </td>
                             </tr>
                           ))}
@@ -620,8 +748,7 @@ const UserProfileForm = () => {
                               Tổng cộng:
                             </td>
                             <td className="text-end fw-semibold text-primary">
-                              {selectedOrder.total.toLocaleString("vi-VN")}{" "}
-                              <sup>đ</sup>
+                              {formatCurrency(selectedOrder.total)} <sup>đ</sup>
                             </td>
                           </tr>
                         </tbody>
@@ -634,16 +761,16 @@ const UserProfileForm = () => {
                     <h6 className="fw-semibold mb-2">Thông tin đơn hàng</h6>
                     <div className="p-3 rounded-3 bg-white shadow-sm mb-3">
                       <div className="d-flex justify-content-between mb-2">
-                        <span className="text-muted small">Trạng thái đơn:</span>
+                        <span className="text-muted small">
+                          Trạng thái đơn:
+                        </span>
                         {renderOrderStatusChip(selectedOrder.status)}
                       </div>
                       <div className="d-flex justify-content-between mb-2">
                         <span className="text-muted small">
                           Trạng thái thanh toán:
                         </span>
-                        {renderPaymentStatusChip(
-                          selectedOrder.paymentStatus
-                        )}
+                        {renderPaymentStatusChip(selectedOrder.paymentStatus)}
                       </div>
                       <div className="d-flex justify-content-between mb-1">
                         <span className="text-muted small">Ngày đặt:</span>
@@ -656,15 +783,13 @@ const UserProfileForm = () => {
                           Tổng tiền sản phẩm:
                         </span>
                         <span className="small">
-                          {selectedOrder.total.toLocaleString("vi-VN")}{" "}
-                          <sup>đ</sup>
+                          {formatCurrency(selectedOrder.total)} <sup>đ</sup>
                         </span>
                       </div>
                       <div className="border-top pt-2 mt-2 d-flex justify-content-between">
                         <span className="fw-semibold small">Thành tiền:</span>
                         <span className="fw-semibold text-primary">
-                          {selectedOrder.total.toLocaleString("vi-VN")}{" "}
-                          <sup>đ</sup>
+                          {formatCurrency(selectedOrder.total)} <sup>đ</sup>
                         </span>
                       </div>
                     </div>
@@ -724,9 +849,10 @@ const UserProfileForm = () => {
               </div>
             </div>
 
-            <p className="mt-1 mb-0 text-muted small">
-              * Dữ liệu đang là demo – sau này thay bằng API thật từ backend.
-            </p>
+            {/* <p className="mt-1 mb-0 text-muted small">
+              * Dữ liệu đơn hàng lấy từ API /api/admindonhang, lọc theo user
+              đang đăng nhập (trường <code>user</code> trong JSON).
+            </p> */}
           </div>
         )}
       </div>
@@ -744,7 +870,7 @@ const UserProfileForm = () => {
         minHeight: "100vh",
       }}
     >
-      <div className="container" style={{ maxWidth: "1200px" }}>
+      <div className="container" style={{ maxWidth: "100%" }}>
         <div className="row g-4">
           <div className="col-md-3">
             <div className="card border-0 shadow-sm rounded-4 p-3">

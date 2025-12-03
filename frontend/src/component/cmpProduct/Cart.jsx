@@ -16,6 +16,20 @@ import "../../assets/css/cart.css";
 export default function MainProduct() {
   const [products, setProducts] = useState([]);
 
+  // NEW: thông tin giao hàng
+  const [shippingInfo, setShippingInfo] = useState({
+    fullName: "",
+    phone: "",
+    address: "",
+  });
+
+  // NEW: phương thức thanh toán
+  const [paymentMethod, setPaymentMethod] = useState("cod"); // mặc định COD
+
+  const handleChangeShipping = (field, value) => {
+    setShippingInfo((prev) => ({ ...prev, [field]: value }));
+  };
+
   // ====== FORMAT TIỀN VND ======
   const formatVND = (value) => {
     const num =
@@ -41,7 +55,10 @@ export default function MainProduct() {
 
       try {
         localStorage.setItem("cart", JSON.stringify(normalized));
-        console.log("[Cart] products changed, saved to localStorage:", normalized);
+        console.log(
+          "[Cart] products changed, saved to localStorage:",
+          normalized
+        );
       } catch (e) {
         console.error("[Cart] Lỗi khi lưu localStorage:", e);
       }
@@ -88,9 +105,7 @@ export default function MainProduct() {
   const changeQty = (id, delta) => {
     updateCart((prev) =>
       prev.map((p) =>
-        p.id === id
-          ? { ...p, qty: Math.max(1, (p.qty || 1) + delta) }
-          : p
+        p.id === id ? { ...p, qty: Math.max(1, (p.qty || 1) + delta) } : p
       )
     );
   };
@@ -121,6 +136,7 @@ export default function MainProduct() {
     totalDiscount,
     deliveryCharge,
     finalTotal,
+    paymentMethod,
   });
 
   return (
@@ -159,9 +175,7 @@ export default function MainProduct() {
                             {/* Thông tin phiên bản: màu + dung lượng */}
                             <p className="text-muted mb-1">
                               Màu:{" "}
-                              <strong>
-                                {product.color || "Không chọn"}
-                              </strong>{" "}
+                              <strong>{product.color || "Không chọn"}</strong>{" "}
                               | Dung lượng:{" "}
                               <strong>
                                 {product.storage || "Không chọn"}
@@ -176,7 +190,9 @@ export default function MainProduct() {
                                 product.originalPrice > product.price && (
                                   <>
                                     <span className="text-muted p-discount me-2">
-                                      <s>{formatVND(product.originalPrice)}</s>
+                                      <s>
+                                        {formatVND(product.originalPrice)}
+                                      </s>
                                     </span>
                                     <span className="text-success p-off">
                                       {Math.round(
@@ -196,9 +212,7 @@ export default function MainProduct() {
                                 <button
                                   className="qty-btn-minus btn btn-outline-secondary btn-sm"
                                   type="button"
-                                  onClick={() =>
-                                    changeQty(product.id, -1)
-                                  }
+                                  onClick={() => changeQty(product.id, -1)}
                                 >
                                   <i className="bi bi-dash"></i>
                                 </button>
@@ -213,9 +227,7 @@ export default function MainProduct() {
                                 <button
                                   className="qty-btn-plus btn btn-outline-secondary btn-sm"
                                   type="button"
-                                  onClick={() =>
-                                    changeQty(product.id, 1)
-                                  }
+                                  onClick={() => changeQty(product.id, 1)}
                                 >
                                   <i className="bi bi-plus"></i>
                                 </button>
@@ -247,9 +259,100 @@ export default function MainProduct() {
                 </div>
               </div>
 
-              {/* Thông tin thanh toán */}
+              {/* Cột phải: thông tin nhận hàng + thanh toán + mã giảm giá */}
               <div className="col-lg-4">
-                <div className="card bg-white">
+                {/* Địa chỉ giao hàng */}
+                <div className="mt-0">
+                  <div className="card ship-card">
+                    <div className="ship-header d-flex align-items-center">
+                      <div className="ship-header-icon me-2">
+                        <i className="bi bi-geo-alt"></i>
+                      </div>
+                      <div>
+                        <div className="ship-header-title">
+                          Thông tin nhận hàng
+                        </div>
+                        <div className="ship-header-subtitle">
+                          Điền chính xác để giao nhanh hơn
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="ship-body">
+                      <div className="row g-2 mb-3">
+                        <div className="col-md-6">
+                          <label className="form-label ship-label">
+                            Họ tên
+                          </label>
+                          <div className="ship-input-wrap">
+                            <span className="ship-input-icon">
+                              <i className="bi bi-person"></i>
+                            </span>
+                            <input
+                              type="text"
+                              className="form-control form-control-sm ship-input"
+                              placeholder="Nguyễn Văn A"
+                              value={shippingInfo.fullName}
+                              onChange={(e) =>
+                                handleChangeShipping(
+                                  "fullName",
+                                  e.target.value
+                                )
+                              }
+                            />
+                          </div>
+                        </div>
+
+                        <div className="col-md-6">
+                          <label className="form-label ship-label">
+                            Điện thoại
+                          </label>
+                          <div className="ship-input-wrap">
+                            <span className="ship-input-icon">
+                              <i className="bi bi-telephone"></i>
+                            </span>
+                            <input
+                              type="tel"
+                              className="form-control form-control-sm ship-input"
+                              placeholder="09xx xxx xxx"
+                              value={shippingInfo.phone}
+                              onChange={(e) =>
+                                handleChangeShipping("phone", e.target.value)
+                              }
+                            />
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="mb-1">
+                        <label className="form-label ship-label">
+                          Địa chỉ
+                        </label>
+                        <div className="ship-input-wrap">
+                          <span className="ship-input-icon">
+                            <i className="bi bi-house"></i>
+                          </span>
+                          <textarea
+                            className="form-control form-control-sm ship-input ship-textarea"
+                            rows={2}
+                            placeholder="Số nhà, đường, phường/xã, quận/huyện, tỉnh"
+                            value={shippingInfo.address}
+                            onChange={(e) =>
+                              handleChangeShipping("address", e.target.value)
+                            }
+                          />
+                        </div>
+                      </div>
+
+                      <small className="text-muted ship-hint">
+                        Ghi rõ số nhà và tên đường để shipper dễ tìm.
+                      </small>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Chi tiết thanh toán */}
+                <div className="card bg-white mt-3">
                   <div className="card-header bg-white px-4">
                     <h2>Chi tiết thanh toán</h2>
                   </div>
@@ -264,9 +367,7 @@ export default function MainProduct() {
                         </span>
                       </div>
                       <div className="d-flex justify-content-between mt-2">
-                        <span className="p-summary-title">
-                          Giảm giá
-                        </span>
+                        <span className="p-summary-title">Giảm giá</span>
                         <span className="p-summary-price text-danger">
                           -{formatVND(totalDiscount)}
                         </span>
@@ -287,6 +388,55 @@ export default function MainProduct() {
                           {formatVND(finalTotal)}
                         </span>
                       </div>
+
+                      {/* Chọn phương thức thanh toán */}
+                      <div className="mt-3 border-top pt-3">
+                        <div className="fw-semibold mb-2">
+                          Chọn phương thức thanh toán
+                        </div>
+
+                        <div className="form-check">
+                          <input
+                            className="form-check-input"
+                            type="radio"
+                            name="paymentMethod"
+                            id="payment-cod"
+                            value="cod"
+                            checked={paymentMethod === "cod"}
+                            onChange={(e) =>
+                              setPaymentMethod(e.target.value)
+                            }
+                          />
+                          <label
+                            className="form-check-label"
+                            htmlFor="payment-cod"
+                          >
+                            Thanh toán khi nhận hàng (COD)
+                          </label>
+                        </div>
+
+                        <div className="form-check mt-1">
+                          <input
+                            className="form-check-input"
+                            type="radio"
+                            name="paymentMethod"
+                            id="payment-bank"
+                            value="bank"
+                            checked={paymentMethod === "bank"}
+                            onChange={(e) =>
+                              setPaymentMethod(e.target.value)
+                            }
+                          />
+                          <label
+                            className="form-check-label"
+                            htmlFor="payment-bank"
+                          >
+                            Chuyển khoản ngân hàng
+                          </label>
+                        </div>
+
+                        {/* Có thể thêm các phương thức khác ở đây */}
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -303,16 +453,14 @@ export default function MainProduct() {
                         className="form-control"
                         placeholder="Nhập mã giảm giá"
                       />
-                      <button
-                        type="submit"
-                        className="btn btn-secondary"
-                      >
+                      <button type="submit" className="btn btn-secondary">
                         Áp dụng
                       </button>
                     </div>
                   </form>
                 </div>
 
+                {/* Nút thanh toán */}
                 <div className="checkout-btn mt-4">
                   <button className="btn btn-primary btn-lg w-100">
                     Tiếp tục thanh toán

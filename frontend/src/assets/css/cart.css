@@ -159,3 +159,87 @@
 .cart-page .checkout-btn .btn {
   font-weight: 500;
 }
+/* Card thông tin nhận hàng: đơn giản, sáng, không quá màu mè */
+.ship-card {
+  border-radius: 12px;
+  border: 1px solid #e5e7eb;
+  padding: 14px 16px 16px;
+}
+
+/* Header */
+.ship-header {
+  margin-bottom: 12px;
+}
+
+.ship-header-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  border: 1px solid #e5e7eb;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+}
+
+.ship-header-title {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.ship-header-subtitle {
+  font-size: 12px;
+  color: #6b7280;
+}
+
+/* Label + input */
+.ship-body {
+  font-size: 14px;
+}
+
+.ship-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: #374151;
+  margin-bottom: 4px;
+}
+
+/* Icon trong input */
+.ship-input-wrap {
+  position: relative;
+}
+
+.ship-input-icon {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 14px;
+  color: #9ca3af;
+  pointer-events: none;
+}
+
+/* Input / textarea dùng chung */
+.ship-input {
+  padding-left: 32px !important;
+  border-radius: 999px;
+}
+
+.ship-textarea {
+  border-radius: 10px;
+  min-height: 68px;
+  resize: vertical;
+}
+
+/* Hint nhỏ dưới cùng */
+.ship-hint {
+  display: block;
+  margin-top: 4px;
+  font-size: 11px;
+}
+
+/* Focus nhẹ, theo tông chung */
+.ship-card .form-control:focus {
+  border-color: #ced4da; /* giữ gần với bootstrap */
+  box-shadow: 0 0 0 0.15rem rgba(0, 123, 255, 0.15);
+}

@@ -678,7 +678,7 @@ export default function ProductCategoryAdmin({
                                       </strong>
                                       {p._raw.flashSale?.isActive &&
                                         new Date(p._raw.flashSale.endTime) >
-                                        new Date() && (
+                                          new Date() && (
                                           <span className="badge bg-danger text-white mt-1">
                                             Flash Sale
                                           </span>
@@ -728,8 +728,9 @@ export default function ProductCategoryAdmin({
                                         onClick={() => toggleExpand(p.id)}
                                       >
                                         <i
-                                          className={`fas fa-chevron-down ${isExpanded ? "fa-rotate-180" : ""
-                                            }`}
+                                          className={`fas fa-chevron-down ${
+                                            isExpanded ? "fa-rotate-180" : ""
+                                          }`}
                                           style={{
                                             fontSize: "1.5rem",
                                             transition: "0.3s",
@@ -784,9 +785,9 @@ export default function ProductCategoryAdmin({
                                               parsePrice(v.discountPercent) +
                                               (p._raw.flashSale?.isActive
                                                 ? parsePrice(
-                                                  p._raw.flashSale
-                                                    .discountPercent
-                                                )
+                                                    p._raw.flashSale
+                                                      .discountPercent
+                                                  )
                                                 : 0);
                                             const finalPrice = Math.round(
                                               price * (1 - discount / 100)
@@ -1003,9 +1004,14 @@ export default function ProductCategoryAdmin({
                     </h5>
 
                     {/* DANH MỤC PHỤ KIỆN – HIỆN RIÊNG */}
-                    {categoryMatches.some(m =>
-                      (currentCategory?.slug || "").toLowerCase().includes(m) ||
-                      (currentCategory?.category_name || "").toLowerCase().includes(m)
+                    {categoryMatches.some(
+                      (m) =>
+                        (currentCategory?.slug || "")
+                          .toLowerCase()
+                          .includes(m) ||
+                        (currentCategory?.category_name || "")
+                          .toLowerCase()
+                          .includes(m)
                     ) ? (
                       <div className="row g-4">
                         <div className="col-md-6">
@@ -1014,7 +1020,9 @@ export default function ProductCategoryAdmin({
                             type="text"
                             className="form-control"
                             value={form.specifications.material || ""}
-                            onChange={e => updateSpec("material", e.target.value)}
+                            onChange={(e) =>
+                              updateSpec("material", e.target.value)
+                            }
                             placeholder="Silicone, Da thật, Nhựa TPU, Kính cường lực..."
                           />
                         </div>
@@ -1023,8 +1031,12 @@ export default function ProductCategoryAdmin({
                           <input
                             type="text"
                             className="form-control"
-                            value={(form.specifications.accessoryColors || []).join(", ")}
-                            onChange={e => updateSpecArray("accessoryColors", e.target.value)}
+                            value={(
+                              form.specifications.accessoryColors || []
+                            ).join(", ")}
+                            onChange={(e) =>
+                              updateSpecArray("accessoryColors", e.target.value)
+                            }
                             placeholder="Đen, Trắng, Xanh lá, Hồng..."
                           />
                         </div>
@@ -1034,7 +1046,9 @@ export default function ProductCategoryAdmin({
                             type="text"
                             className="form-control"
                             value={form.specifications.accessoryType || ""}
-                            onChange={e => updateSpec("accessoryType", e.target.value)}
+                            onChange={(e) =>
+                              updateSpec("accessoryType", e.target.value)
+                            }
                             placeholder="Ốp lưng, Cáp sạc, Sạc dự phòng, Tai nghe..."
                           />
                         </div>
@@ -1044,7 +1058,9 @@ export default function ProductCategoryAdmin({
                             type="text"
                             className="form-control"
                             value={form.specifications.compatibleWith || ""}
-                            onChange={e => updateSpec("compatibleWith", e.target.value)}
+                            onChange={(e) =>
+                              updateSpec("compatibleWith", e.target.value)
+                            }
                             placeholder="iPhone 15, iPhone 14 Pro, AirPods Pro..."
                           />
                         </div>
@@ -1054,7 +1070,9 @@ export default function ProductCategoryAdmin({
                             type="text"
                             className="form-control"
                             value={form.specifications.protection || ""}
-                            onChange={e => updateSpec("protection", e.target.value)}
+                            onChange={(e) =>
+                              updateSpec("protection", e.target.value)
+                            }
                             placeholder="Chống rơi 2m, IP68, Military Grade..."
                           />
                         </div>
@@ -1064,7 +1082,9 @@ export default function ProductCategoryAdmin({
                             type="text"
                             className="form-control"
                             value={form.specifications.power || ""}
-                            onChange={e => updateSpec("power", e.target.value)}
+                            onChange={(e) =>
+                              updateSpec("power", e.target.value)
+                            }
                             placeholder="20W, 30W, 10000mAh, 20000mAh..."
                           />
                         </div>
@@ -1074,7 +1094,7 @@ export default function ProductCategoryAdmin({
                             className="form-control"
                             rows="2"
                             value={form.specifications.note || ""}
-                            onChange={e => updateSpec("note", e.target.value)}
+                            onChange={(e) => updateSpec("note", e.target.value)}
                             placeholder="Hỗ trợ sạc nhanh PD, MagSafe, chống trầy xước, vân tay..."
                           />
                         </div>
@@ -1084,59 +1104,492 @@ export default function ProductCategoryAdmin({
                         {/* iPHONE / MAC MINI / MAC STUDIO */}
                         {(specType === "phone" || specType === "macmini") && (
                           <div className="row g-4">
-                            <div className="col-md-6"><label>Màn hình</label><input type="text" className="form-control" value={form.specifications.screen || ""} onChange={e => updateSpec("screen", e.target.value)} placeholder="6.7 inch, Super Retina XDR OLED" /></div>
-                            <div className="col-md-6"><label>Chip</label><input type="text" className="form-control" value={form.specifications.chipset || ""} onChange={e => updateSpec("chipset", e.target.value)} placeholder="Apple A18 Pro / M2 Ultra" /></div>
-                            <div className="col-md-6"><label>RAM</label><input type="text" className="form-control" value={form.specifications.ram || ""} onChange={e => updateSpec("ram", e.target.value)} placeholder="8GB / 16GB / 24GB" /></div>
-                            <div className="col-md-6"><label>Pin</label><input type="text" className="form-control" value={form.specifications.battery || ""} onChange={e => updateSpec("battery", e.target.value)} placeholder="4700 mAh" /></div>
-                            <div className="col-md-6"><label>Camera</label><input type="text" className="form-control" value={form.specifications.camera || ""} onChange={e => updateSpec("camera", e.target.value)} placeholder="48MP + 12MP + 12MP" /></div>
-                            <div className="col-12"><label>Màu sắc có sẵn</label><input type="text" className="form-control" value={(form.specifications.Colors || []).join(", ")} onChange={e => updateSpecArray("Colors", e.target.value)} placeholder="Đen Titan, Trắng Titan..." /></div>
-                            <div className="col-12"><label>Dung lượng</label><input type="text" className="form-control" value={(form.specifications.Storages || []).join(", ")} onChange={e => updateSpecArray("Storages", e.target.value)} placeholder="128GB, 256GB, 512GB, 1TB" /></div>
+                            <div className="col-md-6">
+                              <label>Màn hình</label>
+                              <input
+                                type="text"
+                                className="form-control"
+                                value={form.specifications.screen || ""}
+                                onChange={(e) =>
+                                  updateSpec("screen", e.target.value)
+                                }
+                                placeholder="6.7 inch, Super Retina XDR OLED"
+                              />
+                            </div>
+                            <div className="col-md-6">
+                              <label>Chip</label>
+                              <input
+                                type="text"
+                                className="form-control"
+                                value={form.specifications.chipset || ""}
+                                onChange={(e) =>
+                                  updateSpec("chipset", e.target.value)
+                                }
+                                placeholder="Apple A18 Pro / M2 Ultra"
+                              />
+                            </div>
+                            <div className="col-md-6">
+                              <label>RAM</label>
+                              <input
+                                type="text"
+                                className="form-control"
+                                value={form.specifications.ram || ""}
+                                onChange={(e) =>
+                                  updateSpec("ram", e.target.value)
+                                }
+                                placeholder="8GB / 16GB / 24GB"
+                              />
+                            </div>
+                            <div className="col-md-6">
+                              <label>Pin</label>
+                              <input
+                                type="text"
+                                className="form-control"
+                                value={form.specifications.battery || ""}
+                                onChange={(e) =>
+                                  updateSpec("battery", e.target.value)
+                                }
+                                placeholder="4700 mAh"
+                              />
+                            </div>
+                            <div className="col-md-6">
+                              <label>Camera</label>
+                              <input
+                                type="text"
+                                className="form-control"
+                                value={form.specifications.camera || ""}
+                                onChange={(e) =>
+                                  updateSpec("camera", e.target.value)
+                                }
+                                placeholder="48MP + 12MP + 12MP"
+                              />
+                            </div>
+                            <div className="col-12">
+                              <label>Màu sắc có sẵn</label>
+                              <input
+                                type="text"
+                                className="form-control"
+                                value={(form.specifications.Colors || []).join(
+                                  ", "
+                                )}
+                                onChange={(e) =>
+                                  updateSpecArray("Colors", e.target.value)
+                                }
+                                placeholder="Đen Titan, Trắng Titan..."
+                              />
+                            </div>
+                            <div className="col-12">
+                              <label>Dung lượng</label>
+                              <input
+                                type="text"
+                                className="form-control"
+                                value={(
+                                  form.specifications.Storages || []
+                                ).join(", ")}
+                                onChange={(e) =>
+                                  updateSpecArray("Storages", e.target.value)
+                                }
+                                placeholder="128GB, 256GB, 512GB, 1TB"
+                              />
+                            </div>
                           </div>
                         )}
 
                         {/* APPLE WATCH */}
                         {specType === "watch" && (
                           <div className="row g-4">
-                            <div className="col-md-6"><label>Kích thước vỏ</label><input type="text" className="form-control" value={(form.specifications.watchCaseSize || []).join(", ")} onChange={e => updateSpecArray("watchCaseSize", e.target.value)} placeholder="41mm, 45mm, 49mm" /></div>
-                            <div className="col-md-6"><label>Chip</label><input type="text" className="form-control" value={form.specifications.watchChipset || ""} onChange={e => updateSpec("watchChipset", e.target.value)} placeholder="S9 / S10" /></div>
-                            <div className="col-md-6"><label>Màn hình</label><input type="text" className="form-control" value={form.specifications.watchDisplay || ""} onChange={e => updateSpec("watchDisplay", e.target.value)} placeholder="Always-On Retina LTPO OLED" /></div>
-                            <div className="col-md-6"><label>Chống nước</label><input type="text" className="form-control" value={form.specifications.watchWaterResistance || ""} onChange={e => updateSpec("watchWaterResistance", e.target.value)} placeholder="50m, IP6X" /></div>
-                            <div className="col-12"><label>Chất liệu dây</label><input type="text" className="form-control" value={(form.specifications.watchBandMaterial || []).join(", ")} onChange={e => updateSpecArray("watchBandMaterial", e.target.value)} placeholder="Fluoroelastomer, Leather..." /></div>
-                            <div className="col-12"><label>Màu sắc</label><input type="text" className="form-control" value={(form.specifications.watchColors || []).join(", ")} onChange={e => updateSpecArray("watchColors", e.target.value)} placeholder="Midnight, Starlight..." /></div>
+                            <div className="col-md-6">
+                              <label>Kích thước vỏ</label>
+                              <input
+                                type="text"
+                                className="form-control"
+                                value={(
+                                  form.specifications.watchCaseSize || []
+                                ).join(", ")}
+                                onChange={(e) =>
+                                  updateSpecArray(
+                                    "watchCaseSize",
+                                    e.target.value
+                                  )
+                                }
+                                placeholder="41mm, 45mm, 49mm"
+                              />
+                            </div>
+                            <div className="col-md-6">
+                              <label>Chip</label>
+                              <input
+                                type="text"
+                                className="form-control"
+                                value={form.specifications.watchChipset || ""}
+                                onChange={(e) =>
+                                  updateSpec("watchChipset", e.target.value)
+                                }
+                                placeholder="S9 / S10"
+                              />
+                            </div>
+                            <div className="col-md-6">
+                              <label>Màn hình</label>
+                              <input
+                                type="text"
+                                className="form-control"
+                                value={form.specifications.watchDisplay || ""}
+                                onChange={(e) =>
+                                  updateSpec("watchDisplay", e.target.value)
+                                }
+                                placeholder="Always-On Retina LTPO OLED"
+                              />
+                            </div>
+                            <div className="col-md-6">
+                              <label>Chống nước</label>
+                              <input
+                                type="text"
+                                className="form-control"
+                                value={
+                                  form.specifications.watchWaterResistance || ""
+                                }
+                                onChange={(e) =>
+                                  updateSpec(
+                                    "watchWaterResistance",
+                                    e.target.value
+                                  )
+                                }
+                                placeholder="50m, IP6X"
+                              />
+                            </div>
+                            <div className="col-12">
+                              <label>Chất liệu dây</label>
+                              <input
+                                type="text"
+                                className="form-control"
+                                value={(
+                                  form.specifications.watchBandMaterial || []
+                                ).join(", ")}
+                                onChange={(e) =>
+                                  updateSpecArray(
+                                    "watchBandMaterial",
+                                    e.target.value
+                                  )
+                                }
+                                placeholder="Fluoroelastomer, Leather..."
+                              />
+                            </div>
+                            <div className="col-12">
+                              <label>Màu sắc</label>
+                              <input
+                                type="text"
+                                className="form-control"
+                                value={(
+                                  form.specifications.watchColors || []
+                                ).join(", ")}
+                                onChange={(e) =>
+                                  updateSpecArray("watchColors", e.target.value)
+                                }
+                                placeholder="Midnight, Starlight..."
+                              />
+                            </div>
                           </div>
                         )}
 
                         {/* MÀN HÌNH / MONITOR */}
                         {specType === "monitor" && (
                           <div className="row g-4">
-                            <div className="col-md-6"><label>Kích thước</label><input type="text" className="form-control" value={form.specifications.monitorSize || ""} onChange={e => updateSpec("monitorSize", e.target.value)} placeholder="27 inch, Studio Display" /></div>
-                            <div className="col-md-6"><label>Độ phân giải</label><input type="text" className="form-control" value={form.specifications.resolution || ""} onChange={e => updateSpec("resolution", e.target.value)} placeholder="5K, 6K" /></div>
-                            <div className="col-md-6"><label>Tấm nền</label><input type="text" className="form-control" value={form.specifications.panelType || ""} onChange={e => updateSpec("panelType", e.target.value)} placeholder="Retina, mini-LED" /></div>
-                            <div className="col-md-6"><label>Tần số quét</label><input type="text" className="form-control" value={form.specifications.refreshRate || ""} onChange={e => updateSpec("refreshRate", e.target.value)} placeholder="60Hz, 120Hz" /></div>
-                            <div className="col-md-6"><label>Độ sáng</label><input type="text" className="form-control" value={form.specifications.brightness || ""} onChange={e => updateSpec("brightness", e.target.value)} placeholder="1000 nits" /></div>
-                            <div className="col-md-6"><label>Cổng kết nối</label><input type="text" className="form-control" value={form.specifications.ports || ""} onChange={e => updateSpec("ports", e.target.value)} placeholder="Thunderbolt 4, USB-C" /></div>
+                            <div className="col-md-6">
+                              <label>Kích thước</label>
+                              <input
+                                type="text"
+                                className="form-control"
+                                value={form.specifications.monitorSize || ""}
+                                onChange={(e) =>
+                                  updateSpec("monitorSize", e.target.value)
+                                }
+                                placeholder="27 inch, Studio Display"
+                              />
+                            </div>
+                            <div className="col-md-6">
+                              <label>Độ phân giải</label>
+                              <input
+                                type="text"
+                                className="form-control"
+                                value={form.specifications.resolution || ""}
+                                onChange={(e) =>
+                                  updateSpec("resolution", e.target.value)
+                                }
+                                placeholder="5K, 6K"
+                              />
+                            </div>
+                            <div className="col-md-6">
+                              <label>Tấm nền</label>
+                              <input
+                                type="text"
+                                className="form-control"
+                                value={form.specifications.panelType || ""}
+                                onChange={(e) =>
+                                  updateSpec("panelType", e.target.value)
+                                }
+                                placeholder="Retina, mini-LED"
+                              />
+                            </div>
+                            <div className="col-md-6">
+                              <label>Tần số quét</label>
+                              <input
+                                type="text"
+                                className="form-control"
+                                value={form.specifications.refreshRate || ""}
+                                onChange={(e) =>
+                                  updateSpec("refreshRate", e.target.value)
+                                }
+                                placeholder="60Hz, 120Hz"
+                              />
+                            </div>
+                            <div className="col-md-6">
+                              <label>Độ sáng</label>
+                              <input
+                                type="text"
+                                className="form-control"
+                                value={form.specifications.brightness || ""}
+                                onChange={(e) =>
+                                  updateSpec("brightness", e.target.value)
+                                }
+                                placeholder="1000 nits"
+                              />
+                            </div>
+                            <div className="col-md-6">
+                              <label>Cổng kết nối</label>
+                              <input
+                                type="text"
+                                className="form-control"
+                                value={form.specifications.ports || ""}
+                                onChange={(e) =>
+                                  updateSpec("ports", e.target.value)
+                                }
+                                placeholder="Thunderbolt 4, USB-C"
+                              />
+                            </div>
                           </div>
                         )}
 
                         {/* AIRPODS */}
                         {specType === "airpods" && (
                           <div className="row g-4">
-                            <div className="col-md-6"><label>Chip</label><input type="text" className="form-control" value={form.specifications.airpodsChip || ""} onChange={e => updateSpec("airpodsChip", e.target.value)} placeholder="H2" /></div>
-                            <div className="col-md-6"><label>Chống nước</label><input type="text" className="form-control" value={form.specifications.waterResistance || ""} onChange={e => updateSpec("waterResistance", e.target.value)} placeholder="IP54" /></div>
-                            <div className="col-md-6"><label>Thời lượng pin</label><input type="text" className="form-control" value={form.specifications.batteryLife || ""} onChange={e => updateSpec("batteryLife", e.target.value)} placeholder="6 giờ (30 giờ với hộp)" /></div>
-                            <div className="col-md-6"><label>Âm thanh không gian</label><input type="text" className="form-control" value={form.specifications.spatialAudio || ""} onChange={e => updateSpec("spatialAudio", e.target.value)} placeholder="Có" /></div>
-                            <div className="col-md-6"><label>Chống ồn chủ động</label><input type="text" className="form-control" value={form.specifications.anc || ""} onChange={e => updateSpec("anc", e.target.value)} placeholder="Có" /></div>
-                            <div className="col-12"><label>Màu sắc</label><input type="text" className="form-control" value={(form.specifications.airpodsColors || []).join(", ")} onChange={e => updateSpecArray("airpodsColors", e.target.value)} placeholder="Trắng" /></div>
+                            <div className="col-md-6">
+                              <label>Chip</label>
+                              <input
+                                type="text"
+                                className="form-control"
+                                value={form.specifications.airpodsChip || ""}
+                                onChange={(e) =>
+                                  updateSpec("airpodsChip", e.target.value)
+                                }
+                                placeholder="H2"
+                              />
+                            </div>
+                            <div className="col-md-6">
+                              <label>Chống nước</label>
+                              <input
+                                type="text"
+                                className="form-control"
+                                value={
+                                  form.specifications.waterResistance || ""
+                                }
+                                onChange={(e) =>
+                                  updateSpec("waterResistance", e.target.value)
+                                }
+                                placeholder="IP54"
+                              />
+                            </div>
+                            <div className="col-md-6">
+                              <label>Thời lượng pin</label>
+                              <input
+                                type="text"
+                                className="form-control"
+                                value={form.specifications.batteryLife || ""}
+                                onChange={(e) =>
+                                  updateSpec("batteryLife", e.target.value)
+                                }
+                                placeholder="6 giờ (30 giờ với hộp)"
+                              />
+                            </div>
+                            <div className="col-md-6">
+                              <label>Âm thanh không gian</label>
+                              <input
+                                type="text"
+                                className="form-control"
+                                value={form.specifications.spatialAudio || ""}
+                                onChange={(e) =>
+                                  updateSpec("spatialAudio", e.target.value)
+                                }
+                                placeholder="Có"
+                              />
+                            </div>
+                            <div className="col-md-6">
+                              <label>Chống ồn chủ động</label>
+                              <input
+                                type="text"
+                                className="form-control"
+                                value={form.specifications.anc || ""}
+                                onChange={(e) =>
+                                  updateSpec("anc", e.target.value)
+                                }
+                                placeholder="Có"
+                              />
+                            </div>
+                            <div className="col-12">
+                              <label>Màu sắc</label>
+                              <input
+                                type="text"
+                                className="form-control"
+                                value={(
+                                  form.specifications.airpodsColors || []
+                                ).join(", ")}
+                                onChange={(e) =>
+                                  updateSpecArray(
+                                    "airpodsColors",
+                                    e.target.value
+                                  )
+                                }
+                                placeholder="Trắng"
+                              />
+                            </div>
                           </div>
                         )}
 
                         {/* APPLE PENCIL */}
                         {specType === "pencil" && (
                           <div className="row g-4">
-                            <div className="col-md-6"><label>Thế hệ</label><input type="text" className="form-control" value={form.specifications.pencilGeneration || ""} onChange={e => updateSpec("pencilGeneration", e.target.value)} placeholder="2nd Generation, USB-C" /></div>
-                            <div className="col-md-6"><label>Sạc</label><input type="text" className="form-control" value={form.specifications.charging || ""} onChange={e => updateSpec("charging", e.target.value)} placeholder="Không dây, USB-C" /></div>
-                            <div className="col-md-6"><label>Tính năng</label><input type="text" className="form-control" value={form.specifications.pencilFeatures || ""} onChange={e => updateSpec("pencilFeatures", e.target.value)} placeholder="Tilt, Pressure, Hover" /></div>
-                            <div className="col-12"><label>Tương thích</label><input type="text" className="form-control" value={form.specifications.compatibility || ""} onChange={e => updateSpec("compatibility", e.target.value)} placeholder="iPad Pro, iPad Air..." /></div>
+                            <div className="col-md-6">
+                              <label>Thế hệ</label>
+                              <input
+                                type="text"
+                                className="form-control"
+                                value={
+                                  form.specifications.pencilGeneration || ""
+                                }
+                                onChange={(e) =>
+                                  updateSpec("pencilGeneration", e.target.value)
+                                }
+                                placeholder="2nd Generation, USB-C"
+                              />
+                            </div>
+                            <div className="col-md-6">
+                              <label>Sạc</label>
+                              <input
+                                type="text"
+                                className="form-control"
+                                value={form.specifications.charging || ""}
+                                onChange={(e) =>
+                                  updateSpec("charging", e.target.value)
+                                }
+                                placeholder="Không dây, USB-C"
+                              />
+                            </div>
+                            <div className="col-md-6">
+                              <label>Tính năng</label>
+                              <input
+                                type="text"
+                                className="form-control"
+                                value={form.specifications.pencilFeatures || ""}
+                                onChange={(e) =>
+                                  updateSpec("pencilFeatures", e.target.value)
+                                }
+                                placeholder="Tilt, Pressure, Hover"
+                              />
+                            </div>
+                            <div className="col-12">
+                              <label>Tương thích</label>
+                              <input
+                                type="text"
+                                className="form-control"
+                                value={form.specifications.compatibility || ""}
+                                onChange={(e) =>
+                                  updateSpec("compatibility", e.target.value)
+                                }
+                                placeholder="iPad Pro, iPad Air..."
+                              />
+                            </div>
+                          </div>
+                        )}
+                        {/* Phụ kiện */}
+                        {specType === "phukien" && (
+                          <div className="row g-4">
+                            <div className="col-md-6">
+                              <label>Chip</label>
+                              <input
+                                type="text"
+                                className="form-control"
+                                value={form.specifications.airpodsChip || ""}
+                                onChange={(e) =>
+                                  updateSpec("airpodsChip", e.target.value)
+                                }
+                                placeholder="H2"
+                              />
+                            </div>
+                            <div className="col-md-6">
+                              <label>Chống nước</label>
+                              <input
+                                type="text"
+                                className="form-control"
+                                value={
+                                  form.specifications.waterResistance || ""
+                                }
+                                onChange={(e) =>
+                                  updateSpec("waterResistance", e.target.value)
+                                }
+                                placeholder="IP54"
+                              />
+                            </div>
+                            <div className="col-md-6">
+                              <label>Thời lượng pin</label>
+                              <input
+                                type="text"
+                                className="form-control"
+                                value={form.specifications.batteryLife || ""}
+                                onChange={(e) =>
+                                  updateSpec("batteryLife", e.target.value)
+                                }
+                                placeholder="6 giờ (30 giờ với hộp)"
+                              />
+                            </div>
+                            <div className="col-md-6">
+                              <label>Âm thanh không gian</label>
+                              <input
+                                type="text"
+                                className="form-control"
+                                value={form.specifications.spatialAudio || ""}
+                                onChange={(e) =>
+                                  updateSpec("spatialAudio", e.target.value)
+                                }
+                                placeholder="Có"
+                              />
+                            </div>
+                            <div className="col-md-6">
+                              <label>Chống ồn chủ động</label>
+                              <input
+                                type="text"
+                                className="form-control"
+                                value={form.specifications.anc || ""}
+                                onChange={(e) =>
+                                  updateSpec("anc", e.target.value)
+                                }
+                                placeholder="Có"
+                              />
+                            </div>
+                            <div className="col-12">
+                              <label>Màu sắc</label>
+                              <input
+                                type="text"
+                                className="form-control"
+                                value={(
+                                  form.specifications.airpodsColors || []
+                                ).join(", ")}
+                                onChange={(e) =>
+                                  updateSpecArray(
+                                    "airpodsColors",
+                                    e.target.value
+                                  )
+                                }
+                                placeholder="Trắng"
+                              />
+                            </div>
                           </div>
                         )}
                       </>
@@ -1185,10 +1638,11 @@ export default function ProductCategoryAdmin({
                                 onClick={() =>
                                   updateVariant(idx, "color", c.name)
                                 }
-                                className={`border rounded px-3 py-2 text-center cursor-pointer small transition-all ${v.color === c.name
+                                className={`border rounded px-3 py-2 text-center cursor-pointer small transition-all ${
+                                  v.color === c.name
                                     ? "ring-3 ring-primary bg-primary text-white shadow-lg"
                                     : "hover:shadow-md"
-                                  }`}
+                                }`}
                                 style={{ minWidth: 100 }}
                               >
                                 <div
@@ -1206,10 +1660,11 @@ export default function ProductCategoryAdmin({
                               onClick={() =>
                                 updateVariant(idx, "color", "other")
                               }
-                              className={`border rounded px-4 py-2 d-flex align-items-center justify-content-center cursor-pointer transition-all ${v.color === "other"
+                              className={`border rounded px-4 py-2 d-flex align-items-center justify-content-center cursor-pointer transition-all ${
+                                v.color === "other"
                                   ? "ring-3 ring-danger bg-danger text-white"
                                   : "hover:shadow-md"
-                                }`}
+                              }`}
                               style={{ minWidth: 100, height: 68 }}
                             >
                               + Khác
@@ -1480,8 +1935,8 @@ export default function ProductCategoryAdmin({
                     {submitting
                       ? "Đang lưu..."
                       : modalMode === "create"
-                        ? "Tạo sản phẩm"
-                        : "Cập nhật"}
+                      ? "Tạo sản phẩm"
+                      : "Cập nhật"}
                   </button>
                 </div>
               </form>
