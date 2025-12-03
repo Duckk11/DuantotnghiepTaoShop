@@ -669,9 +669,9 @@ export default function PostManager() {
   // ==================== HELPER COMPONENTS ====================
   const StatusBadge = ({ status }) => {
     const s = (status || "").toString().toLowerCase();
-    if (s === "published") return <span className="badge badge-success px-3 py-2">Đã đăng</span>;
-    if (s === "draft") return <span className="badge badge-warning px-3 py-2">Bản nháp</span>;
-    return <span className="badge badge-secondary px-3 py-2">Không xác định</span>;
+    if (s === "published") return <span className=" badge-success px-3 py-2">Đã đăng</span>;
+    if (s === "draft") return <span className=" badge-warning px-3 py-2">Bản nháp</span>;
+    return <span className=" badge-secondary px-3 py-2">Không xác định</span>;
   };
 
   const Thumbnail = ({ url, title }) => {

@@ -1,9 +1,7 @@
 
-
-
 // src/controllers/donhangController.js
 import mongoose from "mongoose";
-import DonHang from "../models/admindonhang.js";
+import DonHang from "../models/admindonhang.js"; 
 import Product from "../models/product.js";
 import User from "../models/users.js";
 import fs from "fs";
@@ -44,13 +42,14 @@ const getPriceFromProductOrVariant = (variant, product) => {
   return { giaGoc: giaGocProduct, giaKhuyenMai: discountProduct, giaBan, source: "product" };
 };
 
+// ==================== TẠO ĐƠN HÀNG (CẬP NHẬT ĐẦY ĐỦ THANH TOÁN) ====================
 export const taoDonHang = async (req, res) => {
   try {
     if (!req.user?._id) {
       return res.status(401).json({ success: false, message: "Vui lòng đăng nhập!" });
     }
 
-    const user = await User.findById(req.user._id).select("name email soDienThoai").lean();
+    const user = await User.findById(req.user._id).select("name email phoneNumber").lean();
     if (!user) return res.status(401).json({ success: false, message: "Tài khoản không tồn tại!" });
 
     let itemsRaw = typeof req.body.items === "string" ? JSON.parse(req.body.items) : req.body.items;
@@ -70,9 +69,7 @@ export const taoDonHang = async (req, res) => {
     }
 
     const items = [];
-
-    for (let i = 0; i < itemsRaw.length; i++) {
-      const item = itemsRaw[i];
+    for (let item of itemsRaw) {
       const rawId = item.product?.toString().trim();
       const soLuong = Number(item.soLuong) || 1;
 
@@ -98,14 +95,11 @@ export const taoDonHang = async (req, res) => {
         return Array.isArray(arr) ? arr[0] : (typeof arr === "string" ? arr : "/images/no-image.jpg");
       })();
 
-      // ĐÃ SỬA LỖI variant is required: nếu không có variant → dùng productId
-      const variantId = selectedVariant?._id 
-        ? new mongoose.Types.ObjectId(selectedVariant._id)
-        : productId;
+      const variantId = selectedVariant?._id ? new mongoose.Types.ObjectId(selectedVariant._id) : productId;
 
       items.push({
         product: productId,
-        variant: variantId, // Luôn có giá trị → hết lỗi validation
+        variant: variantId,
         tenSanPham: product.tenSanPham || product.name || "Sản phẩm",
         hinhAnh,
         thuocTinh: {
@@ -123,8 +117,21 @@ export const taoDonHang = async (req, res) => {
     const tongSoLuong = items.reduce((s, i) => s + i.soLuong, 0);
     let tongTien = items.reduce((s, i) => s + i.thanhTien, 0);
 
+    // Áp dụng voucher (ví dụ)
     if (req.body.voucher === "SALE10") {
       tongTien = Math.round(tongTien * 0.9);
+    }
+
+    // Xác định trạng thái thanh toán mặc định theo phương thức
+    const phuongThuc = req.body.phuongThucThanhToan || "chuyen-khoan";
+    let trangThaiThanhToan = "chua-thanh-toan";
+
+    // TỰ ĐỘNG xác định nếu là thanh toán trước (Momo, ZaloPay...) thì chờ xác nhận từ cổng
+    // Còn COD thì vẫn là chưa thanh toán (chỉ thu khi nhận hàng)
+    if (["momo", "zalopay", "vnpay", "shopeepay", "stripe"].includes(phuongThuc)) {
+      trangThaiThanhToan = "chua-thanh-toan"; // chờ webhook callback
+    } else if (phuongThuc === "cod") {
+      trangThaiThanhToan = "chua-thanh-toan"; 
     }
 
     const donHang = new DonHang({
@@ -132,20 +139,28 @@ export const taoDonHang = async (req, res) => {
       items,
       tongSoLuong,
       tongTien,
-      phuongThucThanhToan: req.body.phuongThucThanhToan || "chuyen-khoan",
+      phuongThucThanhToan: phuongThuc,
       ghiChu: req.body.ghiChu || null,
       diaChiGiaoHang: typeof req.body.diaChiGiaoHang === "string"
         ? JSON.parse(req.body.diaChiGiaoHang)
         : req.body.diaChiGiaoHang || {},
       anhChungTu,
       voucher: req.body.voucher || null,
+
+      // TRẠNG THÁI MỚI
       trangThai: "cho-xac-nhan",
+      trangThaiThanhToan,
+      thongTinThanhToan: {
+        phuongThuc,
+        maGiaoDich: null,
+        thoiGianThanhToan: null,
+      },
     });
 
     await donHang.save();
 
     const populated = await DonHang.findById(donHang._id)
-      .populate("user", "name email soDienThoai avatar") // ĐÃ SỬA: dùng "name"
+      .populate("user", "name email phoneNumber avatar")
       .lean();
 
     return res.status(201).json({
@@ -160,14 +175,90 @@ export const taoDonHang = async (req, res) => {
   }
 };
 
-// ==================== LẤY TẤT CẢ ĐƠN HÀNG (ADMIN) ====================
+// ==================== API MỚI: XÁC NHẬN THANH TOÁN (Admin hoặc Webhook) ====================
+export const xacNhanThanhToan = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { maGiaoDich, thoiGianThanhToan, ketQuaTuCong } = req.body; // dùng cho webhook
+
+    const updateData = {
+      trangThaiThanhToan: "da-thanh-toan",
+      "thongTinThanhToan.maGiaoDich": maGiaoDich || null,
+      "thongTinThanhToan.thoiGianThanhToan": thoiGianThanhToan ? new Date(thoiGianThanhToan) : new Date(),
+      "thongTinThanhToan.ketQuaTuCong": ketQuaTuCong || null,
+      "thongTinThanhToan.soTienDaThanhToan": null, // có thể thêm sau
+    };
+
+    const donHang = await DonHang.findByIdAndUpdate(
+      id,
+      updateData,
+      { new: true }
+    ).populate("user", "name email phoneNumber");
+
+    if (!donHang) {
+      return res.status(404).json({ success: false, message: "Không tìm thấy đơn hàng" });
+    }
+
+    // Tự động chuyển trạng thái đơn hàng nếu đã thanh toán
+    if (donHang.trangThai === "cho-xac-nhan") {
+      donHang.trangThai = "da-xac-nhan";
+      await donHang.save();
+    }
+
+    res.status(200).json({
+      success: true,
+      message: "Xác nhận thanh toán thành công!",
+      data: donHang,
+    });
+  } catch (err) {
+    console.error("Lỗi xác nhận thanh toán:", err);
+    res.status(500).json({ success: false, message: err.message });
+  }
+};
+
+// ==================== CẬP NHẬT TRẠNG THÁI ĐƠN HÀNG (Admin) ====================
+export const capNhatTrangThai = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { trangThai, trangThaiThanhToan } = req.body;
+
+    const validTrangThai = ["cho-xac-nhan","da-xac-nhan","dang-chuan-bi","dang-giao","hoan-thanh","da-huy","tra-hang","hoan-tien"];
+    const validThanhToan = ["chua-thanh-toan","da-thanh-toan","thanh-toan-that-bai","da-hoan-tien", "cho-xac-nhan-chuyen-khoan"];
+
+    const update = {};
+    if (trangThai && validTrangThai.includes(trangThai)) update.trangThai = trangThai;
+    if (trangThaiThanhToan && validThanhToan.includes(trangThaiThanhToan)) {
+      update.trangThaiThanhToan = trangThaiThanhToan;
+      if (trangThaiThanhToan === "da-thanh-toan") {
+        update["thongTinThanhToan.thoiGianThanhToan"] = new Date();
+      }
+    }
+
+    if (Object.keys(update).length === 0) {
+      return res.status(400).json({ success: false, message: "Không có dữ liệu hợp lệ để cập nhật" });
+    }
+
+    const donHang = await DonHang.findByIdAndUpdate(id, update, { new: true })
+      .populate("user", "name email phoneNumber");
+
+    if (!donHang) return res.status(404).json({ success: false, message: "Không tìm thấy đơn hàng" });
+
+    res.status(200).json({ success: true, message: "Cập nhật thành công", data: donHang });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+};
+
+// Các API còn lại giữ nguyên
 export const getAllDonHang = async (req, res) => {
   try {
-    const { trangThai, page = 1, limit = 12 } = req.query;
-    const query = trangThai ? { trangThai } : {};
+    const { trangThai, trangThaiThanhToan, page = 1, limit = 12 } = req.query;
+    const query = {};
+    if (trangThai) query.trangThai = trangThai;
+    if (trangThaiThanhToan) query.trangThaiThanhToan = trangThaiThanhToan;
 
     const donHangs = await DonHang.find(query)
-      .populate("user", "name email soDienThoai") // ĐÃ SỬA: dùng "name"
+      .populate("user", "name email phoneNumber")
       .sort({ createdAt: -1 })
       .limit(limit * 1)
       .skip((page - 1) * limit)
@@ -178,47 +269,20 @@ export const getAllDonHang = async (req, res) => {
     res.status(200).json({
       success: true,
       data: donHangs,
-      pagination: {
-        total,
-        page: +page,
-        pages: Math.ceil(total / limit),
-        limit: +limit,
-      },
+      pagination: { total, page: +page, pages: Math.ceil(total / limit), limit: +limit },
     });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
   }
 };
 
-// Các hàm còn lại giữ nguyên (chỉ sửa name ở populate nếu có)
 export const getDonHangCuaToi = async (req, res) => {
   try {
     const donHangs = await DonHang.find({ user: req.user._id })
       .sort({ createdAt: -1 })
-      .populate("user", "name")
+      .populate("user", "name phoneNumber")
       .lean();
     res.status(200).json({ success: true, data: donHangs });
-  } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
-  }
-};
-
-export const capNhatTrangThai = async (req, res) => {
-  try {
-    const { id } = req.params;
-    const { trangThai } = req.body;
-
-    const valid = ["cho-xac-nhan", "da-xac-nhan", "dang-chuan-bi", "dang-giao", "hoan-thanh", "da-huy", "tra-hang"];
-    if (!valid.includes(trangThai)) {
-      return res.status(400).json({ success: false, message: "Trạng thái không hợp lệ" });
-    }
-
-    const donHang = await DonHang.findByIdAndUpdate(id, { trangThai }, { new: true })
-      .populate("user", "name email soDienThoai");
-
-    if (!donHang) return res.status(404).json({ success: false, message: "Không tìm thấy đơn hàng" });
-
-    res.status(200).json({ success: true, message: "Cập nhật thành công", data: donHang });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
   }
@@ -242,3 +306,4 @@ export const xoaDonHang = async (req, res) => {
     res.status(500).json({ success: false, message: err.message });
   }
 };
+

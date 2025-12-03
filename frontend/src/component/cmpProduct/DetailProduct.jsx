@@ -18,9 +18,17 @@ export default function DetailProduct() {
   const [selectedVariant, setSelectedVariant] = useState(null);
   const [quantity, setQuantity] = useState(1);
 
+  // --- state cho đánh giá ---
+  const [showReviewModal, setShowReviewModal] = useState(false);
+  const [overallRating, setOverallRating] = useState(5);
+  const [perfRating, setPerfRating] = useState(5);
+  const [batteryRating, setBatteryRating] = useState(5);
+  const [cameraRating, setCameraRating] = useState(5);
+  const [reviewText, setReviewText] = useState("");
+  const [reviewFilter, setReviewFilter] = useState("all");
+
   const API_BASE = "http://localhost:5000";
 
-  // Chuẩn hóa đường dẫn ảnh (full URL)
   const normalizeImageUrl = (img) => {
     if (!img) {
       return "https://via.placeholder.com/600x600.png?text=Không+có+ảnh";
@@ -30,13 +38,10 @@ export default function DetailProduct() {
     return `${API_BASE}/${cleaned}`;
   };
 
-  // 👉 Helper
   const parsePriceToNumber = (priceString) => {
     if (!priceString) return 0;
     if (typeof priceString === "number") return priceString;
-    return (
-      parseInt(priceString.toString().replace(/[đ₫.,\s]/g, ""), 10) || 0
-    );
+    return parseInt(priceString.toString().replace(/[đ₫.,\s]/g, ""), 10) || 0;
   };
 
   const formatVND = (price) => {
@@ -44,7 +49,6 @@ export default function DetailProduct() {
     return Math.floor(price).toLocaleString("vi-VN") + "đ";
   };
 
-  // 👉 Fetch + chọn variant đầu tiên
   useEffect(() => {
     const fetchProduct = async () => {
       try {
@@ -71,7 +75,6 @@ export default function DetailProduct() {
     if (productId) fetchProduct();
   }, [productId]);
 
-  // 👉 Danh sách dung lượng theo màu
   const availableStorages = useMemo(() => {
     if (!product?.variants || !selectedColor) return [];
     return [
@@ -88,7 +91,6 @@ export default function DetailProduct() {
     ];
   }, [product, selectedColor]);
 
-  // 👉 Khi đổi màu: auto chọn dung lượng đầu tiên nếu dung lượng hiện tại không hợp lệ
   useEffect(() => {
     if (!product?.variants || !selectedColor) return;
 
@@ -111,7 +113,6 @@ export default function DetailProduct() {
     if (!isCurrentValid) setSelectedStorage(firstStorage || null);
   }, [selectedColor, product, selectedStorage]);
 
-  // 👉 Tìm variant hiện tại
   useEffect(() => {
     if (!product?.variants || !selectedColor || !selectedStorage) {
       setSelectedVariant(null);
@@ -128,7 +129,6 @@ export default function DetailProduct() {
     setSelectedVariant(variant || null);
   }, [selectedColor, selectedStorage, product]);
 
-  // 👉 Reset ảnh & giới hạn số lượng theo stock
   useEffect(() => setMainImageIndex(0), [selectedVariant]);
 
   useEffect(() => {
@@ -137,7 +137,6 @@ export default function DetailProduct() {
     }
   }, [selectedVariant, quantity]);
 
-  // 👉 Tính giá
   const unitPrice = useMemo(() => {
     if (selectedVariant)
       return parsePriceToNumber(
@@ -152,7 +151,6 @@ export default function DetailProduct() {
     ? parsePriceToNumber(product.originalPrice)
     : null;
 
-  // 👉 Ảnh: ưu tiên ảnh variant, sau đó đến ảnh product
   const currentImages = useMemo(() => {
     let imgs = [];
     if (
@@ -171,7 +169,6 @@ export default function DetailProduct() {
 
   const thumbnails = currentImages.slice(0, 6);
 
-  // 👉 Loading
   if (!product) {
     return (
       <div className="container py-5 text-center">
@@ -189,7 +186,6 @@ export default function DetailProduct() {
     : null;
   const displayStock = selectedVariant?.stock ?? product?.stock ?? 0;
 
-  // 👉 Danh sách màu
   const availableColors = [
     ...new Set(
       (product.variants || [])
@@ -198,7 +194,6 @@ export default function DetailProduct() {
     ),
   ];
 
-  // 👉 Hàm thêm vào giỏ dùng chung
   const addToCart = (goToCart = false) => {
     if (!product || !selectedVariant) {
       alert("Vui lòng chọn đầy đủ màu và dung lượng trước khi thêm giỏ hàng.");
@@ -246,8 +241,6 @@ export default function DetailProduct() {
       qty: quantity,
     };
 
-    console.log("[DetailProduct] Thêm vào giỏ:", cartItem);
-
     let cart = [];
     try {
       const saved = localStorage.getItem("cart");
@@ -280,7 +273,44 @@ export default function DetailProduct() {
     }
   };
 
-  // 👉 Sản phẩm liên quan (giữ nguyên)
+  // helper render sao
+  const renderStars = (value, onChange) => (
+    <div className="star-row">
+      {[1, 2, 3, 4, 5].map((i) => (
+        <button
+          key={i}
+          type="button"
+          className={`star-btn ${i <= value ? "active" : ""}`}
+          onClick={() => onChange(i)}
+        >
+          <i className={i <= value ? "bi bi-star-fill" : "bi bi-star"}></i>
+        </button>
+      ))}
+    </div>
+  );
+
+  const handleSubmitReview = () => {
+    if (!reviewText || reviewText.trim().length < 15) {
+      alert("Vui lòng nhập cảm nhận (tối thiểu 15 kí tự).");
+      return;
+    }
+
+    const fakePayload = {
+      productId: product._id || product.id || productId,
+      overallRating,
+      perfRating,
+      batteryRating,
+      cameraRating,
+      reviewText,
+    };
+
+    console.log("Gửi đánh giá:", fakePayload);
+
+    alert("Cảm ơn bạn đã đánh giá sản phẩm!");
+    setShowReviewModal(false);
+    setReviewText("");
+  };
+
   const relatedProducts = [
     {
       id: "305658",
@@ -394,30 +424,22 @@ export default function DetailProduct() {
               <p className="price-note">Giá đã bao gồm VAT</p>
             </div>
 
-            {/* MÀU SẮC */}
+            {/* MÀU SẮC – chỉ còn chữ */}
             {availableColors.length > 0 && (
               <div className="selection-group">
                 <h5 className="selection-title">Chọn màu sắc:</h5>
                 <div className="color-grid">
                   {availableColors.map((color) => (
-                    <label
+                    <button
+                      type="button"
                       key={color}
-                      className={`color-option ${
+                      className={`color-pill ${
                         selectedColor === color ? "active" : ""
                       }`}
+                      onClick={() => setSelectedColor(color)}
                     >
-                      <input
-                        type="radio"
-                        name="color"
-                        checked={selectedColor === color}
-                        onChange={() => setSelectedColor(color)}
-                      />
-                      <span
-                        className="color-box"
-                        style={{ backgroundColor: color }}
-                      ></span>
-                      <span className="color-name">{color}</span>
-                    </label>
+                      {color}
+                    </button>
                   ))}
                 </div>
               </div>
@@ -429,37 +451,35 @@ export default function DetailProduct() {
                 <h5 className="selection-title">Dung lượng:</h5>
                 <div className="storage-grid">
                   {availableStorages.map((storage) => (
-                    <label
+                    <button
+                      type="button"
                       key={storage}
                       className={`storage-option ${
                         selectedStorage === storage ? "active" : ""
                       }`}
+                      onClick={() => setSelectedStorage(storage)}
                     >
-                      <input
-                        type="radio"
-                        name="storage"
-                        checked={selectedStorage === storage}
-                        onChange={() => setSelectedStorage(storage)}
-                      />
                       <span className="storage-label">{storage}</span>
-                    </label>
+                    </button>
                   ))}
                 </div>
               </div>
             )}
 
-            {/* SỐ LƯỢNG */}
+            {/* SỐ LƯỢNG – layout đẹp hơn */}
             <div className="selection-group">
               <h5 className="selection-title">Số lượng:</h5>
-              <div className="quantity-control">
+              <div className="quantity-control fancy">
                 <button
                   className="qty-btn"
                   onClick={() => setQuantity((q) => Math.max(1, q - 1))}
                   disabled={quantity <= 1}
                 >
-                  −
+                  <i className="bi bi-dash-lg"></i>
                 </button>
-                <input type="number" value={quantity} readOnly />
+                <div className="qty-display">
+                  <input type="number" value={quantity} readOnly />
+                </div>
                 <button
                   className="qty-btn"
                   onClick={() =>
@@ -469,7 +489,7 @@ export default function DetailProduct() {
                   }
                   disabled={quantity >= Math.min(displayStock || 10, 10)}
                 >
-                  +
+                  <i className="bi bi-plus-lg"></i>
                 </button>
               </div>
               {displayStock > 0 && displayStock < 10 && (
@@ -524,6 +544,61 @@ export default function DetailProduct() {
                 {product.description ||
                   "iPhone mang đến trải nghiệm đỉnh cao với chip A17 Pro, camera 48MP và khung titan bền bỉ."}
               </p>
+
+              {/* ==== KHU VỰC ĐÁNH GIÁ (bên dưới Tính năng nổi bật) ==== */}
+              <section className="review-section mt-4">
+                <div className="review-header">
+                  <h3>
+                    Đánh giá {product.name}{" "}
+                    <span className="review-sub">| Chính hãng</span>
+                  </h3>
+                </div>
+
+                <div className="review-filters">
+                  <button
+                    className={`review-filter ${
+                      reviewFilter === "all" ? "active" : ""
+                    }`}
+                    onClick={() => setReviewFilter("all")}
+                  >
+                    Tất cả
+                  </button>
+                  <button
+                    className="review-filter"
+                    onClick={() => setReviewFilter("image")}
+                  >
+                    Có hình ảnh
+                  </button>
+                  <button
+                    className="review-filter"
+                    onClick={() => setReviewFilter("bought")}
+                  >
+                    Đã mua hàng
+                  </button>
+                  <button className="review-filter">5 sao</button>
+                  <button className="review-filter">4 sao</button>
+                  <button className="review-filter">3 sao</button>
+                  <button className="review-filter">2 sao</button>
+                  <button className="review-filter">1 sao</button>
+                </div>
+
+                {/* Chưa có đánh giá – giống TGDD */}
+                <div className="review-empty">
+                  <div className="review-empty-icon">
+                    <i className="bi bi-emoji-smile"></i>
+                  </div>
+                  <p className="mb-1">Hiện chưa có đánh giá nào.</p>
+                  <p className="mb-3">
+                    Bạn sẽ là người đầu tiên đánh giá sản phẩm này chứ?
+                  </p>
+                  <button
+                    className="btn-review-primary"
+                    onClick={() => setShowReviewModal(true)}
+                  >
+                    Đánh giá ngay
+                  </button>
+                </div>
+              </section>
             </div>
 
             <div className={`tab-panel ${activeTab === 1 ? "active" : ""}`}>
@@ -621,6 +696,86 @@ export default function DetailProduct() {
           </div>
         </section>
       </div>
+
+      {/* ==== POPUP ĐÁNH GIÁ ==== */}
+      {showReviewModal && (
+        <div className="review-modal-backdrop">
+          <div className="review-modal">
+            <div className="review-modal-header">
+              <h4>Đánh giá &amp; nhận xét</h4>
+              <button
+                type="button"
+                className="btn-close-modal"
+                onClick={() => setShowReviewModal(false)}
+              >
+                <i className="bi bi-x-lg"></i>
+              </button>
+            </div>
+
+            <div className="review-modal-body">
+              <h5 className="review-product-name">
+                {product.name} | Chính hãng
+              </h5>
+
+              {/* Đánh giá chung */}
+              <div className="review-block">
+                <p className="review-block-title">Đánh giá chung</p>
+                {renderStars(overallRating, setOverallRating)}
+                <div className="review-rating-labels">
+                  <span>Rất tệ</span>
+                  <span>Tệ</span>
+                  <span>Bình thường</span>
+                  <span>Tốt</span>
+                  <span>Tuyệt vời</span>
+                </div>
+              </div>
+
+              {/* Theo trải nghiệm */}
+              <div className="review-block">
+                <p className="review-block-title">Theo trải nghiệm</p>
+
+                <div className="review-experience-row">
+                  <span>Hiệu năng</span>
+                  {renderStars(perfRating, setPerfRating)}
+                  <span className="review-exp-text">Siêu mạnh mẽ</span>
+                </div>
+
+                <div className="review-experience-row">
+                  <span>Thời lượng pin</span>
+                  {renderStars(batteryRating, setBatteryRating)}
+                  <span className="review-exp-text">Cực khủng</span>
+                </div>
+
+                <div className="review-experience-row">
+                  <span>Chất lượng camera</span>
+                  {renderStars(cameraRating, setCameraRating)}
+                  <span className="review-exp-text">
+                    Chụp đẹp, chuyên nghiệp
+                  </span>
+                </div>
+              </div>
+
+              <div className="review-textarea-block">
+                <textarea
+                  rows={4}
+                  value={reviewText}
+                  onChange={(e) => setReviewText(e.target.value)}
+                  placeholder="Xin mời chia sẻ một số cảm nhận về sản phẩm (nhập tối thiểu 15 kí tự)"
+                ></textarea>
+              </div>
+            </div>
+
+            <div className="review-modal-footer">
+              <button
+                className="btn-review-primary w-100"
+                onClick={handleSubmitReview}
+              >
+                GỬI ĐÁNH GIÁ
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </main>
   );
 }

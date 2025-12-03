@@ -1,6 +1,3 @@
-
-
-
 // models/product.js
 import mongoose from "mongoose";
 
@@ -14,8 +11,8 @@ const VariantSchema = new mongoose.Schema({
     storage: { type: String, trim: true },
 
     // ===== APPLE WATCH =====
-    watchCaseSize: { type: String, trim: true },   // 41mm, 45mm
-    watchBandSize: { type: String, trim: true },   // S / M / L
+    watchCaseSize: { type: String, trim: true }, // 41mm, 45mm
+    watchBandSize: { type: String, trim: true }, // S / M / L
     watchBandMaterial: { type: String, trim: true }, // dây Silicon / Nylon / Milanese
 
     // ===== MONITOR =====
@@ -32,17 +29,14 @@ const VariantSchema = new mongoose.Schema({
   finalPrice: { type: Number },
 
   images: [{ type: String }],
-  isActive: { type: Boolean, default: true }
+  isActive: { type: Boolean, default: true },
 });
 
 // Auto calculate final price
 VariantSchema.pre("save", function (next) {
-  this.finalPrice = Math.round(
-    this.price * (1 - this.discountPercent / 100)
-  );
+  this.finalPrice = Math.round(this.price * (1 - this.discountPercent / 100));
   next();
 });
-
 
 // ===================================
 // SPECIFICATIONS (THÔNG SỐ KỸ THUẬT)
@@ -59,17 +53,17 @@ const SpecificationSchema = new mongoose.Schema({
   // ==========================
   // ===== APPLE WATCH ========
   // ==========================
-  watchCaseSize: [{ type: String }],       // [41mm, 45mm]
-  watchBandSize: [{ type: String }],       // [S, M, L]
-  watchBandMaterial: [{ type: String }],   // [Silicon, Nylon, Milanese]
-  watchCaseMaterial: [{ type: String }],   // Nhôm / Thép / Titan
+  watchCaseSize: [{ type: String }], // [41mm, 45mm]
+  watchBandSize: [{ type: String }], // [S, M, L]
+  watchBandMaterial: [{ type: String }], // [Silicon, Nylon, Milanese]
+  watchCaseMaterial: [{ type: String }], // Nhôm / Thép / Titan
 
   watchChipset: { type: String, trim: true }, // Apple S9, S8
-  watchConnectivity: [{ type: String }],      // WiFi, Bluetooth 5.3, GPS
+  watchConnectivity: [{ type: String }], // WiFi, Bluetooth 5.3, GPS
 
   // NEW: Màn hình đồng hồ
-watchDisplay: { type: String, trim: true }, // LTPO OLED Retina,
-watchColors: [{ type: String }],
+  watchDisplay: { type: String, trim: true }, // LTPO OLED Retina,
+  watchColors: [{ type: String }],
   // ===== APPLE PENCIL =====
   pencilVersion: String,
   pencilCompatibility: [{ type: String }],
@@ -83,10 +77,10 @@ watchColors: [{ type: String }],
   macGPU: String,
 
   // ===== MÀN HÌNH (MONITOR) =====
-  monitorSize: [{ type: String }],         // 24", 27", 32"
-  monitorResolution: [{ type: String }],   // 2K / 4K / 5K
-  monitorRefreshRate: [{ type: String }],  // 60Hz / 120Hz
-  monitorPanel: [{ type: String }],        // IPS / OLED
+  monitorSize: [{ type: String }], // 24", 27", 32"
+  monitorResolution: [{ type: String }], // 2K / 4K / 5K
+  monitorRefreshRate: [{ type: String }], // 60Hz / 120Hz
+  monitorPanel: [{ type: String }], // IPS / OLED
   monitorBrightness: String,
   monitorPorts: [{ type: String }],
 
@@ -97,7 +91,6 @@ watchColors: [{ type: String }],
   airpodsColors: [{ type: String }],
   airpodsCaseType: [{ type: String }],
 });
-
 
 // ===================================
 // PRODUCT SCHEMA
@@ -115,7 +108,7 @@ const ProductSchema = new mongoose.Schema(
     category: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Category",
-      required: true
+      required: true,
     },
 
     images: [{ type: String }],
@@ -123,7 +116,7 @@ const ProductSchema = new mongoose.Schema(
     flashSale: {
       isActive: { type: Boolean, default: false },
       discountPercent: { type: Number, min: 0, max: 100 },
-      endTime: Date
+      endTime: Date,
     },
 
     specifications: SpecificationSchema,
@@ -133,12 +126,12 @@ const ProductSchema = new mongoose.Schema(
     metaDescription: String,
 
     isActive: { type: Boolean, default: true },
-    isFeatured: { type: Boolean, default: false }
+    isFeatured: { type: Boolean, default: false },
   },
   {
     timestamps: true,
     toJSON: { virtuals: true },
-    toObject: { virtuals: true }
+    toObject: { virtuals: true },
   }
 );
 
@@ -150,8 +143,8 @@ ProductSchema.virtual("totalStock").get(function () {
 // AUTO-SET MIN/MAX PRICE
 ProductSchema.pre("save", function (next) {
   if (this.variants?.length > 0) {
-    const active = this.variants.filter(v => v.isActive !== false);
-    const prices = active.map(v => v.finalPrice || v.price);
+    const active = this.variants.filter((v) => v.isActive !== false);
+    const prices = active.map((v) => v.finalPrice || v.price);
     this.minPrice = prices.length ? Math.min(...prices) : 0;
     this.maxPrice = prices.length ? Math.max(...prices) : 0;
   }

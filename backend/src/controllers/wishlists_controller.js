@@ -40,3 +40,30 @@ export const getAllWishlists = async (req, res) => {
   }
 };
 
+// DELETE: /wishlist/remove/:productId
+export const DELETE = async (req, res) => {
+  const userId = req.user.id;           // lấy từ token
+  const { productId } = req.params;     // id sản phẩm cần xóa
+
+  try {
+    const wishlist = await Wishlist.findOne({ user: userId });
+
+    if (!wishlist) {
+      return res.status(404).json({ message: "Wishlist not found" });
+    }
+
+    // Lọc để giữ lại các sản phẩm khác
+    wishlist.products = wishlist.products.filter(
+      (p) => p.toString() !== productId
+    );
+
+    await wishlist.save();
+
+    res.status(200).json({
+      message: "Removed product from wishlist",
+      data: wishlist,
+    });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+};

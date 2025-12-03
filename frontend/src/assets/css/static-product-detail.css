@@ -751,3 +751,261 @@ body {
   border-radius: 6px;
   font-size: 12px;
 }
+/* ---- màu sắc dạng pill ---- */
+.color-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.color-pill {
+  border: 1px solid #ddd;
+  border-radius: 999px;
+  padding: 8px 16px;
+  background: #fff;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.color-pill.active {
+  border-color: #e30613;
+  background: #fff5f5;
+  color: #e30613;
+  font-weight: 600;
+}
+
+/* dung lượng button */
+
+.storage-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.storage-option {
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  padding: 10px 18px;
+  background: #fff;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.storage-option.active {
+  border-color: #e30613;
+  background: #fff5f5;
+  color: #e30613;
+  font-weight: 600;
+}
+
+/* ---- quantity đẹp hơn ---- */
+.quantity-control.fancy {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid #ddd;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.quantity-control.fancy .qty-btn {
+  border: none;
+  background: #f5f5f5;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.quantity-control.fancy .qty-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.quantity-control.fancy .qty-display {
+  min-width: 60px;
+  text-align: center;
+  background: #fff;
+}
+
+.quantity-control.fancy input {
+  border: none;
+  text-align: center;
+  width: 100%;
+  outline: none;
+  font-weight: 600;
+}
+
+/* ---- khu vực đánh giá ---- */
+.review-section {
+  margin-top: 32px;
+  padding: 20px;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 0 0 1px #f1f1f1;
+}
+
+.review-header h3 {
+  font-size: 18px;
+  font-weight: 600;
+  margin-bottom: 16px;
+}
+
+.review-header .review-sub {
+  font-size: 14px;
+  font-weight: 400;
+  color: #666;
+}
+
+.review-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+.review-filter {
+  border: 1px solid #ddd;
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 13px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.review-filter.active {
+  border-color: #e30613;
+  background: #e30613;
+  color: #fff;
+}
+
+.review-empty {
+  text-align: center;
+  padding: 32px 16px;
+  border-radius: 12px;
+  background: #fafafa;
+}
+
+.review-empty-icon {
+  font-size: 42px;
+  margin-bottom: 12px;
+  color: #e30613;
+}
+
+.btn-review-primary {
+  border: none;
+  border-radius: 999px;
+  padding: 10px 24px;
+  background: #e30613;
+  color: #fff;
+  font-weight: 600;
+}
+
+/* ---- modal đánh giá ---- */
+.review-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1050;
+}
+
+.review-modal {
+  width: 100%;
+  max-width: 640px;
+  max-height: 90vh;
+  background: #fff;
+  border-radius: 16px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.review-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid #eee;
+}
+
+.btn-close-modal {
+  border: none;
+  background: transparent;
+  font-size: 18px;
+}
+
+.review-modal-body {
+  padding: 16px 20px 8px;
+  overflow-y: auto;
+}
+
+.review-product-name {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 16px;
+}
+
+.review-block {
+  margin-bottom: 20px;
+}
+
+.review-block-title {
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.star-row {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.star-btn {
+  border: none;
+  background: transparent;
+  font-size: 22px;
+  padding: 2px;
+}
+
+.star-btn.active i {
+  color: #ffc107;
+}
+
+.review-rating-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: #777;
+  margin-top: 6px;
+}
+
+.review-experience-row {
+  display: grid;
+  grid-template-columns: 120px auto 140px;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  margin-bottom: 10px;
+}
+
+.review-exp-text {
+  text-align: right;
+  color: #666;
+}
+
+.review-textarea-block textarea {
+  width: 100%;
+  border-radius: 10px;
+  border: 1px solid #ddd;
+  padding: 10px 12px;
+  font-size: 14px;
+  resize: vertical;
+}
+
+.review-modal-footer {
+  padding: 12px 20px 16px;
+  border-top: 1px solid #eee;
+}

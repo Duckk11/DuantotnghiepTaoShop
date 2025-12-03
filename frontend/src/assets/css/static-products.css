@@ -676,3 +676,145 @@ body {
 .padding-mainproduct {
     margin-top: 11.5rem !important;
 }
+/* tránh bị header che – bạn chỉnh 190/200 tuỳ chiều cao header */
+.padding-mainproduct {
+  margin-top: 190px;
+}
+
+/* CARD SẢN PHẨM TRANG PRODUCT */
+.mp-card {
+  position: relative;
+  background: #fff;
+  border-radius: 18px;
+  padding: 16px 16px 18px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.04);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.mp-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.07);
+}
+
+.mp-image-wrapper {
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #fafafa;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  cursor: pointer;
+}
+
+.mp-image {
+  max-height: 210px;
+  width: 100%;
+  object-fit: contain;
+}
+
+/* BADGE GIẢM GIÁ */
+.mp-badge-discount {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #fff;
+  background: #e0052b;
+  border-radius: 999px;
+  box-shadow: 0 4px 10px rgba(224, 5, 43, 0.3);
+}
+
+/* INFO */
+.mp-info {
+  margin-top: 12px;
+}
+
+.mp-name {
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 4px;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mp-name:hover {
+  color: #e0052b;
+}
+
+.mp-category {
+  font-size: 13px;
+  color: #777;
+  margin-bottom: 6px;
+}
+
+/* PRICE */
+.mp-prices {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+.mp-price {
+  color: #e0052b;
+  font-weight: 700;
+  font-size: 16px;
+}
+
+.mp-original {
+  font-size: 13px;
+  color: #999;
+  text-decoration: line-through;
+}
+
+/* BUTTONS */
+.mp-buttons .mp-btn {
+  border-radius: 999px;
+  padding: 8px 0;
+  font-size: 13px;
+  font-weight: 600;
+  border: 1px solid transparent;
+  transition: all 0.2s ease;
+}
+
+/* giống style 2 nút bạn đang dùng */
+.mp-btn-buy {
+  background: #e0052b;
+  color: #fff;
+  border-color: #e0052b;
+}
+
+.mp-btn-buy:hover {
+  background: #c40425;
+  border-color: #c40425;
+}
+
+.mp-btn-detail {
+  background: #fff;
+  color: #e0052b;
+  border-color: #e0052b;
+}
+
+.mp-btn-detail:hover {
+  background: #ffeef1;
+}
+
+/* nút load-more cũ nếu cần */
+.load-more-btn {
+  border-radius: 999px;
+  padding: 8px 20px;
+  border: 1px solid #e0052b;
+  background: #fff;
+  color: #e0052b;
+  font-weight: 600;
+}
+.load-more-btn:hover {
+  background: #e0052b;
+  color: #fff;
+}
