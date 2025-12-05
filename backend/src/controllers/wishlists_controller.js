@@ -40,30 +40,36 @@ export const getAllWishlists = async (req, res) => {
   }
 };
 
-// DELETE: /wishlist/remove/:productId
-export const DELETE = async (req, res) => {
-  const userId = req.user.id;           // lấy từ token
-  const { productId } = req.params;     // id sản phẩm cần xóa
 
+// XÓA 1 sản phẩm khỏi wishlist theo productId (_id của Product)
+export const DELETE = async (req, res) => {
   try {
+    const userId = req.user.id; // từ authMiddleware (JWT)
+    const { productId } = req.params;
+
     const wishlist = await Wishlist.findOne({ user: userId });
 
     if (!wishlist) {
       return res.status(404).json({ message: "Wishlist not found" });
     }
 
-    // Lọc để giữ lại các sản phẩm khác
+    // Xóa product có _id trùng với productId
     wishlist.products = wishlist.products.filter(
-      (p) => p.toString() !== productId
+      (id) => id.toString() !== productId
     );
 
     await wishlist.save();
 
-    res.status(200).json({
-      message: "Removed product from wishlist",
+    // Populate lại để frontend nhận được thông tin sản phẩm đẹp
+    await wishlist.populate("products");
+
+    res.json({
+      success: true,
+      message: "Đã xóa khỏi danh sách yêu thích",
       data: wishlist,
     });
-  } catch (err) {
-    res.status(500).json({ message: err.message });
+  } catch (error) {
+    console.error("Lỗi xóa wishlist:", error);
+    res.status(500).json({ success: false, message: "Lỗi server" });
   }
 };
