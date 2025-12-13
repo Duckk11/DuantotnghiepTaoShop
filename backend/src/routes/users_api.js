@@ -28,6 +28,7 @@ import {
   verifyOTP,
   resetPassword,updateUserById ,
   changePassword,
+  // refreshToken
 } from "../controllers/users_controllers.js";
 
 const router = express.Router();
@@ -38,15 +39,14 @@ router.post("/logout", logoutUser);
 router.post("/forgot-password", forgotPassword);
 router.post("/verify-otp", verifyOTP);
 router.post("/reset-password", resetPassword);
-// ✅ CRUD cơ bản
 router.get("/", getAllUsers);
 router.post("/", createUser);
 
-// ⚠️ Route có tham số phải để CUỐI CÙNG
 router.get("/:_id", getUserById);
 // Cập nhật thông tin user
 router.put("/update/:_id", updateUserById);
 router.put("/change-password/:_id", changePassword);
 router.delete("/:_id", deleteUserById);
+// router.post("/refresh-token", refreshToken);
 
 export default router;

@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 // import "../assets/css/bootstrap.min.css";
-import "../assets/css/static-forgot-password.css"; 
-
+import "../assets/css/static-forgot-password.css";
+import logo from "../assets/img/logi_forgot.png";
 export default function ForgotPass() {
   const [step, setStep] = useState(1);
   const [email, setEmail] = useState("");
@@ -11,11 +11,14 @@ export default function ForgotPass() {
   const handleSendEmail = async (e) => {
     e.preventDefault();
     try {
-      const res = await fetch("http://localhost:5000/api/users/forgot-password", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email }),
-      });
+      const res = await fetch(
+        "http://localhost:5000/api/users/forgot-password",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email }),
+        }
+      );
       const data = await res.json();
 
       if (data.success) {
@@ -55,11 +58,14 @@ export default function ForgotPass() {
     const newPassword = e.target.newPassword.value;
 
     try {
-      const res = await fetch("http://localhost:5000/api/users/reset-password", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, newPassword }),
-      });
+      const res = await fetch(
+        "http://localhost:5000/api/users/reset-password",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, newPassword }),
+        }
+      );
       const data = await res.json();
 
       if (data.success) {
@@ -76,10 +82,23 @@ export default function ForgotPass() {
     <main className="forgot-main">
       <div className="container">
         <div className="auth-wrapper">
-
           {/* ------- BRAND -------- */}
           <div className="brand">
-            <h1 className="brand-title">Tao Store</h1>
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "center",
+                alignItems: "center",
+                  marginBottom: "-52px",
+              }}
+            >
+              <img
+                src={logo}
+                alt="Tao Store Logo"
+                style={{ width: "350px", height: "200px" }}
+              />
+            </div>
+
             <p className="brand-subtitle">
               {step === 1 && "Đặt lại mật khẩu của bạn"}
               {step === 2 && "Xác thực mã OTP"}
@@ -101,7 +120,12 @@ export default function ForgotPass() {
                 <div className="form-group">
                   <label className="label">Email</label>
                   <div className="input-wrapper">
-                    <svg className="input-icon" width="20" height="20" viewBox="0 0 24 24">
+                    <svg
+                      className="input-icon"
+                      width="20"
+                      height="20"
+                      viewBox="0 0 24 24"
+                    >
                       <path d="M4 4h16v16H4z"></path>
                       <polyline points="22,6 12,13 2,6"></polyline>
                     </svg>

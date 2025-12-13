@@ -160,9 +160,9 @@ const ProductSchema = new mongoose.Schema(
 );
 
 // Virtual: Tổng tồn kho
-ProductSchema.virtual("totalStock").get(function () {
-  return this.variants.reduce((sum, v) => sum + (v.stock || 0), 0);
-});
+// ProductSchema.virtual("totalStock").get(function () {
+//   return this.variants.reduce((sum, v) => sum + (v.stock || 0), 0);
+// });
 
 // Virtual: Giá thấp nhất & cao nhất (sau giảm giá)
 ProductSchema.virtual("minPrice").get(function () {

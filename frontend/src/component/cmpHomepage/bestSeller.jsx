@@ -1,3 +1,7 @@
+
+
+
+/* eslint-disable no-unused-vars */
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
@@ -14,15 +18,17 @@ export default function BestSeller() {
   const [wishlist, setWishlist] = useState([]);
   const navigate = useNavigate();
 
+  // THÊM STATE CHO TOAST
+  const [showToast, setShowToast] = useState(false);
+  const [toastProduct, setToastProduct] = useState(null); // lưu sản phẩm vừa thêm
+
   const API_BASE = "http://localhost:5000";
 
   // ----- COMMON HELPERS -----
   const parsePriceToNumber = (price) => {
     if (!price && price !== 0) return 0;
     if (typeof price === "number") return price;
-    return (
-      parseInt(price.toString().replace(/[đ₫.,\s]/g, ""), 10) || 0
-    );
+    return parseInt(price.toString().replace(/[đ₫.,\s]/g, ""), 10) || 0;
   };
 
   const formatVND = (value) => {
@@ -44,9 +50,7 @@ export default function BestSeller() {
 
   const getProductImage = (p) => {
     const firstVariant =
-      Array.isArray(p.variants) && p.variants.length > 0
-        ? p.variants[0]
-        : null;
+      Array.isArray(p.variants) && p.variants.length > 0 ? p.variants[0] : null;
 
     const img =
       p.images?.[0] ||
@@ -57,12 +61,9 @@ export default function BestSeller() {
     return normalizeImageUrl(img);
   };
 
-  // Tính giá hiển thị giống bên Detail
   const getDisplayPrices = (p) => {
     const firstVariant =
-      Array.isArray(p.variants) && p.variants.length > 0
-        ? p.variants[0]
-        : null;
+      Array.isArray(p.variants) && p.variants.length > 0 ? p.variants[0] : null;
 
     const rawFinal =
       firstVariant?.finalPrice ||
@@ -76,13 +77,10 @@ export default function BestSeller() {
     const price = parsePriceToNumber(rawFinal);
     let original = rawOriginal ? parsePriceToNumber(rawOriginal) : null;
 
-    // Nếu không có original nhưng có discountPercent thì suy ra
     const discountPercentFromField = p.discountPercent || 0;
 
     if ((!original || original <= 0) && discountPercentFromField > 0) {
-      original = Math.round(
-        (price * 100) / (100 - discountPercentFromField)
-      );
+      original = Math.round((price * 100) / (100 - discountPercentFromField));
     }
 
     let discountPercent = discountPercentFromField;
@@ -91,13 +89,10 @@ export default function BestSeller() {
       original &&
       original > price
     ) {
-      discountPercent = Math.round(
-        ((original - price) / original) * 100
-      );
+      discountPercent = Math.round(((original - price) / original) * 100);
     }
 
-    const hasDiscount =
-      discountPercent > 0 && original && original > price;
+    const hasDiscount = discountPercent >= 1 && original && original > price;
 
     return {
       price,
@@ -107,40 +102,32 @@ export default function BestSeller() {
     };
   };
 
-  // ====== THÊM VÀO GIỎ HÀNG (CÓ BẮN SỰ KIỆN CHO HEADER) ======
+  // ====== THÊM VÀO GIỎ HÀNG + HIỆN TOAST ======
   const addToCart = (p) => {
     const { price, original } = getDisplayPrices(p);
     const img = getProductImage(p);
     const productIdReal = p._id || p.id;
 
-    // vì từ BestSeller không chọn màu / dung lượng nên để null
-    const color = null;
-    const storage = null;
-
     const cartItem = {
       id: `${productIdReal}-noColor-noStorage`,
       productId: productIdReal,
       name: p.name,
-      color,
-      storage,
+      color: null,
+      storage: null,
       price,
       originalPrice: original || price,
       img,
       qty: 1,
     };
 
-    console.log("[BestSeller] Thêm vào giỏ:", cartItem);
-
     let cart = [];
     try {
       const saved = localStorage.getItem("cart");
       cart = saved ? JSON.parse(saved) : [];
     } catch (e) {
-      console.error("[BestSeller] Lỗi đọc cart từ localStorage:", e);
       cart = [];
     }
 
-    // Nếu đã có sp cùng productId + color + storage thì cộng số lượng
     const idx = cart.findIndex(
       (item) =>
         item.productId === cartItem.productId &&
@@ -149,21 +136,18 @@ export default function BestSeller() {
     );
 
     if (idx !== -1) {
-      cart[idx].qty = (cart[idx].qty || 1) + 1;
+      cart[idx].qty += 1;
     } else {
       cart.push(cartItem);
     }
 
-    try {
-      localStorage.setItem("cart", JSON.stringify(cart));
-    } catch (e) {
-      console.error("[BestSeller] Lỗi lưu cart:", e);
-    }
-
-    // cho Header biết để cập nhật badge
+    localStorage.setItem("cart", JSON.stringify(cart));
     window.dispatchEvent(new Event("cartUpdated"));
 
-    alert("Đã thêm sản phẩm vào giỏ hàng!");
+    // HIỆN TOAST ĐẸP Ở GÓC PHẢI DƯỚI
+    setToastProduct({ name: p.name, img });
+    setShowToast(true);
+    setTimeout(() => setShowToast(false), 3000);
   };
 
   const getProductCategoryId = (p) =>
@@ -183,24 +167,28 @@ export default function BestSeller() {
     );
   };
 
-  // ------ FETCH DATA ------
+  // ====== FETCH DATA ======
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const resProducts = await axios.get(
-          "http://localhost:5000/api/products"
-        );
+        const resProducts = await axios.get("http://localhost:5000/api/products");
         if (resProducts.data?.success) {
-          const sorted = resProducts.data.data.sort(
-            (a, b) => (b.discountPercent || 0) - (a.discountPercent || 0)
-          );
+          const discountedProducts = resProducts.data.data.filter((p) => {
+            const { hasDiscount } = getDisplayPrices(p);
+            return hasDiscount;
+          });
+
+          const sorted = discountedProducts.sort((a, b) => {
+            const { discountPercent: da } = getDisplayPrices(a);
+            const { discountPercent: db } = getDisplayPrices(b);
+            return db - da;
+          });
+
           setAllProducts(sorted);
           setProducts(sorted.slice(0, 8));
         }
 
-        const resCategories = await axios.get(
-          "http://localhost:5000/api/categories"
-        );
+        const resCategories = await axios.get("http://localhost:5000/api/categories");
         if (resCategories.data?.success) {
           setCategories(resCategories.data.data);
         }
@@ -220,144 +208,198 @@ export default function BestSeller() {
       return;
     }
 
-    const filtered = allProducts.filter(
-      (p) => getProductCategoryId(p) === catId
-    );
-    setProducts(filtered.slice(0, 8));
+    const filtered = allProducts
+      .filter((p) => getProductCategoryId(p) === catId)
+      .slice(0, 8);
+    setProducts(filtered);
   };
 
-  // ------ RENDER ------
+  // ====== RENDER ======
   return (
-    <section className="product-section mt-5">
-      <div className="container">
-        <div className="section-header d-flex justify-content-between align-items-center mb-4">
-          <h2 className="title-product">Sản phẩm bán chạy</h2>
-        </div>
+    <>
+      <section className="product-section mt-5">
+        <div className="container">
+          <div className="section-header d-flex justify-content-between align-items-center mb-4">
+            <h2 className="title-product">Best seller</h2>
+          </div>
 
-        <div className="category-tabs mb-4 d-flex gap-2 flex-wrap">
-          <button
-            className={`tab-btn ${activeCategory === "all" ? "active" : ""}`}
-            onClick={() => handleCategoryClick("all")}
-          >
-            Tất cả
-          </button>
-          {categories.map((cat) => (
+          {/* TAB DANH MỤC */}
+          <div className="d-flex gap-3 flex-wrap mb-4 overflow-x-auto pb-2" style={{ scrollbarWidth: "none" }}>
             <button
-              key={cat._id}
-              className={`tab-btn ${
-                activeCategory === cat._id ? "active" : ""
+              className={`px-4 py-2 fw-semibold transition-all ${
+                activeCategory === "all"
+                  ? "bg-danger text-white shadow-sm"
+                  : "bg-light text-secondary border"
               }`}
-              onClick={() => handleCategoryClick(cat._id)}
+              style={{
+                borderRadius: "10px",
+                minWidth: "110px",
+                border: activeCategory === "all" ? "none" : "1px solid #dee2e6",
+                fontSize: "14px",
+              }}
+              onClick={() => handleCategoryClick("all")}
             >
-              {cat.categoryName || cat.category_name}
+              Tất cả
             </button>
-          ))}
-        </div>
 
-        <div className="row g-3">
-          {products.length > 0 ? (
-            products.map((p) => {
-              const imgUrl = getProductImage(p);
-              const {
-                price,
-                original,
-                discountPercent,
-                hasDiscount,
-              } = getDisplayPrices(p);
+            {categories.map((cat) => {
+              const isActive = activeCategory === cat._id;
 
               return (
-                <div key={p._id} className="col-6 col-md-4 col-lg-3">
-                  <div className="sc-product-card h-100 d-flex flex-column">
-                    {/* IMAGE */}
-                    <div
-                      className="sc-product-image-wrapper position-relative"
-                      onClick={() => navigate(`/product-detail/${p._id}`)}
-                      style={{ cursor: "pointer" }}
-                    >
-                      <img
-                        src={imgUrl}
-                        alt={p.name}
-                        className="sc-product-image w-100"
-                        style={{ objectFit: "cover" }}
-                        onError={(e) => {
-                          e.currentTarget.src = "/placeholder.jpg";
-                        }}
-                      />
+                <button
+                  key={cat._id}
+                  className={`px-4 py-2 fw-semibold transition-all ${
+                    isActive
+                      ? "bg-danger text-white shadow-sm"
+                      : "bg-light text-secondary border"
+                  }`}
+                  style={{
+                    borderRadius: "10px",
+                    minWidth: "110px",
+                    border: isActive ? "none" : "1px solid #dee2e6",
+                    fontSize: "14px",
+                  }}
+                  onClick={() => handleCategoryClick(cat._id)}
+                >
+                  {cat.categoryName || cat.category_name}
+                </button>
+              );
+            })}
+          </div>
 
-                      {hasDiscount && (
-                        <span className="sc-badge-discount-top-left">
-                          -{discountPercent}%
-                        </span>
-                      )}
+          {/* DANH SÁCH SẢN PHẨM */}
+          <div className="row g-4 row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-xl-4">
+            {products.length > 0 ? (
+              products.map((p) => {
+                const imgUrl = getProductImage(p);
+                const { price, original, discountPercent, hasDiscount } =
+                  getDisplayPrices(p);
 
-                      <button
-                        className={`sc-btn-wishlist ${
-                          wishlist.includes(p._id) ? "active" : ""
-                        }`}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          toggleWishlist(p._id);
-                        }}
-                      >
-                        {wishlist.includes(p._id) ? "❤️" : "🤍"}
-                      </button>
-                    </div>
-
-                    {/* INFO */}
-                    <div className="sc-product-info mt-3 flex-grow-1 d-flex flex-column">
-                      <h5
-                        className="sc-product-name text-truncate"
+                return (
+                  <div key={p._id} className="col d-flex">
+                    <div className="mp-card w-100 d-flex flex-column">
+                      <div
+                        className="mp-image-wrapper position-relative"
                         onClick={() => navigate(`/product-detail/${p._id}`)}
                         style={{ cursor: "pointer" }}
-                        title={p.name}
                       >
-                        {p.name}
-                      </h5>
-
-                      <p className="sc-product-category text-muted small mb-2">
-                        {getCategoryName(p)}
-                      </p>
-
-                      {/* PRICE */}
-                      <div className="sc-product-prices mb-3">
-                        <div className="fw-bold text-danger fs-5">
-                          {formatVND(price)}
-                        </div>
-
-                        {hasDiscount && original && (
-                          <div className="text-muted text-decoration-line-through small">
-                            {formatVND(original)}
-                          </div>
+                        {hasDiscount && (
+                          <span className="mp-badge-discount">
+                            -{discountPercent}%
+                          </span>
                         )}
+
+                        <img
+                          src={imgUrl}
+                          alt={p.name}
+                          className="mp-image"
+                          onError={(e) => {
+                            e.currentTarget.src = "/placeholder.jpg";
+                          }}
+                        />
                       </div>
 
-                      {/* BUTTONS */}
-                      <div className="sc-product-buttons mt-auto d-flex gap-2">
-                        <button
-                          className="sc-btn sc-btn-buy flex-fill"
-                          onClick={() => addToCart(p)}
-                        >
-                          Mua ngay
-                        </button>
-                        <button
-                          className="sc-btn sc-btn-detail flex-fill"
+                      <div className="mp-info flex-grow-1 d-flex flex-column">
+                        <h6
+                          className="mp-name"
+                          title={p.name}
                           onClick={() => navigate(`/product-detail/${p._id}`)}
+                          style={{ cursor: "pointer" }}
                         >
-                          Chi tiết
-                        </button>
+                          {p.name}
+                        </h6>
+
+                        <p className="mp-category">{getCategoryName(p)}</p>
+
+                        <div className="mp-prices mb-3">
+                          <span className="mp-price">{formatVND(price)}</span>
+                          {hasDiscount && original && (
+                            <span className="mp-original">
+                              {formatVND(original)}
+                            </span>
+                          )}
+                        </div>
+
+                        <div className="mp-buttons mt-auto d-flex gap-2">
+                          <button
+                            className="mp-btn mp-btn-buy flex-fill"
+                            onClick={() => addToCart(p)}
+                          >
+                            Mua ngay
+                          </button>
+                          <button
+                            className="mp-btn mp-btn-detail flex-fill"
+                            onClick={() => navigate(`/product-detail/${p._id}`)}
+                          >
+                            Chi tiết
+                          </button>
+                        </div>
                       </div>
                     </div>
                   </div>
+                );
+              })
+            ) : (
+              <div className="col-12" style={{width: "100%"}}>
+                <div
+                  className="d-flex justify-content-center align-items-center"
+                  style={{ minHeight: "400px" }}
+                >
+                  <div className="text-center">
+                    <i className="bi bi-inbox fs-1 text-muted opacity-50 mb-4"></i>
+                    <p className="text-muted fs-4 fw-medium mb-3">
+                      Hiện tại chưa có sản phẩm nào đang giảm giá
+                    </p>
+                    <p className="text-muted small">
+                      Hãy quay lại sau hoặc khám phá các sản phẩm khác nhé!
+                    </p>
+                  </div>
                 </div>
-              );
-            })
-          ) : (
-            <div className="col-12 text-center py-5">
-              <p className="text-muted">Không có sản phẩm nào để hiển thị.</p>
-            </div>
-          )}
+              </div>
+            )}
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
+
+      {/* TOAST HIỆN Ở GÓC PHẢI DƯỚI */}
+      {showToast && toastProduct && (
+        <div
+          className="position-fixed bottom-0 end-0 p-4"
+          style={{ zIndex: 9999 }}
+        >
+          <div
+            className="toast show align-items-center border-0 shadow-lg rounded-4 overflow-hidden"
+            style={{
+              minWidth: "340px",
+              background: "white",
+            }}
+          >
+            <div className="d-flex">
+              <img
+                src={toastProduct.img}
+                alt={toastProduct.name}
+                style={{ width: "80px", height: "80px", objectFit: "cover" }}
+              />
+              <div className="p-3 flex-grow-1">
+                <div className="d-flex justify-content-between align-items-start">
+                  <div>
+                    <i className="bi bi-check-circle-fill text-success fs-4"></i>
+                    <strong className="ms-2 text-success">Thêm thành công!</strong>
+                  </div>
+                  <button
+                    type="button"
+                    className="btn-close"
+                    onClick={() => setShowToast(false)}
+                  ></button>
+                </div>
+                <p className="mb-0 mt-2 text-dark">
+                  Đã thêm <strong>{toastProduct.name}</strong> vào giỏ hàng
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
   );
 }

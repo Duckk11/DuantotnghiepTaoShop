@@ -485,3 +485,440 @@ export const changePassword = async (req, res) => {
     res.status(500).json({ success: false, message: "Lỗi máy chủ", error: error.message });
   }
 };
+
+
+// // controllers/authController.js
+// import User from "../models/users.js";
+// import bcrypt from "bcryptjs";
+// import nodemailer from "nodemailer";
+// import jwt from "jsonwebtoken";
+// import crypto from "crypto";
+
+// // ====================== TOKEN HELPER ======================
+// const generateAccessToken = (user) => {
+//   return jwt.sign(
+//     {
+//       _id: user._id,
+//       email: user.email,
+//       name: user.name || `${user.firstName} ${user.lastName}`,
+//       role: user.role,
+//     },
+//     process.env.JWT_SECRET,
+//     { expiresIn: "7d" } // 7 ngày – cực thoải mái khi viết đánh giá
+//   );
+// };
+
+// const generateRefreshToken = (user) => {
+//   return jwt.sign(
+//     { _id: user._id },
+//     process.env.REFRESH_TOKEN_SECRET,
+//     { expiresIn: "30d" }
+//   );
+// };
+
+// // ====================== 1. LẤY DANH SÁCH USER ======================
+// export const getAllUsers = async (req, res) => {
+//   try {
+//     const users = await User.find().select("-password -refreshToken");
+//     res.status(200).json({
+//       success: true,
+//       message: "Lấy danh sách user thành công",
+//       data: users,
+//     });
+//   } catch (error) {
+//     res.status(500).json({
+//       success: false,
+//       message: "Lỗi khi lấy danh sách user",
+//       error: error.message,
+//     });
+//   }
+// };
+
+// // ====================== 2. ĐĂNG KÝ ======================
+// export const createUser = async (req, res) => {
+//   try {
+//     const body = req.body;
+
+//     if (!body?.firstName || !body?.lastName || !body?.email || !body?.password) {
+//       return res.status(400).json({
+//         success: false,
+//         message: "firstName, lastName, email, password là bắt buộc",
+//       });
+//     }
+
+//     const { firstName, lastName, email, password, age, role, phoneNumber, address } = body;
+
+//     const existed = await User.findOne({ email });
+//     if (existed) {
+//       return res.status(409).json({
+//         success: false,
+//         message: "Email đã tồn tại",
+//       });
+//     }
+
+//     const generateVoucher = () => {
+//       const randomString = crypto.randomBytes(3).toString("hex").toUpperCase();
+//       return {
+//         code: `TAO${randomString}`,
+//         createdAt: new Date(),
+//         expiryDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+//       };
+//     };
+
+//     const newUser = new User({
+//       firstName,
+//       lastName,
+//       name: `${firstName} ${lastName}`,
+//       email,
+//       password,
+//       age,
+//       role: role || "user",
+//       phoneNumber,
+//       address,
+//       vouchers: [generateVoucher()],
+//     });
+
+//     const savedUser = await newUser.save();
+//     const userResponse = savedUser.toObject();
+//     delete userResponse.password;
+//     delete userResponse.refreshToken;
+
+//     res.status(201).json({
+//       success: true,
+//       message: "Tạo user thành công",
+//       data: userResponse,
+//     });
+//   } catch (error) {
+//     console.error("Lỗi khi tạo user:", error);
+//     res.status(400).json({
+//       success: false,
+//       message: "Lỗi tạo user",
+//       error: error.message,
+//     });
+//   }
+// };
+
+// // ====================== 3. XÓA USER ======================
+// export const deleteUserById = async (req, res) => {
+//   try {
+//     const { _id } = req.params;
+//     const deletedUser = await User.findByIdAndDelete(_id);
+//     if (!deletedUser)
+//       return res.status(404).json({
+//         success: false,
+//         message: "User không tồn tại",
+//       });
+//     res.status(200).json({
+//       success: true,
+//       message: "Xóa user thành công",
+//       data: deletedUser,
+//     });
+//   } catch (error) {
+//     res.status(500).json({
+//       success: false,
+//       message: "Lỗi xóa user",
+//       error: error.message,
+//     });
+//   }
+// };
+
+// // ====================== 4. CHI TIẾT USER ======================
+// export const getUserById = async (req, res) => {
+//   try {
+//     const { _id } = req.params;
+//     const user = await User.findById(_id).select("-password -refreshToken");
+//     if (!user) {
+//       return res.status(404).json({
+//         success: false,
+//         message: "User không tồn tại",
+//       });
+//     }
+//     res.status(200).json({
+//       success: true,
+//       message: "Lấy chi tiết user thành công",
+//       data: user,
+//     });
+//   } catch (error) {
+//     res.status(500).json({
+//       success: false,
+//       message: "Lỗi lấy thông tin user",
+//       error: error.message,
+//     });
+//   }
+// };
+
+// // ====================== 5. LOGIN (ĐÃ CẬP NHẬT REFRESH TOKEN) ======================
+// export const loginUser = async (req, res) => {
+//   try {
+//     const { name, email, password, role } = req.body;
+
+//     if ((!email && !name) || !password) {
+//       return res.status(400).json({
+//         success: false,
+//         message: "Vui lòng nhập email hoặc tên đăng nhập và mật khẩu.",
+//       });
+//     }
+
+//     const query = email ? { email: email.trim() } : { name: name.trim() };
+//     const user = await User.findOne(query);
+//     if (!user || !user.isActive) {
+//       return res.status(401).json({ success: false, message: "Tài khoản không tồn tại hoặc bị khóa." });
+//     }
+
+//     const isMatch = await bcrypt.compare(password, user.password);
+//     if (!isMatch) {
+//       return res.status(401).json({ success: false, message: "Sai mật khẩu." });
+//     }
+
+//     if (role && user.role !== role) {
+//       return res.status(403).json({
+//         success: false,
+//         message: `Không có quyền đăng nhập với vai trò "${role}".`,
+//       });
+//     }
+
+//     // Tạo Access Token + Refresh Token
+//     const accessToken = generateAccessToken(user);
+//     const refreshToken = generateRefreshToken(user);
+
+//     // Lưu refreshToken vào DB
+//     user.refreshToken = refreshToken;
+//     user.lastActivity = new Date();
+//     await user.save();
+
+//     // Gửi refreshToken qua httpOnly cookie (siêu an toàn)
+//     res.cookie("refreshToken", refreshToken, {
+//       httpOnly: true,
+//       secure: process.env.NODE_ENV === "production",
+//       sameSite: "strict",
+//       maxAge: 30 * 24 * 60 * 60 * 1000, // 30 ngày
+//     });
+
+//     const { password: pw, refreshToken: rt, ...safeUser } = user.toObject();
+
+//     res.status(200).json({
+//       success: true,
+//       message: "Đăng nhập thành công!",
+//       accessToken,
+//       role: user.role,
+//       isAdmin: user.role === "admin",
+//       vouchers: user.vouchers,
+//       data: safeUser,
+//     });
+//   } catch (error) {
+//     console.error("Lỗi login:", error);
+//     res.status(500).json({ success: false, message: "Lỗi server", error: error.message });
+//   }
+// };
+
+// // ====================== 6. REFRESH TOKEN (MỚI - QUAN TRỌNG NHẤT) ======================
+// // export const refreshToken = async (req, res) => {
+// //   try {
+// //     const oldRefreshToken = req.cookies.refreshToken || req.body.refreshToken;
+
+// //     if (!oldRefreshToken) {
+// //       return res.status(401).json({ success: false, message: "Không có refresh token" });
+// //     }
+
+// //     const decoded = jwt.verify(oldRefreshToken, process.env.REFRESH_TOKEN_SECRET);
+// //     const user = await User.findById(decoded._id);
+
+// //     if (!user || user.refreshToken !== oldRefreshToken) {
+// //       return res.status(401).json({ success: false, message: "Refresh token không hợp lệ" });
+// //     }
+
+// //     const newAccessToken = generateAccessToken(user);
+// //     const newRefreshToken = generateRefreshToken(user);
+
+// //     user.refreshToken = newRefreshToken;
+// //     user.lastActivity = new Date();
+// //     await user.save();
+
+// //     res.cookie("refreshToken", newRefreshToken, {
+// //       httpOnly: true,
+// //       secure: process.env.NODE_ENV === "production",
+// //       sameSite: "strict",
+// //       maxAge: 30 * 24 * 60 * 60 * 1000,
+// //     });
+
+// //     res.json({
+// //       success: true,
+// //       accessToken: newAccessToken,
+// //     });
+// //   } catch (error) {
+// //     console.log("Refresh token hết hạn:", error.message);
+// //     res.status(401).json({ success: false, message: "Phiên hết hạn, vui lòng đăng nhập lại" });
+// //   }
+// // };
+
+// export const refreshToken = async (req, res) => {
+//   try {
+//     const oldRefreshToken = req.cookies.refreshToken || req.body.refreshToken;
+
+//     if (!oldRefreshToken) {
+//       return res.status(401).json({ success: false, message: "Không có refresh token" });
+//     }
+
+//     const decoded = jwt.verify(oldRefreshToken, process.env.REFRESH_TOKEN_SECRET);
+//     const user = await User.findById(decoded._id);
+
+//     if (!user || user.refreshToken !== oldRefreshToken) {
+//       return res.status(401).json({ success: false, message: "Refresh token không hợp lệ" });
+//     }
+
+//     const newAccessToken = generateAccessToken(user);
+//     const newRefreshToken = generateRefreshToken(user);
+
+//     user.refreshToken = newRefreshToken;
+//     user.lastActivity = new Date();
+//     await user.save();
+
+//     // ✅ CONSOLE LOG KHI RESET TOKEN THÀNH CÔNG
+//     console.log("✅ Reset refresh token thành công:", {
+//       userId: user._id.toString(),
+//       email: user.email,
+//       time: new Date().toLocaleString(),
+//     });
+
+//     res.cookie("refreshToken", newRefreshToken, {
+//       httpOnly: true,
+//       secure: process.env.NODE_ENV === "production",
+//       sameSite: "strict",
+//       maxAge: 30 * 24 * 60 * 60 * 1000,
+//     });
+
+//     res.json({
+//       success: true,
+//       accessToken: newAccessToken,
+//     });
+//   } catch (error) {
+//     console.log("Refresh token hết hạn:", error.message);
+//     res.status(401).json({ success: false, message: "Phiên hết hạn, vui lòng đăng nhập lại" });
+//   }
+// };
+
+
+// // ====================== 7. LOGOUT (CẬP NHẬT) ======================
+// export const logoutUser = async (req, res) => {
+//   try {
+//     const userId = req.user?._id || req.body._id;
+//     if (userId) {
+//       await User.findByIdAndUpdate(userId, { $unset: { refreshToken: "" } });
+//     }
+
+//     res.clearCookie("refreshToken", {
+//       httpOnly: true,
+//       secure: process.env.NODE_ENV === "production",
+//       sameSite: "strict",
+//     });
+
+//     res.json({ success: true, message: "Đăng xuất thành công" });
+//   } catch (error) {
+//     res.status(500).json({ success: false, message: "Lỗi logout", error: error.message });
+//   }
+// };
+
+// // ====================== 8. QUÊN MẬT KHẨU ======================
+// export const forgotPassword = async (req, res) => {
+//   try {
+//     const { email } = req.body;
+//     if (!email) return res.status(400).json({ success: false, message: "Vui lòng nhập email." });
+
+//     const user = await User.findOne({ email });
+//     if (!user) return res.status(404).json({ success: false, message: "Email không tồn tại." });
+
+//     const otp = Math.floor(100000 + Math.random() * 900000).toString();
+//     user.resetOTP = otp;
+//     user.resetOTPExpire = Date.now() + 5 * 60 * 1000;
+//     await user.save();
+
+//     const transporter = nodemailer.createTransport({
+//       service: "gmail",
+//       auth: {
+//         user: "quachdangkhoa5656@gmail.com",
+//         pass: "rgad cism gudc imao",
+//       },
+//     });
+
+//     await transporter.sendMail({
+//       from: '"Support" <quachdangkhoa5656@gmail.com>',
+//       to: email,
+//       subject: "Mã OTP đặt lại mật khẩu",
+//       html: `<h2>Mã OTP: ${otp}</h2><p>Hiệu lực 5 phút</p>`,
+//     });
+
+//     res.json({ success: true, message: "Đã gửi mã OTP đến email" });
+//   } catch (error) {
+//     console.error("Lỗi gửi OTP:", error);
+//     res.status(500).json({ success: false, message: "Lỗi gửi email" });
+//   }
+// };
+
+// // ====================== 9. XÁC NHẬN OTP ======================
+// export const verifyOTP = async (req, res) => {
+//   try {
+//     const { email, otp } = req.body;
+//     const user = await User.findOne({ email, resetOTP: otp, resetOTPExpire: { $gt: Date.now() } });
+//     if (!user) return res.status(400).json({ success: false, message: "OTP không hợp lệ hoặc đã hết hạn" });
+
+//     res.json({ success: true, message: "OTP hợp lệ" });
+//   } catch (error) {
+//     res.status(500).json({ success: false, message: "Lỗi server" });
+//   }
+// };
+
+// // ====================== 10. ĐẶT LẠI MẬT KHẨU ======================
+// export const resetPassword = async (req, res) => {
+//   try {
+//     const { email, newPassword } = req.body;
+//     if (!email || !newPassword) return res.status(400).json({ success: false, message: "Thiếu thông tin" });
+
+//     const user = await User.findOne({ email });
+//     if (!user) return res.status(404).json({ success: false, message: "User không tồn tại" });
+
+//     user.password = newPassword;
+//     user.resetOTP = undefined;
+//     user.resetOTPExpire = undefined;
+//     await user.save();
+
+//     res.json({ success: true, message: "Đặt lại mật khẩu thành công" });
+//   } catch (error) {
+//     res.status(500).json({ success: false, message: "Lỗi server" });
+//   }
+// };
+
+// // ====================== 11. CẬP NHẬT THÔNG TIN ======================
+// export const updateUserById = async (req, res) => {
+//   try {
+//     const { _id } = req.params;
+//     const updates = req.body;
+
+//     const user = await User.findByIdAndUpdate(_id, updates, { new: true }).select("-password -refreshToken");
+//     if (!user) return res.status(404).json({ success: false, message: "User không tồn tại" });
+
+//     res.json({ success: true, message: "Cập nhật thành công", data: user });
+//   } catch (error) {
+//     res.status(500).json({ success: false, message: "Lỗi cập nhật" });
+//   }
+// };
+
+// // ====================== 12. ĐỔI MẬT KHẨU ======================
+// export const changePassword = async (req, res) => {
+//   try {
+//     const { _id } = req.params;
+//     const { currentPassword, newPassword } = req.body;
+
+//     const user = await User.findById(_id);
+//     if (!user) return res.status(404).json({ success: false, message: "User không tồn tại" });
+
+//     const isMatch = await bcrypt.compare(currentPassword, user.password);
+//     if (!isMatch) return res.status(400).json({ success: false, message: "Mật khẩu hiện tại sai" });
+
+//     user.password = newPassword;
+//     await user.save();
+
+//     res.json({ success: true, message: "Đổi mật khẩu thành công" });
+//   } catch (error) {
+//     res.status(500).json({ success: false, message: "Lỗi server" });
+//   }
+// };

@@ -1,7 +1,7 @@
 /* eslint-disable no-unused-vars */
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-
+import logo from "../assets/img/logo.png";
 // Dùng chung CSS với Login
 import styles from "../assets/css/static-login.module.css";
 
@@ -36,7 +36,9 @@ export default function Signup() {
     setMessage("");
 
     if (!validatePassword(form.password)) {
-      setMessage("❌ Mật khẩu phải chứa ít nhất 1 chữ hoa và 1 ký tự đặc biệt.");
+      setMessage(
+        "❌ Mật khẩu phải chứa ít nhất 1 chữ hoa và 1 ký tự đặc biệt."
+      );
       return;
     }
 
@@ -68,9 +70,9 @@ export default function Signup() {
   return (
     <div className={styles.container}>
       <div className={styles.leftCol}>
-              <div className={styles.smemberContainer}>
-                {/* LOGO */}
-                <div className={styles.logoGroup}>
+        <div className={styles.smemberContainer}>
+          {/* LOGO */}
+          {/* <div className={styles.logoGroup}>
                   <img
                     src="https://cdn2.cellphones.com.vn/200x/media/logo/logo-red.svg"
                     alt=" Logo"
@@ -81,49 +83,48 @@ export default function Signup() {
                     alt="Dien Thoai Vui Logo"
                     className={styles.logoSub}
                   />
-                </div>
-      
-                {/* TITLE */}
-                <h2 className={styles.smemberTitle}>
-                  Nhập hội khách hàng thành viên{" "}
-                  <span className={styles.highlight}>SMEMBER</span>
-                </h2>
-                <p className={styles.smemberSubtitle}>
-                  Để không bỏ lỡ các ưu đãi hấp dẫn từ CellphoneS
-                </p>
-      
-                {/* BOX ƯU ĐÃI */}
-                <div className={styles.benefitBox}>
-                  <ul>
-                    <li>🎁 Chiết khấu đến 5% khi mua các sản phẩm tại CellphoneS</li>
-                    <li>🚚 Miễn phí giao hàng cho thành viên SMEM, SVIP</li>
-                    <li>🎂 Tặng voucher sinh nhật đến 500.000đ</li>
-                    <li>♻️ Trợ giá thu cũ lên đời đến 1 triệu</li>
-                    <li>🎫 Tháng hạng nhận voucher đến 300.000đ</li>
-                    <li>📘 Ưu đãi thêm 10% cho S-Student/S-Teacher</li>
-                  </ul>
-      
-                  <a href="#" className={styles.detailLink}>
-                    Xem chi tiết chính sách ưu đãi Smember →
-                  </a>
-                </div>
-      
-                {/* HÌNH MASCOT */}
-                <img
-                  src="/images/smember-gift.png"
-                  alt="Mascot"
-                  className={styles.mascot}
-                />
-              </div>
-            </div>
+                </div> */}
+
+          {/* TITLE */}
+          <h2 className={styles.smemberTitle}>
+            Nhập hội khách hàng thành viên{" "}
+            <span className={styles.highlight}>TMEMBER</span>
+          </h2>
+          <p className={styles.smemberSubtitle}>
+            Để không bỏ lỡ các ưu đãi hấp dẫn từ TAO STORE
+          </p>
+
+          {/* BOX ƯU ĐÃI */}
+          <div className={styles.benefitBox}>
+            <ul>
+              <li>🎁 Chiết khấu đến 5% khi mua các sản phẩm tại TAO STORE</li>
+              <li>🚚 Miễn phí giao hàng cho thành viên TMEMBER, SVIP</li>
+              <li>🎂 Tặng voucher sinh nhật đến 500.000đ</li>
+              <li>♻️ Trợ giá thu cũ lên đời đến 1 triệu</li>
+              <li>🎫 Tháng hạng nhận voucher đến 300.000đ</li>
+              <li>📘 Ưu đãi thêm 10% cho T-Student/T-Teacher</li>
+            </ul>
+
+            <a href="#" className={styles.detailLink}>
+              Xem chi tiết chính sách ưu đãi Tmember →
+            </a>
+          </div>
+        </div>
+      </div>
 
       <div className={styles.rightColregister}>
-        <div className={styles.cardregister}>
-          <div className="text-center">
+        <div className={styles.cardregister} style={{ paddingTop: "unset" }}>
+          <div className="text-center" style={{
+                display: "flex",
+                justifyContent: "center",
+                alignItems: "center",
+                  marginBottom: "-82px",
+              }}>
             <img
-              src="https://cdn.tgdd.vn/2020/03/banner/logo-cellphones-200x200.png"
+              src={logo}
+              alt="Tao Store Logo"
               className={styles.logo}
-              alt="Logo"
+              style={{ width: "450px", height: "250px" }}
             />
           </div>
 

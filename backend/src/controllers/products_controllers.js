@@ -1081,3 +1081,46 @@ export const getFlashSaleProducts = async (req, res) => {
     res.status(500).json({ success: false, message: "Lỗi server" });
   }
 };
+
+
+export const getRelatedProductsByCategory = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    // ✅ Validate ObjectId
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({
+        success: false,
+        message: "ProductId không hợp lệ!",
+      });
+    }
+
+    // ✅ Lấy sản phẩm gốc
+    const product = await Product.findById(id);
+
+    if (!product) {
+      return res.status(404).json({
+        success: false,
+        message: "Không tìm thấy sản phẩm!",
+      });
+    }
+
+    // ✅ Lấy sản phẩm cùng danh mục, trừ chính nó
+    const relatedProducts = await Product.find({
+      category: product.category,
+      _id: { $ne: id },
+    }).limit(8); // giới hạn 8 sản phẩm
+
+    res.status(200).json({
+      success: true,
+      count: relatedProducts.length,
+      data: relatedProducts,
+    });
+  } catch (err) {
+    console.error("Lỗi getRelatedProductsByCategory:", err);
+    res.status(500).json({
+      success: false,
+      message: "Lỗi server!",
+    });
+  }
+};

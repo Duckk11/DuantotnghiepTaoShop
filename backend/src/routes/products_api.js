@@ -52,6 +52,7 @@ import {
   deleteProductById,
   getProductsByCategory,
   getFlashSaleProducts,
+  getRelatedProductsByCategory
 } from "../controllers/products_controllers.js";
 
 const router = express.Router();
@@ -68,5 +69,6 @@ router.get("/:_id", getProductById);
 router.post("/", createProduct);        // formidable xử lý trong controller
 router.put("/:_id", editProductById);
 router.delete("/:_id", deleteProductById);
+router.get("/:id/related", getRelatedProductsByCategory);
 
 export default router;

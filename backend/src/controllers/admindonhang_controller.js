@@ -175,6 +175,179 @@ export const taoDonHang = async (req, res) => {
   }
 };
 
+// export const taoDonHang = async (req, res) => {
+//   try {
+//     if (!req.user?._id) {
+//       return res.status(401).json({ success: false, message: "Vui lòng đăng nhập!" });
+//     }
+
+//     const user = await User.findById(req.user._id).select("name email phoneNumber").lean();
+//     if (!user) return res.status(401).json({ success: false, message: "Tài khoản không tồn tại!" });
+
+//     let itemsRaw = typeof req.body.items === "string" ? JSON.parse(req.body.items) : req.body.items;
+//     if (!Array.isArray(itemsRaw) || itemsRaw.length === 0) {
+//       return res.status(400).json({ success: false, message: "Giỏ hàng trống!" });
+//     }
+
+//     // Upload ảnh chứng từ (nếu có)
+//     const anhChungTu = [];
+//     if (req.files?.anhChungTu) {
+//       const files = Array.isArray(req.files.anhChungTu) ? req.files.anhChungTu : [req.files.anhChungTu];
+//       for (const file of files) {
+//         const fileName = generateFileName(file.originalname);
+//         const filePath = path.join(donhangDir, fileName);
+//         fs.renameSync(file.path, filePath);
+//         anhChungTu.push(`/uploads/donhang/${fileName}`);
+//       }
+//     }
+
+//     const items = [];
+//     let tongTien = 0;
+//     let tongSoLuong = 0;
+
+//     // Bước kiểm tra giá mới nhất từ DB
+//     for (let item of itemsRaw) {
+//       const rawId = item.product?.toString().trim();
+//       const soLuong = Number(item.soLuong) || 1;
+//       const clientGiaBan = Number(item.giaBan); // Giá mà client gửi lên
+
+//       if (!rawId || !mongoose.Types.ObjectId.isValid(rawId)) {
+//         return res.status(400).json({ success: false, message: "ID sản phẩm không hợp lệ!" });
+//       }
+
+//       const productId = new mongoose.Types.ObjectId(rawId);
+//       const product = await Product.findById(productId).lean();
+//       if (!product) {
+//         return res.status(400).json({ success: false, message: `Không tìm thấy sản phẩm ID: ${rawId}` });
+//       }
+
+//       let selectedVariant = null;
+//       let variantIdFromClient = null;
+
+//       // Nếu client gửi variant (thường là _id của variant)
+//       if (item.variant && mongoose.Types.ObjectId.isValid(item.variant)) {
+//         variantIdFromClient = new mongoose.Types.ObjectId(item.variant);
+//         selectedVariant = product.variants?.find(v => v._id.toString() === variantIdFromClient.toString());
+//       } else if (product.variants?.length > 0) {
+//         // Nếu không chọn variant → lấy cái đầu tiên có tồn kho (hoặc mặc định)
+//         selectedVariant = product.variants.find(v => (v.tonKho || 0) > 0) || product.variants[0];
+//       }
+
+//       const priceInfo = getPriceFromProductOrVariant(selectedVariant, product);
+//       const currentGiaBan = priceInfo.giaBan; // Giá mới nhất từ DB
+
+//       // SO SÁNH GIÁ: Nếu giá client gửi lên ≠ giá hiện tại trong DB → từ chối
+//       if (clientGiaBan !== currentGiaBan) {
+//         console.log(" GIÁ KHÔNG KHỚP - Từ chối đơn hàng ");
+//         console.log("Sản phẩm:", product.tenSanPham);
+//         console.log("Variant ID (nếu có):", selectedVariant?._id?.toString() || "Không có variant");
+//         console.log("Giá client gửi lên:", clientGiaBan);
+//         console.log("Giá hiện tại trong DB:", currentGiaBan);
+//         console.log("User ID:", req.user._id);
+//         console.log("Thời gian:", new Date().toISOString());
+//         console.log("---");
+
+//         return res.status(400).json({
+//           success: false,
+//           message: "Giá sản phẩm đã thay đổi, vui lòng tải lại giỏ hàng!",
+//           errorCode: "PRICE_MISMATCH",
+//           debug: {
+//             productId: productId.toString(),
+//             productName: product.tenSanPham,
+//             clientPrice: clientGiaBan,
+//             serverPrice: currentGiaBan,
+//             variantId: selectedVariant?._id?.toString() || null,
+//           },
+//         });
+//       }
+
+//       const hinhAnh = (() => {
+//         const arr = selectedVariant?.hinhAnh || product.hinhAnh || [];
+//         return Array.isArray(arr) ? arr[0] : (typeof arr === "string" ? arr : "/images/no-image.jpg");
+//       })();
+
+//       const variantId = selectedVariant?._id ? new mongoose.Types.ObjectId(selectedVariant._id) : productId;
+
+//       const thanhTien = currentGiaBan * soLuong;
+
+//       items.push({
+//         product: productId,
+//         variant: variantId,
+//         tenSanPham: product.tenSanPham || product.name || "Sản phẩm",
+//         hinhAnh,
+//         thuocTinh: {
+//           mauSac: selectedVariant?.mauSac || null,
+//           kichThuoc: selectedVariant?.kichThuoc || null,
+//         },
+//         giaGoc: priceInfo.giaGoc,
+//         giaKhuyenMai: priceInfo.giaKhuyenMai,
+//         giaBan: currentGiaBan,
+//         soLuong,
+//         thanhTien,
+//       });
+
+//       tongSoLuong += soLuong;
+//       tongTien += thanhTien;
+//     }
+
+//     // Áp dụng voucher (ví dụ)
+//     if (req.body.voucher === "SALE10") {
+//       tongTien = Math.round(tongTien * 0.9);
+//     }
+
+//     // Xác định phương thức thanh toán và trạng thái
+//     const phuongThuc = req.body.phuongThucThanhToan || "chuyen-khoan";
+//     let trangThaiThanhToan = "chua-thanh-toan";
+
+//     if (["momo", "zalopay", "vnpay", "shopeepay", "stripe"].includes(phuongThuc)) {
+//       trangThaiThanhToan = "chua-thanh-toan"; // chờ webhook
+//     } else if (phuongThuc === "cod") {
+//       trangThaiThanhToan = "chua-thanh-toan";
+//     }
+
+//     // Tạo đơn hàng chỉ khi tất cả giá đều khớp
+//     const donHang = new DonHang({
+//       user: req.user._id,
+//       items,
+//       tongSoLuong,
+//       tongTien,
+//       phuongThucThanhToan: phuongThuc,
+//       ghiChu: req.body.ghiChu || null,
+//       diaChiGiaoHang: typeof req.body.diaChiGiaoHang === "string"
+//         ? JSON.parse(req.body.diaChiGiaoHang)
+//         : req.body.diaChiGiaoHang || {},
+//       anhChungTu,
+//       voucher: req.body.voucher || null,
+
+//       trangThai: "cho-xac-nhan",
+//       trangThaiThanhToan,
+//       thongTinThanhToan: {
+//         phuongThuc,
+//         maGiaoDich: null,
+//         thoiGianThanhToan: null,
+//       },
+//     });
+
+//     await donHang.save();
+
+//     const populated = await DonHang.findById(donHang._id)
+//       .populate("user", "name email phoneNumber avatar")
+//       .lean();
+
+//     console.log(` ĐƠN HÀNG TẠO THÀNH CÔNG - User: ${req.user._id} - Mã ĐH: ${donHang._id}`);
+
+//     return res.status(201).json({
+//       success: true,
+//       message: "Đặt hàng thành công!",
+//       data: populated,
+//     });
+
+//   } catch (error) {
+//     console.error("LỖI TẠO ĐƠN HÀNG:", error.message || error);
+//     return res.status(500).json({ success: false, message: "Đã có lỗi xảy ra, vui lòng thử lại!" });
+//   }
+// };
+
 // ==================== API MỚI: XÁC NHẬN THANH TOÁN (Admin hoặc Webhook) ====================
 export const xacNhanThanhToan = async (req, res) => {
   try {
