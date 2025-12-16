@@ -35,14 +35,15 @@
 // app.listen(PORT, () => {
 //   console.log(`🚀 Server running at http://localhost:${PORT}`);
 // });
-
-
+import dotenv from "dotenv";
+dotenv.config();
 import express from "express";
 import cors from "cors";
 import mongoose from "mongoose";
-import dotenv from "dotenv";
+
 import path from "path";
 import { fileURLToPath } from "url";
+
 
 // Routes
 import userRoutes from "./src/routes/users_api.js";
@@ -52,7 +53,6 @@ import baivietRoutes from "./src/routes/baiviet_api.js";
 import wishlistsRoutes from "./src/routes/wishlists_api.js";
 import admindonhangRoutes from "./src/routes/admindonhang_api.js";
 import danhgiaRoutes from "./src/routes/danhgia_api.js";
-dotenv.config();
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
