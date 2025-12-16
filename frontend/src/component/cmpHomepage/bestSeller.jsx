@@ -142,6 +142,8 @@ export default function BestSeller() {
     }
 
     localStorage.setItem("cart", JSON.stringify(cart));
+    // 🔔 báo cho Header cập nhật
+window.dispatchEvent(new Event("wishlistUpdated"));
     window.dispatchEvent(new Event("cartUpdated"));
 
     // HIỆN TOAST ĐẸP Ở GÓC PHẢI DƯỚI
@@ -159,13 +161,25 @@ export default function BestSeller() {
     return cat?.categoryName || cat?.category_name || "Khác";
   };
 
-  const toggleWishlist = (productId) => {
-    setWishlist((prev) =>
-      prev.includes(productId)
-        ? prev.filter((id) => id !== productId)
-        : [...prev, productId]
+const toggleWishlist = (productId) => {
+  setWishlist((prev) => {
+    const isExist = prev.includes(productId);
+    const updatedWishlist = isExist
+      ? prev.filter((id) => id !== productId)
+      : [...prev, productId];
+
+    localStorage.setItem(
+      "wishlist",
+      JSON.stringify(updatedWishlist)
+
     );
-  };
+// 🔔 báo cho Header cập nhật số tim
+window.dispatchEvent(new Event("wishlistUpdated"));
+    return updatedWishlist;
+  });
+};
+
+
 
   // ====== FETCH DATA ======
   useEffect(() => {
@@ -199,6 +213,18 @@ export default function BestSeller() {
 
     fetchData();
   }, []);
+
+  //wishlist from localStorage
+useEffect(() => {
+  try {
+    const saved = localStorage.getItem("wishlist");
+    setWishlist(saved ? JSON.parse(saved) : []);
+  } catch (e) {
+    setWishlist([]);
+  }
+}, []);
+
+
 
   const handleCategoryClick = (catId) => {
     setActiveCategory(catId);
@@ -278,26 +304,44 @@ export default function BestSeller() {
                 return (
                   <div key={p._id} className="col d-flex">
                     <div className="mp-card w-100 d-flex flex-column">
-                      <div
-                        className="mp-image-wrapper position-relative"
-                        onClick={() => navigate(`/product-detail/${p._id}`)}
-                        style={{ cursor: "pointer" }}
-                      >
-                        {hasDiscount && (
-                          <span className="mp-badge-discount">
-                            -{discountPercent}%
-                          </span>
-                        )}
+<div className="mp-image-wrapper position-relative">
+  {/* ❤️ WISHLIST */}
+  <button
+    className="wishlist-btn"
+    onClick={(e) => {
+      e.stopPropagation();
+      toggleWishlist(p._id);
+    }}
+  >
+    <i
+      className={`bi ${
+        wishlist.includes(p._id)
+          ? "bi-heart-fill text-danger"
+          : "bi-heart"
+      }`}
+    ></i>
+  </button>
 
-                        <img
-                          src={imgUrl}
-                          alt={p.name}
-                          className="mp-image"
-                          onError={(e) => {
-                            e.currentTarget.src = "/placeholder.jpg";
-                          }}
-                        />
-                      </div>
+  {/* IMAGE */}
+  <div onClick={() => navigate(`/product-detail/${p._id}`)}>
+    {hasDiscount && (
+      <span className="mp-badge-discount">
+        -{discountPercent}%
+      </span>
+    )}
+
+    <img
+      src={imgUrl}
+      alt={p.name}
+      className="mp-image"
+      onError={(e) => {
+        e.currentTarget.src = "/placeholder.jpg";
+      }}
+    />
+  </div>
+</div>
+
+
 
                       <div className="mp-info flex-grow-1 d-flex flex-column">
                         <h6

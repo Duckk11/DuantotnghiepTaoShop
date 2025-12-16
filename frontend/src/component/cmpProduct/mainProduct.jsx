@@ -13,6 +13,8 @@ export default function Product() {
 
   const queryParams = new URLSearchParams(location.search);
   const categoryFromQuery = queryParams.get("category");
+  const searchFromQuery = queryParams.get("search") || "";
+
 
   const [categories, setCategories] = useState([]);
   const [selectedCategory, setSelectedCategory] = useState(
@@ -22,6 +24,8 @@ export default function Product() {
   const [filteredProducts, setFilteredProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [sortType, setSortType] = useState("featured");
+  const [searchKeyword, setSearchKeyword] = useState(searchFromQuery);
+
 
   const INITIAL_COUNT = 16;
   const LOAD_MORE_STEP = 16;
@@ -164,30 +168,52 @@ export default function Product() {
 
   // Cập nhật category từ query string
   useEffect(() => {
-    const queryParams = new URLSearchParams(location.search);
-    const categoryFromQuery = queryParams.get("category");
-    if (categoryFromQuery) setSelectedCategory(categoryFromQuery);
-  }, [location.search]);
+  const queryParams = new URLSearchParams(location.search);
+  const categoryFromQuery = queryParams.get("category");
+  const searchQuery = queryParams.get("search") || "";
+
+  if (categoryFromQuery) setSelectedCategory(categoryFromQuery);
+  setSearchKeyword(searchQuery);
+}, [location.search]);
+
 
   // Filter + sort
   useEffect(() => {
-    if (!allProducts || allProducts.length === 0) return;
+  if (!allProducts || allProducts.length === 0) return;
 
-    let filtered =
-      selectedCategory === "all"
-        ? [...allProducts]
-        : allProducts.filter(
-            (p) => getProductCategoryId(p) === selectedCategory
-          );
+  let filtered = [...allProducts];
 
-    if (sortType === "asc") filtered.sort((a, b) => getDisplayPrices(a).price - getDisplayPrices(b).price);
-    else if (sortType === "desc") filtered.sort((a, b) => getDisplayPrices(b).price - getDisplayPrices(a).price);
-    else if (sortType === "view")
-      filtered.sort((a, b) => (b.views || 0) - (a.views || 0));
+  // 1️⃣ FILTER THEO CATEGORY
+  if (selectedCategory !== "all") {
+    filtered = filtered.filter(
+      (p) => getProductCategoryId(p) === selectedCategory
+    );
+  }
 
-    setFilteredProducts(filtered);
-    setVisibleCount(INITIAL_COUNT);
-  }, [selectedCategory, allProducts, sortType]);
+  // 2️⃣ FILTER THEO SEARCH
+  if (searchKeyword.trim()) {
+    const keyword = searchKeyword.toLowerCase();
+    filtered = filtered.filter((p) =>
+      p.name?.toLowerCase().includes(keyword)
+    );
+  }
+
+  // 3️⃣ SORT
+  if (sortType === "asc")
+    filtered.sort(
+      (a, b) => getDisplayPrices(a).price - getDisplayPrices(b).price
+    );
+  else if (sortType === "desc")
+    filtered.sort(
+      (a, b) => getDisplayPrices(b).price - getDisplayPrices(a).price
+    );
+  else if (sortType === "view")
+    filtered.sort((a, b) => (b.views || 0) - (a.views || 0));
+
+  setFilteredProducts(filtered);
+  setVisibleCount(INITIAL_COUNT);
+}, [selectedCategory, allProducts, sortType, searchKeyword]);
+
 
   const handleSelectCategory = (catId) => setSelectedCategory(catId);
   const handleSortClick = (type) => setSortType(type);
@@ -291,9 +317,33 @@ export default function Product() {
 
         {/* Products Grid */}
         {loading ? (
-          <p>Đang tải sản phẩm...</p>
+          <div
+  className="d-flex justify-content-center align-items-center"
+  style={{ minHeight: "300px" }}
+>
+  <div className="text-center text-muted">
+    <div className="spinner-border text-danger mb-3" />
+    <p className="mb-0">Đang tải sản phẩm...</p>
+  </div>
+</div>
+
         ) : filteredProducts.length === 0 ? (
-          <p>Không có sản phẩm nào.</p>
+          <div
+  className="d-flex justify-content-center align-items-center"
+  style={{ minHeight: "400px", width: "100%" }}
+>
+  <div className="text-center text-muted">
+    <i
+      className="bi bi-box-seam mb-3"
+      style={{ fontSize: "64px", opacity: 0.6 }}
+    ></i>
+    <h5 className="fw-semibold mb-2">Không có sản phẩm nào</h5>
+    <p className="small mb-0">
+      Vui lòng thử danh mục khác hoặc thay đổi bộ lọc.
+    </p>
+  </div>
+</div>
+
         ) : (
           <>
             <div className="row g-4 row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-xl-4">

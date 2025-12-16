@@ -31,3 +31,194 @@
   font-size: 0.8rem;
   z-index: 10;
 }
+
+
+
+/* SEARCH WRAP */
+.header-search {
+  position: relative;
+  width: 100%;
+}
+
+/* INPUT */
+.header-search-input {
+  width: 100%;
+  height: 44px;
+  padding: 0 16px 0 44px; /* chừa chỗ icon */
+  border-radius: 22px;
+  border: 1px solid #ddd;
+  font-size: 14px;
+  outline: none;
+}
+
+.header-search-input:focus {
+  border-color: #dc3545;
+}
+
+/* ICON */
+.search-icon {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #999;
+  font-size: 16px;
+  pointer-events: none;
+}
+.search-suggest-box {
+  position: absolute;
+  top: 46px;
+  width: 100%;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 6px 20px rgba(0,0,0,.15);
+  z-index: 9999;
+}
+
+.search-suggest-item {
+  display: flex;
+  gap: 10px;
+  padding: 10px;
+  cursor: pointer;
+}
+
+.search-suggest-item:hover {
+  background: #f5f5f5;
+}
+
+.search-suggest-item img {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+}
+/* ===== SEARCH SUGGEST (CELLPHONES STYLE) ===== */
+.search-suggest-box {
+  position: absolute;
+  top: 46px;
+  width: 100%;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 6px 20px rgba(0,0,0,.15);
+  z-index: 9999;
+}
+
+.search-suggest-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  cursor: pointer;
+}
+
+.search-suggest-item:hover {
+  background: #f5f5f5;
+}
+
+.search-suggest-item img {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.search-suggest-item span {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+
+
+/* wishlist */
+/* =========================
+   WISHLIST HEART BUTTON
+========================= */
+.wishlist-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.95);
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 10;
+  transition: all 0.2s ease;
+}
+
+.wishlist-btn i {
+  font-size: 18px;
+  color: #555;
+  transition: all 0.2s ease;
+}
+
+.wishlist-btn:hover {
+  transform: scale(1.1);
+}
+
+.wishlist-btn:hover i {
+  color: #d70018;
+}
+
+.wishlist-btn .bi-heart-fill {
+  color: #d70018;
+}
+/* =========================
+   WISHLIST STATUS PILL
+========================= */
+.wishlist-status {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  margin-top: 4px;
+}
+
+.wishlist-status-in {
+  background: #e7f8ef;
+  color: #1a7f37;
+}
+
+.wishlist-status-out {
+  background: #fdecea;
+  color: #d92d20;
+}
+/* IMAGE */
+.wishlist-img {
+  width: 90px;
+  height: 90px;
+  object-fit: contain;
+  background: #f8f8f8;
+  border-radius: 12px;
+  padding: 6px;
+}
+
+/* ADD TO CART */
+.wishlist-add-cart {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 22px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  background-color: #d70018;
+  color: #fff;
+  border: 1px solid #d70018;
+  cursor: pointer;
+}
+
+.wishlist-add-cart:hover {
+  background-color: #b80014;
+}
+
+.wishlist-add-cart:disabled {
+  background-color: #ddd;
+  border-color: #ddd;
+  color: #888;
+  cursor: not-allowed;
+}
