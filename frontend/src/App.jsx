@@ -27,6 +27,7 @@ import Profile from "./pages/profile";
 import Danhgia from "../src/component/Admin_cmp/admindanhgiaSP.jsx";
 import TinTucList from "../src/pages/tintuc.jsx";
 import ChitietTintuc from "../src/pages/chitiettintuc.jsx";
+import VNPayResult from "../src/pages/vnpay.jsx";
 // Admin Components
 import AdminUserPage from "./component/Admin_cmp/user";
 import ProductCategoryAdmin from "./component/Admin_cmp/ProductCategoryAdmin";
@@ -64,6 +65,7 @@ function AppLayout() {
         <Route path="/profile" element={<Profile />} />
         <Route path="/tin-tuc" element={<TinTucList />} />
         <Route path="/tin-tuc/:editId" element={<ChitietTintuc />} />
+        <Route path="/vnpay-ketqua" element={<VNPayResult />} />
         {/* Auth */}
         <Route path="/login" element={<Login />} />
         <Route path="/signup" element={<Signup />} />
