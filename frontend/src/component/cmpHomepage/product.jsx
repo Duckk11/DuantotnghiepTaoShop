@@ -187,7 +187,7 @@ const toggleWishlist = (productId) => {
 
   return (
     <>
-      <section className="product-section mt-5">
+      <section className="product-section">
         <div className="container">
           {/* Tiêu đề động */}
           <div className="section-header d-flex justify-content-between align-items-center mb-4">

@@ -243,7 +243,7 @@ useEffect(() => {
   // ====== RENDER ======
   return (
     <>
-      <section className="product-section mt-5">
+      <section className="product-section">
         <div className="container">
           <div className="section-header d-flex justify-content-between align-items-center mb-4">
             <h2 className="title-product">Sản phẩm khuyến mãi</h2>

@@ -1774,14 +1774,34 @@ const UserProfileForm = () => {
                 <h6 className="fw-semibold mb-0 text-uppercase text-muted">
                   Địa chỉ nhận hàng mặc định
                 </h6>
-                <button
-                  type="button"
-                  className="btn btn-sm btn-primary rounded-pill px-4 shadow-sm"
-                  onClick={() => setIsEditingAddress(!isEditingAddress)}
-                  style={{ fontWeight: 600 }}
-                >
-                  {isEditingAddress ? "Hủy chỉnh sửa" : "Chỉnh sửa địa chỉ"}
-                </button>
+               <button
+  type="button"
+  onClick={() => setIsEditingAddress(!isEditingAddress)}
+  style={{
+    border: "1px solid #0d6efd",
+    background: "#fff",
+    color: "#0d6efd",
+    padding: "6px 12px",
+    borderRadius: "8px",
+    fontSize: "0.85rem",
+    fontWeight: 500,
+    display: "flex",
+    alignItems: "center",
+    gap: "6px",
+    transition: "all 0.2s ease",
+  }}
+  onMouseEnter={(e) => {
+    e.currentTarget.style.background = "#0d6efd";
+    e.currentTarget.style.color = "#fff";
+  }}
+  onMouseLeave={(e) => {
+    e.currentTarget.style.background = "#fff";
+    e.currentTarget.style.color = "#0d6efd";
+  }}
+>
+  <i className="bi bi-pencil-square"></i>
+  {isEditingAddress ? "Hủy" : "Chỉnh sửa"}
+</button>
               </div>
 
               {isEditingAddress ? (

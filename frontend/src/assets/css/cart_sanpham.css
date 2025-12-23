@@ -233,3 +233,7 @@
   border: none !important;             /* ❌ bỏ viền */
   box-shadow: none !important;         /* ❌ bỏ shadow */
 }
+.product-section {
+  padding-top: 15px;
+  padding-bottom: 15px;
+}
