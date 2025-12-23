@@ -53,7 +53,7 @@ import baivietRoutes from "./src/routes/baiviet_api.js";
 import wishlistsRoutes from "./src/routes/wishlists_api.js";
 import admindonhangRoutes from "./src/routes/admindonhang_api.js";
 import danhgiaRoutes from "./src/routes/danhgia_api.js";
-
+import voucherAdminRoutes from "./src/routes/vocher_api.js";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
@@ -83,7 +83,7 @@ app.use("/api/baiviet", baivietRoutes);
 app.use("/api/wishlists", wishlistsRoutes);
 app.use("/api/admindonhang", admindonhangRoutes);
 app.use("/api/danhgia", danhgiaRoutes);
-
+app.use("/api/vocher",voucherAdminRoutes)
 // Test route
 app.get("/", (req, res) => {
   res.send(`
@@ -94,11 +94,26 @@ app.get("/", (req, res) => {
 });
 
 // ==================== CONNECT DB & START SERVER ====================
-mongoose.connect(process.env.MONGO_URI)
-  .then(() => console.log("MongoDB Atlas kết nối thành công"))
-  .catch(err => console.error("MongoDB lỗi:", err));
+mongoose.set("bufferCommands", false);
+// mongoose.connect(process.env.MONGO_URI)
+//   .then(() => console.log("MongoDB Atlas kết nối thành công"))
+//   .catch(err => console.error("MongoDB lỗi:", err));
+mongoose
+  .connect(process.env.MONGO_URI, {
+    serverSelectionTimeoutMS: 5000,
+    socketTimeoutMS: 45000,
+  })
+  .then(() => {
+    console.log("✅ MongoDB connected");
+  })
+  .catch((err) => {
+    console.error("❌ MongoDB connect FAILED:", err.message);
+    process.exit(1);
+  });
+
 
 app.listen(PORT, () => {
   console.log(`Server đang chạy tại: http://localhost:${PORT}`);
   console.log(`Truy cập test: http://localhost:${PORT}/api/products`);
 });
+

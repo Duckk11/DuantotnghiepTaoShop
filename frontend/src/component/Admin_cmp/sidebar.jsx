@@ -296,6 +296,14 @@ export default function AdminSidebar() {
         </Link>
       </li>
 
+        {/* Quản lý vocher */}
+      <li className={`nav-item ${isActive("/admin/vocher") ? "active" : ""}`}>
+        <Link className="nav-link" to="/admin/vocher">
+          <i className="fas fa-newspaper"></i>
+          <span>Vocher</span>
+        </Link>
+      </li>
+
       <hr className="sidebar-divider d-none d-md-block" />
 
       {/* Nút thu gọn sidebar */}

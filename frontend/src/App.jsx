@@ -33,7 +33,7 @@ import AdminUserPage from "./component/Admin_cmp/user";
 import ProductCategoryAdmin from "./component/Admin_cmp/ProductCategoryAdmin";
 import PostAdmin from "./component/Admin_cmp/baiviet";
 import Admindonhang from "./component/Admin_cmp/Admindonhang";
-
+import AdminVocher from "./component/Admin_cmp/AdminVohcer.jsx";
 import AdminRoute from "./component/Admin_cmp/AdminRoute";
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -83,6 +83,7 @@ function AppLayout() {
         <Route path="/admin/baiviet" element={<AdminRoute><PostAdmin /></AdminRoute>} />
         <Route path="/admin/donhang" element={<AdminRoute><Admindonhang /></AdminRoute>} />
         <Route path="/admin/reviews" element={<AdminRoute><Danhgia /></AdminRoute>} />
+         <Route path="/admin/vocher" element={<AdminRoute><AdminVocher /></AdminRoute>} />
       </Routes>
 
       {!hideLayout && <Footer />}

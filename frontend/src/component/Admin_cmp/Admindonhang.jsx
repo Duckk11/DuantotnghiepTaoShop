@@ -1877,7 +1877,7 @@ const TRANG_THAI_ORDER = [
 // Hàm lấy các trạng thái được phép chọn dựa trên trạng thái hiện tại
 const getAllowedStatuses = (currentStatus) => {
   if (currentStatus === "hoan-thanh" || currentStatus === "da-huy") {
-    return [currentStatus]; // Đã kết thúc → không cho sửa
+    return [currentStatus]; 
   }
 
   const currentIndex = TRANG_THAI_ORDER.indexOf(currentStatus);

@@ -63,7 +63,7 @@ export const createUser = async (req, res) => {
       email,
       password, // middleware sẽ hash
       age,
-      role: role || "user",
+      role: role || "User",
       phoneNumber,
       address,
       vouchers: [generateVoucher()], // voucher đầu tiên có timeout
